@@ -546,6 +546,24 @@ Tutors finish probation at 3 months or 30 completed sessions, and admin staff at
 1. Open **What is new**, start a new update with a short title, and add each change (added, updated or removed), ticking the dashboards it applies to.
 2. Publish now, or choose a day to start showing it. People see only changes for their own dashboards, once.
 
+### Announcements to families
+Use this for service news every family needs, such as a policy change, term dates or a closure. It is not for advertising.
+1. Open **Announcements** in the side menu (Owner and Operations).
+2. Under **Write a new announcement**, write a **Heading** (it is also the email subject) and the **Message**. Do not start with "Hi" or a name: each email adds "Hi" and the person's first name for you (for example "Hi Courtney,").
+3. Choose who it is for: **All family contacts** (every parent, bill payer and extra payer) or **Bill payers only**. A student's own login never receives announcements, unless that student pays for themselves.
+4. Tick **Email**, **App notice**, or both, then choose **Save draft and preview**.
+5. Check the preview: how many people and families, the email as it will look, and **See everyone it will go to**. To fix anything, open **Change the wording or who it goes to**.
+6. Choose **Email a test to me** and check the email in your own inbox. Families are not sent anything.
+7. Tick **I have checked the preview, the wording and who it goes to**, then choose **Send to** (the number of people). Sending cannot be undone. If a family joined or left since the preview, the app asks you to check the preview again.
+8. Emails go out within 5 minutes, or after 5am if it is quiet hours where the person lives. The app notice shows on each person's **Overview** until they choose **Mark as read**, with a pop-up if they turned pop-ups on.
+9. Under **Sent**, each announcement shows how many emails have gone and how many people have marked it as read.
+Tip: Only families with an account in the app receive announcements. Download the list (below) to check who is missing.
+
+### Download the family contact list
+1. Open **Announcements**. Under **Family contact list**, choose **Download all family contacts** or **Download bill payers only**.
+2. The file opens in Excel, with each person's family, first name, full name, email, contact type and number of learners.
+3. Each download is recorded, because the file holds personal information. Keep it private, do not share it outside CLG, and delete it when you no longer need it.
+
 ### Teams links
 **Teams links** shows online sessions for the next 4 weeks and their meeting links. Choose **Make links now** if one is missing.
 

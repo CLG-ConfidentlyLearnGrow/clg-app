@@ -59,6 +59,9 @@ The first time you sign in, the app shows **Welcome to CLG**. Read the summary o
 ### Change your name
 Your name is shown at the top right under **Signed in as** (on a phone, tap **Menu** at the top right to see it). Tap it to change your first or last name.
 
+### Read announcements from CLG
+When CLG sends news for every family (for example a policy change or term dates), you get an email and an **Announcement from CLG** box at the top of your **Overview**. Read it, then choose **Mark as read** to clear it. If you turned on pop-ups, a pop-up tells you there is a new notice.
+
 ### See what has changed in the app
 After an app update, a **What is new** box shows the changes for your dashboard once. To see them again, choose **What is new** at the bottom of any page.
 

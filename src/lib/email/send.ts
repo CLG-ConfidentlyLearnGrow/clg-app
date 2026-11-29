@@ -55,8 +55,9 @@ function escapeHtml(text: string): string {
 } // End of escapeHtml.
 
 // Plain, short emails: the same words as the app, a button to open it, and
-// where to change email settings.
-function render(e: OutgoingEmail) {
+// where to change email settings. Exported so the announcements page can
+// show admins the email exactly as families will see it.
+export function renderEmail(e: OutgoingEmail) {
   const site = siteUrl(); // The app's web address.
   const url = `${site}${e.link.startsWith("/") ? e.link : `/${e.link}`}`; // The full link for the button (adds a "/" if missing).
   const settings = `${site}/schedule`; // Where people change their reminder settings.
@@ -102,7 +103,7 @@ export async function sendEmails(emails: OutgoingEmail[]): Promise<string | null
     from, // sender,
     to: [e.email], // recipient,
     subject: e.subject.slice(0, 200), // subject, cut to 200 letters,
-    ...render(e), // styled and plain-text versions,
+    ...renderEmail(e), // styled and plain-text versions,
     ...(replyTo ? { reply_to: replyTo } : {}), // and the reply address, if set.
   })); // End of building the emails.
   // Same emails, same key: if a retry repeats a batch Resend already took,
