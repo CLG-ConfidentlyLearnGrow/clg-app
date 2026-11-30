@@ -6,7 +6,7 @@
 import { cache } from "react"; // Remembers a result for the rest of one page load.
 import type { Section } from "@/components/section-shell"; // The shape of one menu item (for type checking only).
 import { ADMIN_SECTIONS } from "@/app/admin/sections"; // The admin page's own sections.
-import { FINANCE, FRONT_DESK, FULL_ADMIN, getAdminLevel, type Role } from "@/lib/auth"; // Admin level groups, the level reader, and the role type.
+import { FINANCE, FRONT_DESK, FULL_ADMIN, getAdminLevel, getViewer, type Role } from "@/lib/auth"; // Admin level groups, the level reader, the signed-in person (read once per page), and the role type.
 import { getToDoCounts } from "@/lib/to-do-counts"; // Reads the to-do numbers.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person (for the problem reports number).
 import { BILLING_TABS, MATERIALS_TABS, PRIVACY_TABS, REPORTS_TABS, TEAMS_TABS, TRAINING_SETUP_TABS, problemTabs, sessionTabs } from "@/lib/menu-sub-tabs"; // The sub-tabs under some headings, so the menu can open them from any page (Carla, 20 Nov 2026).
@@ -119,10 +119,10 @@ async function probationsDue(): Promise<number | undefined> { // No inputs: it c
 // finish (Carla, 17 Nov 2026). A problem reading them shows no tab.
 async function myContracts(): Promise<{ any: boolean; waiting?: number }> { // No inputs: it is about the signed-in person.
   const supabase = await createClient(); // Connects to the database.
-  const { data: me } = await supabase.auth.getUser(); // Who is signed in.
-  if (!me.user) return { any: false }; // Nobody: no tab.
+  const me = await getViewer(); // Who is signed in (already read once for this page, so no extra trip to the sign-in server; 1 Dec 2026 health check).
+  if (!me) return { any: false }; // Nobody: no tab.
   const [{ data, error }, { data: rereads }] = await Promise.all([ // Reads two things at once:
-    supabase.from("employment_contracts").select("status").eq("account_id", me.user.id), // the statuses of their own contracts,
+    supabase.from("employment_contracts").select("status").eq("account_id", me.id), // the statuses of their own contracts,
     supabase.rpc("my_policy_rereads_count"), // and how many policies have a new version for them to read (Carla, 22 Nov 2026).
   ]); // End of the reads.
   if (error) return { any: false }; // A problem: no tab.
@@ -217,6 +217,24 @@ async function buildDashboardMenu(role: Role, roles: Role[]): Promise<Section[]>
       : isDesk // for support admins,
         ? ADMIN_SECTIONS.filter((s) => s.id === "families" || s.id === "matching") // just families and matching,
         : []; // and none for finance admins (they work in Billing).
+    // Every number on the admin menu is asked for at the same time, instead
+    // of one after another, so a page waits for the slowest one rather than
+    // for all of them added up (1 Dec 2026 health check). Numbers this admin
+    // does not see are not asked for.
+    const viewer = await getViewer(); // Who is signed in (already read once for this page), for the App issues reviewer check.
+    const [contractsCount, problems, applicationsCount, checkInsCount, latenessCount, probationCount, meetingsCount, trainingCount, learningsCount, mine, updatesCount] = await Promise.all([ // Asks for all of these at once:
+      isFinance ? contractsXeroToDo() : undefined, // Xero invites still to send (owner, operations and finance),
+      viewer ? problemReportsTab(level === "owner", viewer.id) : null, // the App issues tab and its number (owner and chosen reviewers),
+      isFull ? newApplications() : undefined, // new tutor applications (full admins),
+      isFull ? checkInsToFollowUp() : undefined, // check-ins needing follow-up (full admins),
+      isFull ? latenessToReview() : undefined, // tutor late starts to review (full admins),
+      level === "owner" ? probationsDue() : undefined, // staff probation reviews due (owner only),
+      meetingsToDo(), // meeting requests or offered times to answer,
+      trainingToDo(), // their own training modules to do,
+      isFull ? learningsWaiting() : undefined, // team learnings waiting for a decision (full admins),
+      myContracts(), // their own contracts, if any,
+      dayUpdatesToDo(), // and end-of-day updates to write or read.
+    ]); // End of the numbers.
     const items: Section[] = own.map((s) => ({ // each of those sections:
       id: s.id, // its id,
       label: s.label, // its words,
@@ -228,19 +246,17 @@ async function buildDashboardMenu(role: Role, roles: Role[]): Promise<Section[]>
     const billingToDo = ["families", "invoices", "pay"].reduce((t, id) => t + (todo.get("billing", id) ?? 0), 0); // Billing's total: families, invoices and pay.
     const billingCount = (id: string) => (["families", "invoices", "pay"].includes(id) ? todo.get("billing", id) : undefined); // A Billing sub-tab's number (the same three that make up Billing's total).
     if (isFinance) items.push({ id: "billing", label: "Billing", href: "/admin/billing", count: billingToDo || undefined, items: subTabs(BILLING_TABS, "/admin/billing", billingCount), countsInside: true }); // Billing (owner, operations and finance), with its sub-tabs and their numbers,
-    if (isFinance) items.push({ id: "contracts", label: "Contracts", href: "/admin/contracts", count: await contractsXeroToDo() }); // staff employment contracts (owner, operations and finance; Carla, 17 Nov 2026), with Xero invites still to send counted,
+    if (isFinance) items.push({ id: "contracts", label: "Contracts", href: "/admin/contracts", count: contractsCount }); // staff employment contracts (owner, operations and finance; Carla, 17 Nov 2026), with Xero invites still to send counted,
     if (isDesk || isFinance) items.push({ id: "help", label: "Help chats", href: "/admin/help", count: todo.get("admin", "help") }); // the help desk: questions from families, students, tutors and staff (Carla, 16 Nov 2026), with chats waiting for CLG counted,
     items.push({ id: "decisions", label: "Decision steps", href: "/decisions?as=admin" }); // their decision steps record and decisions log (and, for the owner and Operations, other people's records) (Carla, 22 Nov 2026),
     const reportsCount = todo.get("admin", "reports"); // How many new reports are waiting (shown on Reports, and on its "All reports" sub-tab).
     if (level === "owner") items.push({ id: "reports", label: "Reports", href: "/admin/reports", count: reportsCount, items: subTabs(REPORTS_TABS, "/admin/reports", (id) => (id === "reports" ? reportsCount : undefined)), countsInside: true }); // Reports for the owner (everything, including pay and profit), with new reports counted, and its sub-tabs,
     if (level === "operations") items.push({ id: "reports", label: "Reports", href: "/admin/reports", items: subTabs(REPORTS_TABS.filter((t) => t.id === "reports" || t.id === "goals"), "/admin/reports") }); // Reports for Operations admins (Carla, 20 Nov 2026): reports without money, and goals; no "new" number, which is the owner's,
-    const { data: me } = await (await createClient()).auth.getUser(); // Who is signed in (for the reviewer list check).
-    const problems = me.user ? await problemReportsTab(level === "owner", me.user.id) : null; // The problem reports tab, if they check reports.
     if (problems) items.push({ id: "problems", label: "App issues", href: "/admin/problems", count: problems.count, items: problemTabs(level === "owner").map((t) => ({ ...t, count: t.id === "queue" ? problems.count : undefined })), countsInside: true }); // App issues (problem reports; owner and chosen reviewers), with new reports counted, and its sub-tabs,
-    if (isFull) items.push({ id: "applications", label: "Tutor applications", href: "/admin/applications", count: await newApplications() }); // tutor applications from the public Apply to tutor page (full admins, Carla 16 Nov 2026), with new ones counted,
-    if (isFull) items.push({ id: "check-ins", label: "Check-ins", href: "/admin/check-ins", count: await checkInsToFollowUp() }); // answers to the check-ins after a new match (full admins, Carla 16 Nov 2026), with ones needing follow-up counted,
-    if (isFull) items.push({ id: "lateness", label: "Tutor lateness", href: "/admin/lateness", count: await latenessToReview() }); // late starts by tutors to review (full admins, Carla 18 Nov 2026), with open ones counted,
-    if (level === "owner") items.push({ id: "probation", label: "Staff probation", href: "/admin/probation", count: await probationsDue() }); // staff probation reviews (owner only, Carla 20 Nov 2026), with ones due for review counted,
+    if (isFull) items.push({ id: "applications", label: "Tutor applications", href: "/admin/applications", count: applicationsCount }); // tutor applications from the public Apply to tutor page (full admins, Carla 16 Nov 2026), with new ones counted,
+    if (isFull) items.push({ id: "check-ins", label: "Check-ins", href: "/admin/check-ins", count: checkInsCount }); // answers to the check-ins after a new match (full admins, Carla 16 Nov 2026), with ones needing follow-up counted,
+    if (isFull) items.push({ id: "lateness", label: "Tutor lateness", href: "/admin/lateness", count: latenessCount }); // late starts by tutors to review (full admins, Carla 18 Nov 2026), with open ones counted,
+    if (level === "owner") items.push({ id: "probation", label: "Staff probation", href: "/admin/probation", count: probationCount }); // staff probation reviews (owner only, Carla 20 Nov 2026), with ones due for review counted,
     if (level === "owner") items.push({ id: "quotes", label: "Quotes", href: "/admin/quotes" }); // the quote of the day and quote of the month (owner only, Carla 22 Nov 2026),
     if (isFull) items.push({ id: "feedback", label: "Feedback", href: "/admin/feedback" }); // the feedback overview, grouped by area (full admins),
     if (isFull) items.push({ id: "whats-new", label: "What is new", href: "/admin/whats-new" }); // writing the "What's new" pop-ups for each dashboard (full admins, Carla 15 Nov 2026),
@@ -248,20 +264,19 @@ async function buildDashboardMenu(role: Role, roles: Role[]): Promise<Section[]>
     if (isFull) items.push({ id: "travel-map", label: "Travel map", href: "/admin/travel-map" }); // the map of libraries and tutor and family travel areas (full admins, Carla 16 Nov 2026),
     if (isFull) items.push({ id: "materials", label: "Materials library", href: "/admin/materials", items: subTabs(MATERIALS_TABS, "/admin/materials") }); // the materials library (full admins), with its sub-tabs,
     if (isFull) items.push({ id: "training-admin", label: "Training setup", href: "/admin/training", items: subTabs(TRAINING_SETUP_TABS, "/admin/training") }); // writing training modules, the handbook and progress (full admins), with its sub-tabs,
-    items.push({ id: "meetings", label: level === "owner" ? "Meeting requests" : "Meet with Carla", href: "/meetings?as=admin", count: await meetingsToDo() }); // booking a meeting with Carla, or (for the owner) answering requests (Carla, 22 Nov 2026), with ones to answer counted,
+    items.push({ id: "meetings", label: level === "owner" ? "Meeting requests" : "Meet with Carla", href: "/meetings?as=admin", count: meetingsCount }); // booking a meeting with Carla, or (for the owner) answering requests (Carla, 22 Nov 2026), with ones to answer counted,
     items.push({ id: "guide", label: "App guide", href: "/guide?as=admin" }); // the step-by-step guide to the app for their admin level (Carla, 16 Nov 2026),
-    items.push({ id: "training", label: "Training", href: "/training?as=admin", count: await trainingToDo() }); // their own training (every admin), with modules to do counted,
-    items.push({ id: "learnings", label: "Learnings", href: "/learnings?as=admin", count: isFull ? await learningsWaiting() : undefined }); // personal and team learnings (Carla, 22 Nov 2026), with suggestions waiting counted for the owner and Operations,
+    items.push({ id: "training", label: "Training", href: "/training?as=admin", count: trainingCount }); // their own training (every admin), with modules to do counted,
+    items.push({ id: "learnings", label: "Learnings", href: "/learnings?as=admin", count: learningsCount }); // personal and team learnings (Carla, 22 Nov 2026), with suggestions waiting counted for the owner and Operations,
     items.push({ id: "handbook", label: "Handbooks", href: "/handbook?as=admin" }); // the handbook,
-    const mine = await myContracts(); // Their own contracts, if any.
     if (mine.any) items.push({ id: "contract", label: "My contract", href: "/contract?as=admin", count: mine.waiting }); // their own employment contract and work outside CLG (every staff member; Carla, 17 and 22 Nov 2026),
-    items.push({ id: "updates", label: "End-of-day updates", href: "/updates", count: await dayUpdatesToDo() }); // their end-of-day updates (and, for the owner, everyone's) (Carla, 22 Nov 2026),
+    items.push({ id: "updates", label: "End-of-day updates", href: "/updates", count: updatesCount }); // their end-of-day updates (and, for the owner, everyone's) (Carla, 22 Nov 2026),
     items.push({ id: "pay", label: "My Pay", href: "/pay?as=admin" }); // and their own pay (office admin hours).
     return items; // Hands back the admin menu.
   } // End of the admin menu.
 
   if (role === "tutor") { // The tutor menu:
-    const mine = await myContracts(); // their own contracts, if any,
+    const [mine, trainingCount, meetingsCount] = await Promise.all([myContracts(), trainingToDo(), meetingsToDo()]); // their own contracts, training to do and meeting times to answer, asked for at the same time (1 Dec 2026 health check),
     const [first, ...rest] = TUTOR_SECTIONS.map((s) => ({ ...s, href: `/dashboard/tutor?section=${s.id}`, count: todo.get("tutor", s.id) })); // their sections, each with its address and number,
     return [ // hands back:
       first, // Your students,
@@ -270,10 +285,10 @@ async function buildDashboardMenu(role: Role, roles: Role[]): Promise<Section[]>
       ...rest, // the other tutor sections,
       { id: "decisions", label: "Decision steps", href: "/decisions?as=tutor" }, // their decision steps record and decisions log (Carla, 22 Nov 2026),
       { id: "materials", label: "CLG materials", href: "/materials" }, // CLG materials,
-      { id: "training", label: "Training", href: "/training?as=tutor", count: await trainingToDo() }, // their training (Carla, 16 Nov 2026), with modules to do counted,
+      { id: "training", label: "Training", href: "/training?as=tutor", count: trainingCount }, // their training (Carla, 16 Nov 2026), with modules to do counted,
       { id: "learnings", label: "Learnings", href: "/learnings?as=tutor" }, // their personal learnings and the team learnings (Carla, 22 Nov 2026),
       { id: "handbook", label: "Handbooks", href: "/handbook?as=tutor" }, // the tutor handbook,
-      { id: "meetings", label: "Meet with Carla", href: "/meetings?as=tutor", count: await meetingsToDo() }, // booking a meeting with Carla (Carla, 22 Nov 2026), with different times she offered counted,
+      { id: "meetings", label: "Meet with Carla", href: "/meetings?as=tutor", count: meetingsCount }, // booking a meeting with Carla (Carla, 22 Nov 2026), with different times she offered counted,
       { id: "guide", label: "App guide", href: "/guide?as=tutor" }, // the step-by-step guide to the app for tutors (Carla, 16 Nov 2026),
       ...(mine.any ? [{ id: "contract", label: "My contract", href: "/contract?as=tutor", count: mine.waiting }] : []), // their employment contract and work outside CLG (every staff member; Carla, 17 and 22 Nov 2026),
       { id: "pay", label: "My Pay", href: "/pay?as=tutor" }, // and their pay.
