@@ -59,6 +59,12 @@ export async function runBilling(): Promise<Summary> {
   const deposits = await db.rpc("billing_run_booking_deposits", { p_today: today }); // Asks the database to make, hold, use or keep booking deposits.
   if (deposits.error) summary.problems.push(`Booking deposits: ${deposits.error.message}`); // Notes any problem.
 
+  // The add-ons shop (Carla, 4 Dec 2026): renews ongoing add-ons before
+  // their paid period ends, ends ones unpaid for 14 days, and ends cancelled
+  // ones once their paid period is over.
+  const shop = await db.rpc("billing_run_shop", { p_today: today }); // Asks the database to renew or end add-ons.
+  if (shop.error) summary.problems.push(`Add-ons shop: ${shop.error.message}`); // Notes any problem.
+
   const built = await db.rpc("billing_build_due_invoices", { p_today: today }); // Asks the database to build invoices that are due.
   if (built.error) summary.problems.push(`Building invoices: ${built.error.message}`); // Notes any problem,
   else summary.invoicesBuilt = built.data ?? 0; // or records how many were built.
@@ -188,7 +194,7 @@ async function sendProgramInvoicesToXero(summary: Summary) { // For each Student
   const { data: invoices } = await db // Reads the program invoices:
     .from("billing_invoices") // from the invoices table,
     .select("id, number, family_id, kind, send_on, due_on, idempotency_key") // with the details needed to send them,
-    .in("kind", ["deposit", "program"]) // only the program's deposit and later payments,
+    .in("kind", ["deposit", "program", "add_on"]) // only deposits, program payments and add-ons bought in the app,
     .in("status", ["open", "paid"]) // that are ready to pay or already paid,
     .is("xero_invoice_id", null) // and not yet in Xero,
     .limit(50); // up to 50 at a time.
@@ -206,7 +212,8 @@ async function sendProgramInvoicesToXero(summary: Summary) { // For each Student
         contactId, // the family's contact,
         date: inv.send_on, // dated the day it was made,
         dueDate: inv.due_on, // due on the due date,
-        reference: inv.kind === "program" ? "Student Success Program payment" // with a plain reference: a program payment,
+        reference: inv.kind === "add_on" ? "Add-on" // with a plain reference: an add-on,
+          : inv.kind === "program" ? "Student Success Program payment" // a program payment,
           : (lines ?? [])[0]?.description?.startsWith("Booking deposit") ? "Booking deposit" : "Student Success Program deposit", // a booking deposit, or the program's deposit,
         awaitingApproval: false, // already approved (the admin approved the place),
         lines: (lines ?? []).map((l) => ({ // and its lines:

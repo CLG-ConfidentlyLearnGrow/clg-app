@@ -112,7 +112,7 @@ begin -- Starts the steps.
       exception when insufficient_privilege then -- If they can't read the table at all:
         v_n := 0; -- that's nothing seen.
       end; -- End of the inner block.
-      if t.table_name in ('billing_price_items', 'billing_school_periods') then -- CLG's public price list and school term dates are open to everyone signed in:
+      if t.table_name in ('billing_price_items', 'billing_school_periods', 'billing_shop_items') then -- CLG's public price list, school term dates and add-ons list are open to everyone signed in:
         v_n := 0; -- not a leak.
       end if; -- (end of that case)
       insert into tutor_leaks values (me, t.table_name, v_n); -- Notes the count.

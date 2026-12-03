@@ -326,6 +326,15 @@ If CLG changes your family's hourly rate, unpaid invoices are updated to the new
 - Per term invoices are due on the Wednesday before term starts. If you pay by hand, you get a reminder on the Monday and on the Wednesday, and a follow-up on the Friday if it is still unpaid. Sessions go on hold if it is still unpaid when term starts.
 - If your family terms include a booking deposit, it is shown on your Billing card. It equals 2 weeks of your child's sessions, and CLG uses it to pay for their last 2 weeks of sessions, so it is not an extra cost if you stay. If you stop with less than 2 weeks' notice, CLG keeps it. If CLG ends the sessions, it all comes back to you as credit.
 
+### Buy an add-on
+Add-ons are extra support for a child, paid separately from tutoring. You do not need to have tutoring to buy one. Only the person who pays for your family can buy them.
+1. In **Billing**, find the **Add-ons** card.
+2. Choose the child and the add-on. For an ongoing add-on, choose how often to pay: **Weekly**, **Per term** or **Yearly**. For materials access, name the subject.
+3. Choose **Buy add-on**. The invoice is shown under **Invoices** and is taken from your saved card or bank account.
+- One-off add-ons (such as a holiday pack or a practice exam) are arranged by CLG once paid.
+- Ongoing add-ons start once paid and renew at the end of each period. You get a notice before each renewal. Per term covers the school holidays after the term, and if you buy part way through a term you only pay for the weeks left.
+- To stop one, choose **Cancel add-on**. It stops at the end of the period you have paid for, and nothing more is charged. If a renewal is not paid within 14 days, the add-on ends.
+
 ## Help, privacy and safety
 
 ### If you are worried about a child

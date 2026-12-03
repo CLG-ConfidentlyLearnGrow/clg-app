@@ -16,6 +16,7 @@ import { // The billing forms:
   CreditForm, // add credit,
   FamilyPlanForm, // a family's plan,
   KeptRateForm, // a family's kept rate,
+  MarkAddOnDeliveredForm, // mark a one-off add-on delivered,
   OverrideForm, // lift a pause without payment,
   PriceForm, // a price,
   RunNowForm, // run billing now,
@@ -111,13 +112,25 @@ const DEPOSIT_STATUS_NAMES: Record<string, string> = { // (each step, in plain w
   void: "cancelled", // the invoice was cancelled.
 }; // End of the names.
 
+// Plain names for where an add-on order is up to (add-ons shop, Carla, 4 Dec 2026).
+const ORDER_STATUS_NAMES: Record<string, string> = { // (each step, in plain words:)
+  waiting: "waiting for the first payment", // not paid yet,
+  to_deliver: "paid, to deliver", // a paid one-off CLG needs to arrange,
+  delivered: "delivered", // a delivered one-off,
+  active: "running", // an ongoing add-on, paid,
+  cancelling: "cancelled, runs to the end of the paid period", // cancelled but still running,
+  ended: "ended", // finished.
+}; // End of the names.
+// How often an add-on is paid, in plain words.
+const EVERY_NAMES: Record<string, string> = { once: "one-off", week: "weekly", term: "per term", year: "yearly" }; // (each choice)
+
 export default async function AdminBillingPage({ searchParams }: PageProps<"/admin/billing">) { // The page itself (reads the address's settings).
   const viewer = await requireAdminLevel(FINANCE); // Must be an admin with billing access.
   const params = await searchParams; // The address's settings.
   const section = SECTIONS.find((s) => s.id === params.section)?.id ?? "families"; // Which section is open (families if none or unknown).
   const supabase = await createClient(); // Connects to the database.
 
-  const [me, families, accounts, rates, prices, credits, invoices, overrides, periods, settings, splits, deposits] = await Promise.all([ // Reads everything at once:
+  const [me, families, accounts, rates, prices, credits, invoices, overrides, periods, settings, splits, deposits, orders] = await Promise.all([ // Reads everything at once:
     supabase.from("admin_profiles").select("level").eq("account_id", viewer.id).maybeSingle(), // this admin's own level,
     supabase // the families:
       .from("families") // from families,
@@ -136,14 +149,18 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
       .limit(100), // up to 100.
     supabase.from("billing_pause_overrides").select("family_id, reason, until_on, payment_plan").is("ended_at", null), // pauses lifted without payment, still in place,
     supabase.from("billing_school_periods").select("id, name, kind, state, starts_on, ends_on").order("starts_on"), // school terms and holidays, earliest first,
-    supabase.from("billing_settings").select("invoice_mode, override_by, show_tutor_on_invoice, plan_fees_from, first_prep_from, first_prep_minutes, booking_deposit_from, booking_deposit_weeks").maybeSingle(), // billing settings,
+    supabase.from("billing_settings").select("invoice_mode, override_by, show_tutor_on_invoice, plan_fees_from, first_prep_from, first_prep_minutes, booking_deposit_from, booking_deposit_weeks, add_ons_shop_from").maybeSingle(), // billing settings,
     supabase.from("billing_payers").select("family_id, account_id, share_percent, method, payment_ready"), // split payers,
     supabase // and booking deposits (Carla, 3 Dec 2026):
       .from("billing_booking_deposits") // from the deposits table,
       .select("id, status, amount_cents, created_at, note, student:students(full_name)") // with where each is up to, the amount, when, why and the student's name,
       .order("created_at", { ascending: false }) // newest first,
       .limit(50), // up to 50.
-
+    supabase // and add-on orders (Carla, 4 Dec 2026):
+      .from("billing_shop_orders") // from the orders table,
+      .select("id, status, pay_every, subject, paid_until, end_note, created_at, delivery_note, item:billing_shop_items(name), student:students(full_name), family:families(name)") // with what, who, how often and where each is up to,
+      .order("created_at", { ascending: false }) // newest first,
+      .limit(50), // up to 50.
   ]); // End of the reads.
   const splitRows = (splits.data ?? []) as { family_id: string; account_id: string; share_percent: number; method: BillingMethod; payment_ready: boolean }[]; // The split payers.
 
@@ -370,6 +387,33 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
                 <RunNowForm />{/* the run-now form. */}
               </Card> // End of the card.
             )}{/* End of this part. */}
+            <Card // the add-on orders card:
+              title="Add-on orders" // its title,
+              description={settings.data?.add_ons_shop_from // its explanation:
+                ? `Add-ons bought by families in Billing (the shop opened ${plainDate(settings.data.add_ons_shop_from)}). Paid one-off add-ons need to be arranged, then marked delivered. Ongoing add-ons give access by themselves while paid.` // when on: what to do,
+                : "The add-ons shop is switched off. Set a start date in Prices and settings once the family terms include add-ons."} // when off: how to switch it on.
+            >{/* (end of the card's settings) */}
+              {(orders.data ?? []).length === 0 ? ( // if none:
+                <Empty>No add-on orders yet.</Empty> // says so.
+              ) : ( // otherwise:
+                <ul className="space-y-3 text-sm">{/* a list: */}
+                  {((orders.data ?? []) as unknown as { id: string; status: string; pay_every: string; subject: string | null; paid_until: string | null; end_note: string | null; created_at: string; delivery_note: string | null; item: { name: string } | null; student: { full_name: string } | null; family: { name: string } | null }[]).map((o) => ( // for each order:
+                    <li key={o.id}>{/* a row: */}
+                      <p>{/* the words: */}
+                        <strong>{o.item?.name ?? "Add-on"}</strong>{o.subject ? ` (${o.subject})` : ""} for {o.student?.full_name ?? "Student"} ({o.family?.name ?? "family"}), {EVERY_NAMES[o.pay_every] ?? o.pay_every}: {ORDER_STATUS_NAMES[o.status] ?? o.status}{/* what, who, how often and where it is up to, */}
+                        {o.paid_until && o.pay_every !== "once" ? `, paid until ${plainDate(o.paid_until)}` : ""}{o.end_note ? ` (${o.end_note})` : ""}{o.delivery_note ? ` (${o.delivery_note})` : ""}, bought {plainDate(o.created_at.slice(0, 10))}{/* how long it is paid for, why it ended or a delivery note, and when it was bought. */}
+                      </p>{/* End of the words. */}
+                      {o.status === "to_deliver" && ( // If it needs to be delivered:
+                        <details className="mt-1">{/* a section that opens when clicked: */}
+                          <summary className="cursor-pointer text-brand">Mark delivered</summary>{/* its heading, */}
+                          <div className="mt-2"><MarkAddOnDeliveredForm orderId={o.id} /></div>{/* and the form. */}
+                        </details> // End of the section.
+                      )}{/* End of that part. */}
+                    </li> // End of the row.
+                  ))}{/* End of the loop. */}
+                </ul> // End of the list.
+              )}{/* End of this part. */}
+            </Card>{/* End of the card. */}
             <Card title="Invoices" description="Newest first. Drafts go to Xero on their send date.">{/* the invoices card: */}
               {invoiceRows.length === 0 ? ( // if none:
                 <Empty>No invoices yet.</Empty> // says so.
@@ -496,7 +540,8 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
                   firstPrepFrom={settings.data.first_prep_from ?? ""} // when first-session preparation pay starts (empty if off),
                   firstPrepMinutes={settings.data.first_prep_minutes} // how many minutes it pays,
                   bookingDepositFrom={settings.data.booking_deposit_from ?? ""} // when booking deposits start (empty if off),
-                  bookingDepositWeeks={settings.data.booking_deposit_weeks} // and how many weeks of sessions a deposit equals.
+                  bookingDepositWeeks={settings.data.booking_deposit_weeks} // how many weeks of sessions a deposit equals,
+                  addOnsShopFrom={settings.data.add_ons_shop_from ?? ""} // and when the add-ons shop opens (empty if off).
                 />{/* End of the form. */}
               </Card> // End of the card.
             )}{/* End of this part. */}
