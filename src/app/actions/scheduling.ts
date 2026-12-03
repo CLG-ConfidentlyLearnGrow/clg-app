@@ -282,6 +282,81 @@ export async function confirmMakeup(_prev: FormState, formData: FormData): Promi
   ); // (end of the message)
 } // End of confirmMakeup.
 
+// ---------------------------------------------------------------------------
+// Move this session (Carla, 3 Dec 2026): the tutor or the family offers one
+// or two new times, and the other side picks one or says neither works.
+// No CLG admin is needed. The database checks every rule (more than 24
+// hours' notice, moved once, within 7 days, no clashes).
+// ---------------------------------------------------------------------------
+// The rules for offering new times: the session, one day and time (needed),
+// a second day and time (optional), and a few words (optional).
+const moveOfferSchema = z.object({
+  id: z.uuid(), // the session,
+  date_1: z.iso.date("Please choose a day for the new time."), // the first new day,
+  time_1: z.iso.time("Please choose a start time for the new time."), // the first new start time,
+  date_2: z.union([z.iso.date(), z.literal("")]).optional(), // the second new day (optional),
+  time_2: z.union([z.iso.time(), z.literal("")]).optional(), // the second new start time (optional),
+  note: z.string().trim().max(300).optional(), // a few words (optional).
+}); // End of the rules.
+
+// Offers one or two new times for a session, for the other side to pick from.
+export async function offerMove(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireViewer(); // Makes sure someone is signed in.
+  const parsed = moveOfferSchema.safeParse(Object.fromEntries(formData)); // Checks the form against the rules.
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Could not read that request." }; // Problem: the first plain message.
+  const v = parsed.data; // The checked answers.
+  const supabase = await createClient(); // Connects to the database.
+  const { error } = await supabase.rpc("offer_session_move", { // Asks the database to save the offer:
+    p_session: v.id, // which session,
+    p_date_1: v.date_1, // the first new day,
+    p_time_1: v.time_1, // the first new start time,
+    p_date_2: v.date_2 || null, // the second new day (or none),
+    p_time_2: v.time_2 || null, // the second new start time (or none),
+    p_note: v.note || null, // and the few words (or none).
+  }); // End of the request.
+  if (error) return { error: plainError(error, "Could not send the new times.") }; // Failed: plain message (the database explains what is wrong).
+  revalidatePath("/schedule"); // Refreshes the schedule page (nothing has moved yet, so Teams needs no update).
+  return { message: "New times sent. The session moves once the other side picks one. If nobody answers, it stays where it is." }; // Confirms it.
+} // End of offerMove.
+
+// The rules for answering: the offer, which time (1 or 2, or 0 for neither), and a note (needed for neither).
+const moveAnswerSchema = z.object({
+  offer_id: z.uuid(), // the offer,
+  choice: z.enum(["0", "1", "2"]), // the first time, the second time, or neither,
+  note: z.string().trim().max(500).optional(), // why neither works (optional otherwise).
+}); // End of the rules.
+
+// The other side picks a new time (the session moves straight away) or says neither works.
+export async function answerMove(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireViewer(); // Makes sure someone is signed in.
+  const parsed = moveAnswerSchema.safeParse(Object.fromEntries(formData)); // Checks the form against the rules.
+  if (!parsed.success) return { error: "Please pick one of the times, or say neither works." }; // Problem: plain message.
+  const supabase = await createClient(); // Connects to the database.
+  const { error } = await supabase.rpc("answer_session_move", { // Asks the database to record the answer:
+    p_offer: parsed.data.offer_id, // which offer,
+    p_choice: Number(parsed.data.choice), // which time (0 for neither),
+    p_note: parsed.data.note || null, // and the note (or none).
+  }); // End of the request.
+  if (error) return { error: plainError(error, "Could not save your answer.") }; // Failed: plain message.
+  return done( // Refreshes, updates Teams (an online session keeps its link at the new time), and confirms it:
+    parsed.data.choice === "0" // if neither works:
+      ? "Thanks. The session stays at its current time, and the other side has been told." // says it stays,
+      : "Session moved. Everyone has been told.", // otherwise says it moved.
+  ); // (end of the message)
+} // End of answerMove.
+
+// The side that offered new times takes the offer back (the session stays where it is).
+export async function withdrawMove(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireViewer(); // Makes sure someone is signed in.
+  const id = z.uuid().safeParse(formData.get("offer_id")); // Reads and checks the offer's id.
+  if (!id.success) return { error: "Could not read that request." }; // Problem: plain message.
+  const supabase = await createClient(); // Connects to the database.
+  const { error } = await supabase.rpc("withdraw_session_move", { p_offer: id.data }); // Asks the database to take it back.
+  if (error) return { error: plainError(error, "Could not take the offer back.") }; // Failed: plain message.
+  revalidatePath("/schedule"); // Refreshes the schedule page.
+  return { message: "Offer taken back. The session stays at its current time." }; // Confirms it.
+} // End of withdrawMove.
+
 // Stops a weekly booking, cancelling its future sessions.
 export async function stopBooking(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireViewer(); // Makes sure someone is signed in.

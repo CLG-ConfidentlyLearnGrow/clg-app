@@ -176,6 +176,9 @@ export async function workOutPay(_prev: FormState, formData: FormData): Promise<
   // Add summary-writing time for each completed session (before the agreed-hours check, so it counts).
   const summaries = await supabase.rpc("billing_build_summary_pay", { p_from: parsed.data.from, p_to: parsed.data.to }); // Builds the session summary pay lines.
   if (summaries.error) return plain(summaries.error, "Could not work out session summary pay."); // Failed: plain message.
+  // Add 30 minutes preparation for a tutor's first session with a student, and the first each year (Carla, 3 Dec 2026).
+  const firstPrep = await supabase.rpc("billing_build_first_prep_pay", { p_from: parsed.data.from, p_to: parsed.data.to }); // Builds the first-session preparation pay lines.
+  if (firstPrep.error) return plain(firstPrep.error, "Could not work out first-session preparation pay."); // Failed: plain message.
   // Add compulsory training as hours waiting for approval (before the agreed-hours check, so it counts).
   const training = await supabase.rpc("billing_build_training_hours", { p_from: parsed.data.from, p_to: parsed.data.to }); // Adds training hours for the period.
   if (training.error) return plain(training.error, "Could not add training hours."); // Failed: plain message.
@@ -204,6 +207,7 @@ export async function sendTimesheetsNow(_prev: FormState, formData: FormData): P
   const { data: period } = await supabase.rpc("billing_pay_period", { p_day: start.data }).single<{ period_start: string; period_end: string }>(); // Reads the pay period's first and last day.
   if (period) await supabase.rpc("billing_build_pay", { p_from: period.period_start, p_to: period.period_end }); // Works out pay again for that period.
   if (period) await supabase.rpc("billing_build_summary_pay", { p_from: period.period_start, p_to: period.period_end }); // And the session summary time for that period.
+  if (period) await supabase.rpc("billing_build_first_prep_pay", { p_from: period.period_start, p_to: period.period_end }); // And first-session preparation for that period.
   if (period) await supabase.rpc("billing_build_term_review_pay", { p_from: period.period_start, p_to: period.period_end }); // And term reviews approved in that period.
   const result = await sendTimesheets(start.data); // Sends the timesheets.
   revalidatePath(PAGE); // Refreshes the page so it shows the change.

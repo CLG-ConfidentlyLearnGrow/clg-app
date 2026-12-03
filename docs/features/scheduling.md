@@ -667,6 +667,8 @@ Both are for front desk admins (owner, Operations and Support) only. No pay rate
 
 **Why.** Clear, early, specific notice with a way to fix it gives families the best chance to act. Meeting after a missed payment, rather than only chasing it, matches CLG's value of supporting families and keeping students learning.
 
+**Changed 3 Dec 2026 (Carla):** the cancel now comes 24 hours before the session, not 2 hours, so the tutor has proper notice (or 2 hours after the warning if the hold started later, never later than 2 hours before). The notice names the time. See `move-sessions-payment-timing.md`.
+
 **How it is built.** Migration `20261124710700_reminders_24_1_unpaid_hold.sql`: `private.queue_reminders` uses 24 hours for everyone; `private.billing_family_payer_ids` (billing module) lists who pays; `private.queue_unpaid_holds` runs every 15 minutes. Scheduling reads billing only through billing's functions and never writes billing tables.
 
 **Legal notes.** Money details go only to the people who pay (Privacy Act APP 6; billing privacy rule of 16 Nov 2026). Tutors never see why. No charge for a session CLG cancels (Australian Consumer Law), unless Carla decides otherwise.

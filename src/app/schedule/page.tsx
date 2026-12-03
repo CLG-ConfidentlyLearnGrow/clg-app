@@ -28,6 +28,7 @@ import { FRONT_DESK, FULL_ADMIN, getAdminLevel, needsTwoStep, requireViewer } fr
 import { // Scheduling helpers:
   BOOKING_STATUS_NAMES, // booking status names,
   MAKEUP_STATUS_NAMES, // make-up offer status names,
+  MOVE_STATUS_NAMES, // "move this session" status names,
   SESSION_LENGTHS, // session lengths,
   SESSION_STATUS_NAMES, // session status names,
   WEEKDAY_NAMES, // weekday names,
@@ -56,6 +57,9 @@ import { // The scheduling forms:
   CancelForm, // cancel,
   MakeupAnswerForm, // pick a make-up time,
   MakeupConfirmForm, // confirm a picked make-up time,
+  MoveAnswerForm, // pick a new time for a session someone asked to move,
+  MoveForm, // offer new times to move a session,
+  MoveWithdrawForm, // take back an offer to move a session,
   ConfirmTimesForm, // confirm a session's times,
   EndTimeForm, // change a session's end time,
   OutcomeForm, // record what happened in a session,
@@ -133,6 +137,26 @@ type MakeupOffer = { // Two make-up times offered after a cancel (Carla, 16 Nov 
   picked_at: string | null; // the time picked (if any),
   answer_note: string | null; // why neither works (if said).
 }; // End of MakeupOffer.
+
+type MoveOffer = { // New times offered to move a session (Carla, 3 Dec 2026):
+  id: string; // the offer's id,
+  session_id: string; // the session,
+  student_id: string; // the student,
+  tutor_id: string; // the tutor,
+  student_name: string; // the student's name (first name only for tutors),
+  tutor_name: string; // the tutor's name,
+  subject: string; // the subject,
+  from_starts_at: string; // when the session was before the offer,
+  offered_by_role: string; // who offered: family or tutor,
+  answer_by: string; // who answers: family or tutor,
+  option_1: string; // the first new time,
+  option_2: string | null; // the second new time (if any),
+  note: string | null; // a few words from whoever offered (if any),
+  expires_at: string; // when the offer closes,
+  status: string; // where it is up to,
+  moved_to: string | null; // the new time picked (if moved),
+  answer_note: string | null; // why neither works (if said).
+}; // End of MoveOffer.
 
 type TimeOption = { // A time that could be booked:
   tutor_id: string; // the tutor,
@@ -216,11 +240,12 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
         .maybeSingle() // if any.
     : null; // otherwise none.
   const myCheck = myCheckRes?.data as { id: string } | null | undefined; // The check (if any).
-  const [bookingsRes, sessionsRes, requestTimesRes, makeupRes] = await Promise.all([ // Reads four things at once:
+  const [bookingsRes, sessionsRes, requestTimesRes, makeupRes, moveRes] = await Promise.all([ // Reads five things at once:
     supabase.rpc("list_bookings"), // the bookings they can see,
     supabase.rpc("list_sessions", { p_from: addDays(localToday(), -14), p_to: addDays(localToday(), 70) }), // sessions from 2 weeks ago to 10 weeks ahead,
     supabase.rpc("booking_request_times"), // when each booking was asked for (to show the newest first),
-    supabase.rpc("list_makeup_offers"), // and make-up times offered after cancels (open ones and the last 30 days).
+    supabase.rpc("list_makeup_offers"), // make-up times offered after cancels (open ones and the last 30 days),
+    supabase.rpc("list_session_moves"), // and offers to move a session (open ones and the last 30 days).
   ]); // End of the reads.
   // Each dashboard shows only its own: all of them for admins, the tutor's
   // own in the tutor dashboard, and the family's children in a family one
@@ -260,6 +285,11 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
     (o) => o.status === "confirming" && o.picked_at !== null && mySide(o.answer_by === "tutor" ? "family" : "tutor"), // picked by the other side, waiting for this one.
   ); // End of the filter.
   const otherMakeups = makeups.filter((o) => !makeupsToPick.includes(o) && !makeupsToConfirm.includes(o)); // The rest, to show where they're up to.
+  const moves = ((moveRes.data ?? []) as MoveOffer[]).filter((o) => ours(o.tutor_id, o.student_id)); // The move offers for this dashboard.
+  const movesToAnswer = moves.filter((o) => o.status === "waiting" && mySide(o.answer_by)); // Offers waiting for this side to answer.
+  const movesIOffered = moves.filter((o) => o.status === "waiting" && mySide(o.offered_by_role)); // Offers this side made that are still open (they can take them back).
+  const otherMoves = moves.filter((o) => !movesToAnswer.includes(o) && !movesIOffered.includes(o)); // The rest, to show where they are up to.
+  const movedSessions = new Set(moves.map((o) => o.session_id)); // Sessions that already had a move offered (a session can be moved once).
   // Sign-on details for the tutor's own sessions.
   const mySessionIds = sessions.filter((s) => s.tutor_id === viewer.id).map((s) => s.id); // The tutor's own sessions.
   const signRes = mySessionIds.length // If there are any, reads:
@@ -335,8 +365,8 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
         ...s, // its details,
         href: here(s.id), // its address in this dashboard,
         count: // its number:
-          s.id === "sessions" && makeupsToPick.length + makeupsToConfirm.length // for the overview, make-up times to pick or confirm,
-            ? makeupsToPick.length + makeupsToConfirm.length // that number,
+          s.id === "sessions" && makeupsToPick.length + makeupsToConfirm.length + movesToAnswer.length // for the overview, make-up times to pick or confirm and moves to answer,
+            ? makeupsToPick.length + makeupsToConfirm.length + movesToAnswer.length // that number,
             : s.id === "bookings" && waitingForMe.length + familyToApprove.length // for bookings, requests and offers waiting,
             ? waitingForMe.length + familyToApprove.length // that number,
             : s.id === "notices" && unread // for notices, unread ones,
@@ -377,6 +407,78 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
               You have {waitingForMe.length} booking request{waitingForMe.length > 1 ? "s" : ""} to answer.{" "}{/* how many, then, */}
               <TextLink href={here("bookings")}>See requests</TextLink>{/* a link to see them. */}
             </p> // End of the notice.
+          )}{/* End of this part. */}
+          {movesToAnswer.length > 0 && ( // If someone asked to move a session and this side answers:
+            <Card // a card:
+              title="Answer a request to move a session" // its title,
+              description="Pick a new time to move the session, or keep the current time and say why. If nobody answers before the offer closes, the session stays where it is." // its help text.
+            >{/* (end of the card's settings) */}
+              <ul className="divide-y divide-zinc-100 text-sm">{/* a list: */}
+                {movesToAnswer.map((o) => ( // for each offer:
+                  <li key={o.id} className="space-y-3 py-4 first:pt-0">{/* a row: */}
+                    <p>{/* which session: */}
+                      <span className="font-medium">{o.student_name}</span>{/* the student, */}
+                      <span className="text-zinc-600">{/* in grey: */}
+                        {" "}{/* a space, */}
+                        · {o.subject} with {o.tutor_name} · now {sessionWhen(o.from_starts_at)} · answer by {sessionWhen(o.expires_at)}{/* the subject, tutor, current time and when it closes, */}
+                        {o.note && ` · "${o.note}"`}{/* and any note. */}
+                      </span>{/* End of the grey part. */}
+                    </p>{/* End of the line. */}
+                    <MoveAnswerForm offerId={o.id} option1={o.option_1} option2={o.option_2} />{/* the answer form. */}
+                  </li> // End of the row.
+                ))}{/* End of the loop. */}
+              </ul>{/* End of the list. */}
+            </Card> // End of the card.
+          )}{/* End of this part. */}
+          {movesIOffered.length > 0 && ( // If this side has offers still waiting:
+            <Card // a card:
+              title="Your requests to move a session" // its title,
+              description="Waiting for the other side to pick a time. You can take a request back while it is open." // its help text.
+            >{/* (end of the card's settings) */}
+              <ul className="divide-y divide-zinc-100 text-sm">{/* a list: */}
+                {movesIOffered.map((o) => ( // for each offer:
+                  <li key={o.id} className="space-y-3 py-4 first:pt-0">{/* a row: */}
+                    <p>{/* which session: */}
+                      <span className="font-medium">{o.student_name}</span>{/* the student, */}
+                      <span className="text-zinc-600">{/* in grey: */}
+                        {" "}{/* a space, */}
+                        · {o.subject} with {o.tutor_name} · now {sessionWhen(o.from_starts_at)} · offered {sessionWhen(o.option_1)}{o.option_2 && ` or ${sessionWhen(o.option_2)}`} · closes {sessionWhen(o.expires_at)}{/* the subject, tutor, current time, the times offered and when it closes. */}
+                      </span>{/* End of the grey part. */}
+                    </p>{/* End of the line. */}
+                    <MoveWithdrawForm offerId={o.id} />{/* the take-back button. */}
+                  </li> // End of the row.
+                ))}{/* End of the loop. */}
+              </ul>{/* End of the list. */}
+            </Card> // End of the card.
+          )}{/* End of this part. */}
+          {otherMoves.length > 0 && ( // If there are other move offers to show:
+            <Card // a card:
+              collapsible // can fold,
+              defaultOpen={false} // folded to start,
+              title="Session moves" // its title,
+              description="Requests to move a session in the last 30 days, and where each is up to." // its help text.
+            >{/* (end of the card's settings) */}
+              <ul className="divide-y divide-zinc-100 text-sm">{/* a list: */}
+                {otherMoves.map((o) => ( // for each offer:
+                  <li key={o.id} className="flex flex-wrap items-baseline justify-between gap-2 py-3 first:pt-0">{/* a row: */}
+                    <span>{/* (a group) */}
+                      <span className="font-medium">{o.student_name}</span>{/* the student, */}
+                      <span className="text-zinc-600">{/* in grey: */}
+                        {" "}{/* a space, */}
+                        · {o.subject} with {o.tutor_name} · was {sessionWhen(o.from_starts_at)}{/* the subject, tutor and the time before, */}
+                        {o.status === "moved" && o.moved_to && ` · now ${sessionWhen(o.moved_to)}`}{/* the new time, if moved, */}
+                        {o.status === "waiting" && ` · waiting for ${o.answer_by === "tutor" ? "the tutor" : "the family"}`}{/* who it waits for (CLG view), */}
+                        {o.status === "declined" && o.answer_note && ` · "${o.answer_note}"`}{/* why neither works, if said. */}
+                        {` · asked by ${o.offered_by_role === "tutor" ? "the tutor" : "the family"}`}{/* and who asked. */}
+                      </span>{/* End of the grey part. */}
+                    </span>{/* End of the group. */}
+                    <span className="rounded-full bg-zinc-100 px-3 py-0.5 text-xs text-zinc-600">{/* a grey tag: */}
+                      {MOVE_STATUS_NAMES[o.status] ?? o.status}{/* where it is up to. */}
+                    </span>{/* End of the tag. */}
+                  </li> // End of the row.
+                ))}{/* End of the loop. */}
+              </ul>{/* End of the list. */}
+            </Card> // End of the card.
           )}{/* End of this part. */}
           {makeupsToPick.length > 0 && ( // If there are make-up times to pick:
             <Card // a card:
@@ -572,6 +674,11 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
                           new Date(s.starts_at).getTime() - 3 * 3600 * 1000 <= now && // from 3 hours before it starts
                           new Date(s.starts_at).getTime() + 30 * 60 * 1000 >= now && ( // until 30 minutes after:
                             <RunningLateForm id={s.id} /> // the running late form (Carla, 18 Nov 2026).
+                          )}{/* End of this part. */}
+                        {(isTutor ? s.tutor_id === viewer.id : isFamily) && // for the tutor's own session, or in a family dashboard (CLG staff do not move sessions),
+                          !movedSessions.has(s.id) && // not already offered a move (a session can be moved once),
+                          new Date(s.starts_at).getTime() - 24 * 3600 * 1000 > now && ( // with more than 24 hours to go:
+                            <MoveForm id={s.id} startsAt={s.starts_at} today={localToday()} isTutor={isTutor} /> // the move form (Carla, 3 Dec 2026).
                           )}{/* End of this part. */}
                         {new Date(s.starts_at).getTime() > now && ( // if it hasn't started:
                           <CancelForm id={s.id} kind="session" isAdmin={isDesk} isTutor={isTutor} startsAt={s.starts_at} today={localToday()} /> // the cancel form (reason and two make-up times in the session's week).

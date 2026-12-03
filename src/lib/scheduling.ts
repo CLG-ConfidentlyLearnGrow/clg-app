@@ -141,6 +141,23 @@ export const QUARTER_HOURS: string[] = Array.from({ length: 14 * 4 }, (_, i) => 
   `${String(7 + Math.floor(i / 4)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`, // the hour from 7, and 00, 15, 30 or 45 minutes.
 ); // End of the list.
 
+// The days a session can move to (Carla, 3 Dec 2026): up to 7 days either
+// side of its current day, from today on. Used by the "Move" form.
+export function moveDates(iso: string, today: string): string[] {
+  const day = localDate(iso); // The session's current local date.
+  return Array.from({ length: 15 }, (_, i) => addDays(day, i - 7)) // Seven days before to seven days after,
+    .filter((d) => d >= today); // without days already gone.
+} // End of moveDates.
+
+// Plain words for where a "move this session" offer is up to.
+export const MOVE_STATUS_NAMES: Record<string, string> = {
+  waiting: "Waiting for an answer", // New times offered, not yet answered.
+  moved: "Moved", // A time was picked and the session moved.
+  declined: "Neither time works", // The other side said neither works; the session stayed.
+  expired: "Closed with no answer", // Nobody answered in time; the session stayed.
+  withdrawn: "Taken back", // The side that offered took it back (or the session was cancelled).
+}; // End of the move stage names.
+
 // Plain words for where a make-up offer is up to.
 export const MAKEUP_STATUS_NAMES: Record<string, string> = {
   waiting: "Waiting for a pick", // Two times offered, not yet answered.

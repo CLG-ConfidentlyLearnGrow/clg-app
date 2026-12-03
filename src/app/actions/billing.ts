@@ -258,14 +258,16 @@ export async function saveBillingSettings(_prev: FormState, formData: FormData):
       invoice_mode: z.enum(["awaiting_approval", "send"]), // invoices wait for approval, or are sent,
       override_by: z.enum(["owner", "admin"]), // who can lift pauses: owner or any admin,
       show_tutor_on_invoice: z.string().optional(), // whether the tutor's name shows on invoices,
-      plan_fees_from: day, // and the first session date monthly and weekly plan fees apply to.
+      plan_fees_from: day, // the first session date monthly and weekly plan fees apply to,
+      first_prep_from: z.union([day, z.literal("")]), // the first session date first-session preparation is paid from (empty = off),
+      first_prep_minutes: z.coerce.number().int().min(0).max(120), // and the minutes paid for it (0 to 120).
     }) // (end of the rules)
     .safeParse(Object.fromEntries(formData)); // (from the form's fields)
   if (!parsed.success) return { error: "Please choose each setting, including the date plan fees start." }; // Problem: asks for each setting.
   const supabase = await createClient(); // Connects to the database as the signed-in person.
   const { data, error } = await supabase // Saves:
     .from("billing_settings") // in the billing settings table,
-    .update({ ...parsed.data, show_tutor_on_invoice: parsed.data.show_tutor_on_invoice === "on" }) // the settings, with the tick box as yes or no,
+    .update({ ...parsed.data, show_tutor_on_invoice: parsed.data.show_tutor_on_invoice === "on", first_prep_from: parsed.data.first_prep_from || null }) // the settings, with the tick box as yes or no and an empty date as off,
     .eq("id", true) // (there's only one settings row)
     .select("id"); // and reports which row changed.
   if (error || !data?.length) return { error: "Only the owner can change billing settings." }; // Nothing saved: only the owner can change them.
