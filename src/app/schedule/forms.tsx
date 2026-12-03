@@ -15,6 +15,9 @@ import { // The server actions these forms send to:
   joinWaitlist, // join the waitlist,
   answerBooking, // the tutor answers a booking,
   answerMakeup, // pick a make-up time,
+  answerMove, // pick a new time for a session someone asked to move,
+  offerMove, // offer new times to move a session,
+  withdrawMove, // take back an offer to move a session,
   confirmMakeup, // confirm a picked make-up time,
   approveBooking, // the family approves a booking,
   cancelSession, // cancel one session,
@@ -36,7 +39,7 @@ import { ActionForm } from "@/components/action-form"; // The form wrapper that 
 import { Button, Field, FormMessage, Select, TextArea } from "@/components/ui"; // Shared form parts: button, text box, form message, drop-down and big text box.
 import { initialFormState, type FormState } from "@/lib/forms"; // A form's starting state, and the type for a form's reply.
 import { BusyButton } from "@/components/busy-button"; // A button that shows it's busy while it sends.
-import { CANCEL_REASONS, HOME_MIN_MINUTES, QUARTER_HOURS, SESSION_LENGTHS, WEEKDAY_NAMES, clockTime, dayLabel, placeLabel, sessionWhen, weekDates } from "@/lib/scheduling"; // Scheduling helpers: cancel reasons, the shortest home session, quarter-hour times, session lengths, weekday names, a time in words, a day in words, a place in words, a session time in words, and a session's week.
+import { CANCEL_REASONS, HOME_MIN_MINUTES, QUARTER_HOURS, SESSION_LENGTHS, WEEKDAY_NAMES, clockTime, dayLabel, moveDates, placeLabel, sessionWhen, weekDates } from "@/lib/scheduling"; // Scheduling helpers: cancel reasons, the shortest home session, quarter-hour times, session lengths, weekday names, a time in words, a day in words, the days a session can move to, a place in words, a session time in words, and a session's week.
 
 type Action = (prev: FormState, formData: FormData) => Promise<FormState>; // The shape of a server action that a form sends to.
 
@@ -683,6 +686,104 @@ export function MakeupConfirmForm({ offerId, pickedAt }: { offerId: string; pick
     </ButtonsForm> // End of the form.
   ); // End of what's shown.
 } // End of MakeupConfirmForm.
+
+// "Move" one session (Carla, 3 Dec 2026): the tutor or the family offers one
+// or two new times within 7 days of it, for the other side to pick from.
+// Only shown with more than 24 hours to go; the database checks every rule.
+export function MoveForm({ id, startsAt, today, isTutor }: { id: string; startsAt: string; today: string; isTutor: boolean }) { // (takes the session, when it starts, today's local date, and whether the tutor is asking)
+  const [open, setOpen] = useState(false); // Whether the form is open.
+  if (!open) { // If it is closed:
+    return ( // shows:
+      <button type="button" className="text-xs text-teal-800 underline" onClick={() => setOpen(true)}>{/* a small link-style button that opens it: */}
+        Move{/* "Move". */}
+      </button> // (end of the button)
+    ); // (end of what is shown)
+  } // End of the closed case.
+  const days = moveDates(startsAt, today); // The days it can move to: 7 days either side, from today on.
+  const timePicker = (n: 1 | 2) => ( // One new time: a day and a start time (the second is optional).
+    <div className="grid grid-cols-2 gap-3">{/* two boxes side by side: */}
+      <Select label={n === 1 ? "New time: day" : "Second choice: day (optional)"} name={`date_${n}`} required={n === 1} defaultValue="">{/* the day (needed for the first time only): */}
+        <option value="" disabled={n === 1}>{/* a prompt (or "none" for the optional second time): */}
+          {n === 1 ? "Choose a day" : "No second choice"}{/* its words. */}
+        </option>{/* (end of the prompt) */}
+        {days.map((d) => ( // for each day it can move to:
+          <option key={d} value={d}>{/* a choice: */}
+            {dayLabel(d)}{/* e.g. "Thu 10 Dec". */}
+          </option> // (end of the choice)
+        ))}{/* End of the days. */}
+      </Select>{/* End of the day. */}
+      <Select label={n === 1 ? "New time: start" : "Second choice: start"} name={`time_${n}`} required={n === 1} defaultValue="">{/* the start time: */}
+        <option value="" disabled={n === 1}>{/* a prompt: */}
+          {n === 1 ? "Choose a time" : "No second choice"}{/* its words. */}
+        </option>{/* (end of the prompt) */}
+        {QUARTER_HOURS.map((t) => ( // for each quarter hour:
+          <option key={t} value={t}>{/* a choice: */}
+            {clockTime(t)}{/* e.g. "4:15pm". */}
+          </option> // (end of the choice)
+        ))}{/* End of the times. */}
+      </Select>{/* End of the start time. */}
+    </div> // End of the two boxes.
+  ); // End of timePicker.
+  return ( // Shows:
+    <div className="mt-2 w-full rounded-xl bg-zinc-50 p-4">{/* a shaded block: */}
+      <ActionForm action={offerMove} submitLabel="Send the new times">{/* the form, sending to offerMove: */}
+        <input type="hidden" name="id" value={id} />{/* the session (hidden), */}
+        <p className="text-xs text-zinc-600">{/* a small note with the rules: */}
+          Same length and place, within 7 days of the current time. {isTutor ? "The family" : "Your tutor"} picks one, or says neither
+          works. The offer stays open for 48 hours (or until 24 hours before the session), with reminders. If nobody answers,
+          the session stays where it is. A session can be moved once.{/* (the rules, Carla 3 Dec 2026) */}
+        </p>{/* End of the note. */}
+        {timePicker(1)}{/* the first new time, */}
+        {timePicker(2)}{/* the optional second new time, */}
+        <Field label="A few words (optional)" name="note" maxLength={300} hint="Shared with the other side. Please do not include health details." />{/* a few words, */}
+      </ActionForm>{/* End of the form. */}
+    </div> // End of the block.
+  ); // End of what is shown.
+} // End of MoveForm.
+
+// The other side picks one of the new times (the session moves straight away),
+// or says neither works (with a reason; the session stays where it is).
+export function MoveAnswerForm({ offerId, option1, option2 }: { offerId: string; option1: string; option2: string | null }) { // (takes the offer and its one or two times)
+  return ( // Shows:
+    <ButtonsForm action={answerMove}>{/* a form with its own buttons, sending to answerMove: */}
+      {(pending) => ( // given whether it is sending:
+        <>{/* (a group) */}
+          <input type="hidden" name="offer_id" value={offerId} />{/* the offer (hidden), */}
+          <div className="flex flex-wrap gap-2">{/* a row of buttons: */}
+            <Button type="submit" name="choice" value="1" disabled={pending}>{/* the first time: */}
+              Move to {sessionWhen(option1)}{/* e.g. "Move to Thu 10 Dec, 4:00pm". */}
+            </Button>{/* (end of the button) */}
+            {option2 && ( // if there is a second time:
+              <Button type="submit" name="choice" value="2" disabled={pending}>{/* the second time: */}
+                Move to {sessionWhen(option2)}{/* e.g. "Move to Fri 11 Dec, 5:30pm". */}
+              </Button> // (end of the button)
+            )}{/* End of this part. */}
+          </div>{/* End of the row. */}
+          <TextArea label="If none of these works, please say why" name="note" maxLength={500} rows={2} />{/* why neither works, */}
+          <BusyButton type="submit" name="choice" value="0" disabled={pending} className={quietButton}>{/* a quiet "neither" button: */}
+            Keep the current time{/* the session stays where it is. */}
+          </BusyButton>{/* (end of the button) */}
+        </> // End of the group.
+      )}{/* End of this part. */}
+    </ButtonsForm> // End of the form.
+  ); // End of what is shown.
+} // End of MoveAnswerForm.
+
+// The side that offered new times takes the offer back.
+export function MoveWithdrawForm({ offerId }: { offerId: string }) { // (takes the offer)
+  return ( // Shows:
+    <ButtonsForm action={withdrawMove}>{/* a form with its own button, sending to withdrawMove: */}
+      {(pending) => ( // given whether it is sending:
+        <>{/* (a group) */}
+          <input type="hidden" name="offer_id" value={offerId} />{/* the offer (hidden), */}
+          <BusyButton type="submit" disabled={pending} className={quietButton}>{/* a quiet button: */}
+            Take back this offer{/* its words. */}
+          </BusyButton>{/* (end of the button) */}
+        </> // End of the group.
+      )}{/* End of this part. */}
+    </ButtonsForm> // End of the form.
+  ); // End of what is shown.
+} // End of MoveWithdrawForm.
 
 // The tutor records a session as done or a no-show.
 export function OutcomeForm({ id }: { id: string }) { // (takes the session)

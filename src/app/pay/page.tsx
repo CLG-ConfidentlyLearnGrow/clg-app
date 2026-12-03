@@ -23,6 +23,7 @@ const KIND_LABELS: Record<string, string> = { // Each kind of pay line's words:
   penalty: "Penalty rate top-up (evenings, early mornings, weekends or public holidays)", // extra pay under the award (Carla, 18 Nov 2026).
   training: "Training", // compulsory training, for its set time.
   term_review: "Term review", // writing a term review CLG approved, 1 hour at the tutor rate.
+  first_prep: "First-session preparation", // 30 minutes before a tutor's first session with a student, and the first each year (Carla, 3 Dec 2026).
 }; // End of the list.
 
 const hours = (m: number) => `${Math.round((m / 60) * 100) / 100} hr`; // Minutes written as hours, e.g. "1.5 hr".

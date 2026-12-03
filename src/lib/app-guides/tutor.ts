@@ -143,6 +143,13 @@ After a session, **Did these sessions happen?** shows on the Overview. Choose **
 
 Tip: Only record a finish that is more than 15 minutes early, or a session that ran over. Finishing up to 15 minutes early counts as finishing on time.
 
+### Move a session
+If one of your sessions needs to move and it is more than 24 hr away, you can ask the family instead of cancelling. No CLG admin is needed.
+1. On the Overview, find the session and choose **Move**.
+2. Choose a new day and start time within 7 days (and a second choice if you like), then choose **Send the new times**. The family picks one, and the session moves (same length and place).
+
+Tip: The family has 48 hr to answer (or until 24 hr before the session), with a reminder every 6 hr. If nobody answers, the session stays where it is. A session can be moved once. If a family asks to move a session, an **Answer a request to move a session** card shows on the Overview: choose a **Move to** time, or **Keep the current time** and say why.
+
 ### Cancel a session
 1. On the Overview, find the session and choose **Cancel**.
 2. Choose a reason (please do not include health details).
@@ -207,7 +214,7 @@ Tip: On an iPhone or iPad, add CLG to your home screen first, open it from there
 3. You only see students you are matched with, and only what you need to teach them.
 
 ### Write the session summary and plan
-After each session you send two things in one form: the session summary and your plan for the next session. You are paid 15 minutes for both: about 5 minutes for the summary and about 10 minutes for the plan. The form shows the minutes so far. Both are due within 6 hr of the session. The app reminds you at 6 hr if one is missing, and CLG follows up anything still missing at 12 hr. Families are promised the summary within 48 hr.
+When each session ends, you get a **Session summary and next plan** notice as a prompt. After each session you send two things in one form: the session summary and your plan for the next session. You are paid 15 minutes for both: about 5 minutes for the summary and about 10 minutes for the plan. The form shows the minutes so far. Both are due within 6 hr of the session. The app reminds you at 6 hr if one is missing, and CLG follows up anything still missing at 12 hr. Families are promised the summary within 48 hr.
 1. On **Your students**, **Session notes to write** lists what is due. Choose **Write summary and plan**.
 2. **Part 1: Session summary**: fill in what went well, the next step, any homework or practice and its due date, and one thing to try at home. Use **Note for CLG staff only** for anything just for CLG.
 3. To share a photo of the whiteboard or a worked example, choose a file under **File from this session** (a PDF or photo up to 3.5 MB) and give it a name. Photograph the work only, never the student.
@@ -272,7 +279,7 @@ In the side menu, choose **Handbooks**. Search for a word (for example late, con
 2. Under **Log hours**, choose **What kind of work?** (for example **Lesson preparation and planning** or **Making learning materials**), then the day and hours. Write **What you did** and **What you finished or achieved**. CLG checks both before approving. Log each pay week's hours by the day after the pay week ends.
    - For **Work during a no-show or late cancel**, also choose the session under **Which session?**. That time is already paid with the session, so it is recorded and checked, not paid again.
    - If a family or CLG cancels with under 2 hr notice, or the student does not come, you get late-cancel pay. A cancel saved in quiet hours (9pm to 5am Adelaide time) counts from 5am, so a 7am session cancelled at 11pm the night before counts as 2 hr notice.
-   - The 15 minutes after each session (summary and planning), app training modules, and 1 hour for each term review CLG approves are added for you. Do not log them.
+   - The 15 minutes after each session (summary and planning), 30 minutes of **First-session preparation** for your first session with a student (and your first session with them each year), app training modules, and 1 hour for each term review CLG approves are added for you. Do not log them.
 3. Changed your mind? Choose **Take back** before it is approved.
 4. **Last 8 weeks** shows your sessions and hours. If you tutor school students on a weekday before 7am or after 7pm, a weekend or a public holiday, and your rate is below the award rate for that time, a **Penalty rate top-up** line pays the difference. Under the award you move from Level 1 to Level 2 after 3 months with CLG, and the app raises your school rate then if it is below the Level 2 minimum. If a time looks wrong, record the right finish time on the session, or contact CLG.
 

@@ -126,7 +126,7 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
       .limit(100), // up to 100.
     supabase.from("billing_pause_overrides").select("family_id, reason, until_on, payment_plan").is("ended_at", null), // pauses lifted without payment, still in place,
     supabase.from("billing_school_periods").select("id, name, kind, state, starts_on, ends_on").order("starts_on"), // school terms and holidays, earliest first,
-    supabase.from("billing_settings").select("invoice_mode, override_by, show_tutor_on_invoice, plan_fees_from").maybeSingle(), // billing settings,
+    supabase.from("billing_settings").select("invoice_mode, override_by, show_tutor_on_invoice, plan_fees_from, first_prep_from, first_prep_minutes").maybeSingle(), // billing settings,
     supabase.from("billing_payers").select("family_id, account_id, share_percent, method, payment_ready"), // and split payers.
   ]); // End of the reads.
   const splitRows = (splits.data ?? []) as { family_id: string; account_id: string; share_percent: number; method: BillingMethod; payment_ready: boolean }[]; // The split payers.
@@ -458,7 +458,9 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
                   invoiceMode={settings.data.invoice_mode} // how invoices are sent,
                   overrideBy={settings.data.override_by} // who can lift a pause,
                   showTutor={settings.data.show_tutor_on_invoice} // whether the tutor shows on invoices,
-                  planFeesFrom={settings.data.plan_fees_from} // and when plan fees start.
+                  planFeesFrom={settings.data.plan_fees_from} // when plan fees start,
+                  firstPrepFrom={settings.data.first_prep_from ?? ""} // when first-session preparation pay starts (empty if off),
+                  firstPrepMinutes={settings.data.first_prep_minutes} // and how many minutes it pays.
                 />{/* End of the form. */}
               </Card> // End of the card.
             )}{/* End of this part. */}

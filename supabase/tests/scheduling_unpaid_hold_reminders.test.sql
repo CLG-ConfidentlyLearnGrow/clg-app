@@ -43,7 +43,7 @@ select tests.eq(private.queue_unpaid_holds()::bigint, 0::bigint, 'no payment not
 update public.billing_accounts set paused = true, paused_since = now() where family_id = :'fam'; -- the family goes on hold
 select private.queue_unpaid_holds(); -- runs the job
 select tests.eq((select count(*) from public.session_notices where session_id = :'s30' and kind = 'unpaid_hold'
-  and account_id = '00000000-0000-0000-0000-000000000003' and body like '%at least 2 hours before%' and body not like '%''t %'), 1::bigint, 'the person who pays is told 48 hours before'); -- Paula's notice
+  and account_id = '00000000-0000-0000-0000-000000000003' and body like '%will be cancelled%' and body not like '%''t %'), 1::bigint, 'the person who pays is told 48 hours before'); -- Paula's notice
 select tests.eq((select count(*) from public.session_notices where session_id = :'s30' and kind = 'unpaid_hold'
   and account_id = '00000000-0000-0000-0000-000000000013'), 0::bigint, 'the tutor is not told about the payment'); -- no notice to T3
 select tests.eq((select count(*) from public.session_notices where session_id = :'s90' and kind = 'unpaid_hold'), 0::bigint, 'no notice when it is already under 2 hours away'); -- too late to warn

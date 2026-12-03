@@ -109,6 +109,13 @@ When CLG offers a time, you see a notice and a number on **Sessions**.
 
 Tip: You or your parent can answer. The first answer counts.
 
+### Move a session
+If a session is more than 24 hr away, you can ask your tutor to move it instead of cancelling.
+1. In **Sessions**, choose **Overview**, find the session and choose **Move**.
+2. Choose a new day and start time within 7 days (and a second choice if you like), then choose **Send the new times**. Your tutor picks one, and the session moves.
+
+Tip: Your tutor has 48 hr to answer (or until 24 hr before the session), with a reminder every 6 hr. If nobody answers, the session stays where it is. A session can be moved once. If your tutor asks to move a session, an **Answer a request to move a session** card shows on the **Overview**: choose a **Move to** time, or **Keep the current time** and say why. You or your parent can answer.
+
 ### Cancel a session
 1. In **Sessions**, choose **Overview**, find the session and choose **Cancel**.
 2. Choose a reason, and offer two other times that week for a make-up. Your tutor picks one. If no time works, tick that box and CLG will help.

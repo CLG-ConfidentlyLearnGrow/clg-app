@@ -155,6 +155,16 @@ Tip: One parent (or a child 16+ with their own login) can answer for the family.
 
 Tip: Calendar apps can take a few hours to update, and online session links stay in the app. Check the app for last-minute changes.
 
+### Move one session
+If a session needs to move to another day or time, and it is more than 24 hr away, you can ask your tutor to move it instead of cancelling.
+1. In **Sessions**, choose **Overview**, find the session and choose **Move**.
+2. Choose a new day and start time within 7 days of the session (and a second choice if you like). Add a few words if you like.
+3. Choose **Send the new times**. Your tutor picks one, and the session moves. Nothing is charged for a move.
+
+Tip: Your tutor has 48 hr to answer (or until 24 hr before the session, if that comes first), with a reminder every 6 hr. If nobody answers, or none of the times work, the session stays where it is and you are told. A session can be moved once. You can choose **Take back this offer** while it is open. Under 24 hr before the session, cancel it instead (the usual credit rules apply).
+
+If your tutor asks to move a session, an **Answer a request to move a session** card shows on the **Overview**. Choose a **Move to** time, or **Keep the current time** and say why.
+
 ### Cancel one session
 1. In **Sessions**, choose **Overview** and find the session.
 2. Choose **Cancel**.
@@ -312,7 +322,8 @@ If CLG changes your family's hourly rate, unpaid invoices are updated to the new
 ### Credit and sessions on hold
 - Your credit is shown on your Billing card. Credit comes off your next invoice.
 - If you see **Sessions on hold**, an invoice is overdue. Once the person who pays has paid it, sessions start again straight away. Your tutor is told sessions are on hold, but not why.
-- While sessions are on hold, the person who pays gets a notice 48 hr before each session. If the payment is not made, or a payment plan agreed with CLG, at least 2 hr before the session, that session is cancelled with no charge, and CLG contacts the person who pays to find a time to talk with Carla about how we can help.
+- While sessions are on hold, the person who pays gets a notice 48 hr before each session, saying when the session will be cancelled. If the payment is not made, or a payment plan agreed with CLG, by 24 hr before the session (or within 2 hr of the notice, if the hold started later), that session is cancelled with no charge, the tutor is told, and CLG contacts the person who pays to find a time to talk with Carla about how we can help.
+- Per term invoices are due on the Wednesday before term starts. If you pay by hand, you get a reminder on the Monday and on the Wednesday, and a follow-up on the Friday if it is still unpaid. Sessions go on hold if it is still unpaid when term starts.
 
 ## Help, privacy and safety
 

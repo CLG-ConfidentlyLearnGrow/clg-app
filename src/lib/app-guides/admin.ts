@@ -93,6 +93,9 @@ Home and school sessions are only arranged by CLG. Home sessions are booked for 
 
 Tip: **Times to check** does not list home or school sessions for a missing location, because there is no place to check against. A missing sign-on or a different finish time is still listed.
 
+### See session moves
+Tutors and families move sessions between themselves: one side chooses **Move** and offers new times within 7 days, the other side picks one. Moves need more than 24 hr notice, and each session can be moved once. Offers stay open 48 hr (or until 24 hr before the session), with reminders every 6 hr; if nobody answers, the session stays where it is. CLG staff cannot move a session for someone (cancel it with make-up times instead). **Session moves** on the **Overview** lists every move in the last 30 days, with who asked and where it is up to.
+
 ### Cancel a session for someone
 1. In **Sessions**, choose **Overview**, find the session and choose **Cancel**.
 2. Choose a reason and who asked (the family, the tutor or CLG).
@@ -214,7 +217,7 @@ If a family's or student's link ran out before they used it, open **Send a new l
 ### See which families are paused
 **Families paused for an overdue bill** lists families whose sessions are on hold until they pay. Do not discuss the bill with the tutor: tutors are only told sessions are on hold.
 
-While a family is on hold, the people who pay get a notice 48 hr before each session. If the payment is not made, or the pause lifted with a payment plan, at least 2 hr before the session, the app cancels that session with no charge and tells the family and tutor (the tutor is not told why). You get a **Session cancelled for no payment** notice: set up a meeting between Carla and the person who pays, to talk about whether anything needs to change, how to support them, and how to stop it happening again.
+While a family is on hold, the people who pay get a notice 48 hr before each session. If the payment is not made, or the pause lifted with a payment plan, by 24 hr before the session (or within 2 hr of the notice, if the hold started later), the app cancels that session with no charge and tells the family and tutor (the tutor is not told why). The tutor gets no pay for it, because they had more than 2 hr notice. You get a **Session cancelled for no payment** notice: set up a meeting between Carla and the person who pays, to talk about whether anything needs to change, how to support them, and how to stop it happening again.
 `;
 
 // Matching students with tutors (front-desk admins).
@@ -660,7 +663,8 @@ Under **Add staff**, choose the admin role and level. Only the owner can invite 
 
 ### Change prices, family hourly rates and billing settings
 - **Billing**, **Prices and settings**: change each price. New invoices use these. The **Monthly payment plan fee** ($10 to start) and **Weekly payment plan fee** ($5 to start) are added once to each monthly or weekly invoice, whether the family pays by card or bank debit. Per term and all upfront invoices have no fee.
-- **Settings**: choose whether new invoices go to Xero as drafts, who can lift a pause without payment, and **Plan fees start from** (only invoices whose first session is on or after that date get the plan fee, so check the family terms mention the fee first).
+- **Settings**: choose whether new invoices go to Xero as drafts, who can lift a pause without payment, **Plan fees start from** (only invoices whose first session is on or after that date get the plan fee, so check the family terms mention the fee first), and **First-session preparation pay starts from** and **First-session preparation minutes** (30 minutes paid for a tutor's first session with a student and their first together each year, from 1 January 2027 to start; leave the date empty to switch it off).
+- Per term invoices are due on the Wednesday before term starts. Families paying by hand get a reminder on the Monday and the Wednesday, and everyone still unpaid gets a follow-up on the Friday. The family goes on hold only if it is still unpaid when term starts.
 - **Stripe and Xero**: connect CLG's Stripe and Xero accounts.
 
 ### Change the quotes

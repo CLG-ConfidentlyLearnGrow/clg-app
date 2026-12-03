@@ -91,6 +91,10 @@ export async function runBilling(): Promise<Summary> {
   const summaries = await db.rpc("billing_build_summary_pay", { p_from: from, p_to: yesterday }); // Asks the database to add session summary pay for the fortnight.
   if (summaries.error) summary.problems.push(`Session summary pay: ${summaries.error.message}`); // Notes any problem.
 
+  // 30 minutes paid preparation before a tutor's first session with a student, and the first each year (Carla, 3 Dec 2026).
+  const firstPrep = await db.rpc("billing_build_first_prep_pay", { p_from: from, p_to: yesterday }); // Asks the database to add first-session preparation pay for the fortnight.
+  if (firstPrep.error) summary.problems.push(`First-session preparation pay: ${firstPrep.error.message}`); // Notes any problem.
+
   // Compulsory training finished in the fortnight becomes "Training" hours
   // waiting for approval (before the agreed-hours check, so it counts).
   const training = await db.rpc("billing_build_training_hours", { p_from: from, p_to: yesterday }); // Asks the database to add training hours for the fortnight.
@@ -354,6 +358,9 @@ async function sendPaymentReminders(today: string, summary: Summary) {
     summary.problems.push(`Payment reminders: ${queued.error.message}`); // notes the problem,
     return; // and stops (charges then wait, because nobody was reminded).
   } // End of the problem case.
+  // Per term invoices: Monday, Wednesday (due day) and Friday follow-ups (Carla, 3 Dec 2026). These are app notices with pop-ups.
+  const followUps = await db.rpc("billing_queue_term_followups", { p_today: today }); // Asks the database to send today's per term follow-ups.
+  if (followUps.error) summary.problems.push(`Per term payment follow-ups: ${followUps.error.message}`); // Notes any problem (the reminders below still go).
   if (!emailIsSetUp()) return; // Email not set up: the app notices still go out, so stops here.
   const claimed = await db.rpc("billing_payment_reminder_emails_claim", { p_limit: 100 }); // Collects the reminder emails waiting to go.
   if (claimed.error) { // Could not collect them:

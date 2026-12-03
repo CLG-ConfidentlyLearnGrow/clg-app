@@ -255,12 +255,16 @@ export function SettingsForm({
   invoiceMode, // how new invoices go to Xero,
   overrideBy, // who can lift a pause,
   showTutor, // whether to show the tutor on invoices,
-  planFeesFrom, // and the first session date plan fees apply to.
+  planFeesFrom, // the first session date plan fees apply to,
+  firstPrepFrom, // the first session date first-session preparation is paid from,
+  firstPrepMinutes, // and the minutes it pays.
 }: { // (their types:)
   invoiceMode: string; // text,
   overrideBy: string; // text,
   showTutor: boolean; // true or false,
-  planFeesFrom: string; // a date (YYYY-MM-DD).
+  planFeesFrom: string; // a date (YYYY-MM-DD),
+  firstPrepFrom: string; // a date (YYYY-MM-DD), or empty when off,
+  firstPrepMinutes: number; // a number of minutes.
 }) { // (end of the settings)
   return ( // Shows:
     <ActionForm action={saveBillingSettings} submitLabel="Save settings">{/* a form that saves the settings: */}
@@ -284,6 +288,23 @@ export function SettingsForm({
         required // always needed,
         hint="Monthly and weekly invoices whose first session is on or after this date get the plan fee (see Prices). Make sure the family terms mention the fee first." // what it does.
       />{/* End of the date box. */}
+      <Field // A date box:
+        label="First-session preparation pay starts from" // its label,
+        name="first_prep_from" // the setting it saves,
+        type="date" // a date,
+        defaultValue={firstPrepFrom} // the current date (empty when off),
+        hint="Tutors are paid preparation time for their first session with a student, and their first session together each year, from this date. Leave it empty to switch it off." // what it does (Carla, 3 Dec 2026).
+      />{/* End of the date box. */}
+      <Field // A number box:
+        label="First-session preparation minutes" // its label,
+        name="first_prep_minutes" // the setting it saves,
+        type="number" // a number,
+        min={0} // no less than 0,
+        max={120} // no more than 2 hours,
+        defaultValue={String(firstPrepMinutes)} // the current minutes,
+        required // always needed,
+        hint="Paid at the tutor's rate for the session's level. CLG's rule is 30 minutes." // what it does.
+      />{/* End of the number box. */}
     </ActionForm> // End of the form.
   ); // End of what's shown.
 } // End of SettingsForm.
