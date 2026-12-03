@@ -59,6 +59,7 @@ const PAGE_HELP: Record<string, HelpRef[]> = { // menu item id -> help:
   probation: [{ part: "other-admin-tools", tasks: ["probation"] }], // Staff probation (owner).
   feedback: [{ part: "other-admin-tools", tasks: ["feedback"] }], // App feedback.
   "whats-new": [{ part: "other-admin-tools", tasks: ["what is new"] }], // Writing "What is new" pop-ups.
+  announcements: [{ part: "other-admin-tools", tasks: ["announcements"] }], // Sending announcements to families, and the family contact list.
   teams: [{ part: "other-admin-tools", tasks: ["teams"] }], // Teams links.
   "travel-map": [{ part: "matching", tasks: ["travel map"] }], // The travel map.
   "training-admin": [{ part: "other-admin-tools", tasks: ["training setup"] }], // Training setup.

@@ -17,6 +17,7 @@ import { addDays, currentTime, localToday, sessionWhen, shortDate } from "@/lib/
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { StepRow, type Step } from "@/app/students/[id]/progress/roadmap"; // One roadmap step row (with its tick box), and the step type.
 import { AttentionCard, ComingUpCard, Tiles, type Tile } from "./overview-parts"; // The Overview building blocks.
+import { AnnouncementsCard } from "./announcements-card"; // The "Announcement from CLG" boxes (Carla, 30 Nov 2026).
 
 type Client = Awaited<ReturnType<typeof createClient>>; // A database connection (for type checking).
 type TutorRow = { student_id: string; subject: string; tutor: { account: { full_name: string } | null } | null }; // One tutor match: the student, the subject and the tutor's name.
@@ -112,6 +113,7 @@ export async function ParentOverview({ viewerId, roles }: { viewerId: string; ro
 
   return ( // Shows:
     <>{/* (a group) */}
+      <AnnouncementsCard viewerId={viewerId} />{/* any unread announcements from CLG (Carla, 30 Nov 2026), */}
       {onHold.data === true && <OnHoldCard who="parent" />}{/* sessions on hold (if they are), */}
       <Tiles tiles={tiles} role="parent" />{/* the quick-look tiles, */}
       <AttentionCard lines={attentionLines("parent", menu, todo)} />{/* what needs them now, */}
@@ -177,6 +179,7 @@ export async function StudentOverview({ viewerId, roles }: { viewerId: string; r
 
   return ( // Shows:
     <>{/* (a group) */}
+      <AnnouncementsCard viewerId={viewerId} />{/* any unread announcements from CLG (only if they pay for themselves), */}
       {onHold.data === true && <OnHoldCard who="student" />}{/* sessions on hold (if they are), */}
       <Tiles tiles={tiles} role="student" />{/* the quick-look tiles, */}
       <AttentionCard lines={attentionLines("student", menu, todo)} />{/* what needs them now, */}

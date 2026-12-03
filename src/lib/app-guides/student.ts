@@ -171,6 +171,9 @@ If a parent manages your account, they ask for you, and you can see where it is 
 3. Choose **Set up automatic payment** and enter your card or bank details on Stripe's secure page. CLG never sees them.
 4. Pay any invoice with **Pay (amount) now**.
 
+### Read announcements from CLG
+If you pay for yourself, CLG sends you its news for every family (for example a policy change or term dates): an email, and an **Announcement from CLG** box at the top of your **Overview**. Choose **Mark as read** to clear it.
+
 Tip: You do not need a Family profile to pay. An adult learner who pays for themselves does it all here, on the Student dashboard.
 
 Tip: Only the person or people paying see Billing. If your parent or someone else pays, you will not see it, unless CLG has made you the bill payer or an extra payer. If your sessions are on hold, your dashboard says so: check with whoever pays.

@@ -244,6 +244,7 @@ async function buildDashboardMenu(role: Role, roles: Role[]): Promise<Section[]>
     if (level === "owner") items.push({ id: "quotes", label: "Quotes", href: "/admin/quotes" }); // the quote of the day and quote of the month (owner only, Carla 22 Nov 2026),
     if (isFull) items.push({ id: "feedback", label: "Feedback", href: "/admin/feedback" }); // the feedback overview, grouped by area (full admins),
     if (isFull) items.push({ id: "whats-new", label: "What is new", href: "/admin/whats-new" }); // writing the "What's new" pop-ups for each dashboard (full admins, Carla 15 Nov 2026),
+    if (isFull) items.push({ id: "announcements", label: "Announcements", href: "/admin/announcements" }); // sending an email and app notice to every family, and downloading the family contact list (full admins, Carla 30 Nov 2026),
     if (isFull) items.push({ id: "teams", label: "Teams links", href: "/admin/teams", items: subTabs(TEAMS_TABS, "/admin/teams") }); // Teams links for online sessions (full admins), with its sub-tabs,
     if (isFull) items.push({ id: "travel-map", label: "Travel map", href: "/admin/travel-map" }); // the map of libraries and tutor and family travel areas (full admins, Carla 16 Nov 2026),
     if (isFull) items.push({ id: "materials", label: "Materials library", href: "/admin/materials", items: subTabs(MATERIALS_TABS, "/admin/materials") }); // the materials library (full admins), with its sub-tabs,

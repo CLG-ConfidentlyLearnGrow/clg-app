@@ -1,7 +1,8 @@
 // Summary: the job that sends waiting security emails (owner access requests and security alerts)
 // child safety alerts (concerns, and urgent flagged words), help chat
 // "you have a new message" emails (Carla, 16 Nov 2026), and "your tutor is
-// running late" emails (Carla, 18 Nov 2026).
+// running late" emails (Carla, 18 Nov 2026), and announcements to all
+// families (Carla, 30 Nov 2026).
 //
 import { isCronRequest } from "@/lib/cron-auth"; // Checks the request really comes from the scheduler.
 import { createAdminClient } from "@/lib/supabase/admin"; // Connects to the database with full access (server only).
@@ -24,7 +25,8 @@ const SOURCES = [ // Each kind of email: how to collect it, and how to put it ba
   { claim: "watch_word_emails_claim", release: "watch_word_emails_release" }, // urgent flagged-word alerts (no names or words, just "open the app"),
   { claim: "family_ask_emails_claim", release: "family_ask_emails_release" }, // "Ask the family" emails from Matching, when a child's details are missing (Carla, 16 Nov 2026),
   { claim: "help_chat_emails_claim", release: "help_chat_emails_release" }, // help chat "you have a new message" emails (never the message itself; they wait until quiet hours end),
-  { claim: "lateness_emails_claim", release: "lateness_emails_release" }, // "your tutor is running late" emails to the family (Carla, 18 Nov 2026; time-critical, so sent even though other session notices are app only).
+  { claim: "lateness_emails_claim", release: "lateness_emails_release" }, // "your tutor is running late" emails to the family (Carla, 18 Nov 2026; time-critical, so sent even though other session notices are app only),
+  { claim: "announcement_emails_claim", release: "announcement_emails_release" }, // announcements to all families, each starting "Hi" and their first name (Carla, 30 Nov 2026; service messages, so sent whatever the reminder settings).
 ] as const; // End of the list (fixed).
 
 // Collects each kind of waiting email and sends it.
