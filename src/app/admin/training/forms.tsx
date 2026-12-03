@@ -45,7 +45,7 @@ function Tick({ name, label, hint, defaultChecked }: { name: string; label: stri
 } // End of Tick.
 
 // The fields shared by the new-module and edit-module forms.
-function ModuleFields({ m }: { m?: ModuleRow }) { // Takes the module (none for a new one).
+function ModuleFields({ m, suggested }: { m?: ModuleRow; suggested?: number | null }) { // Takes the module (none for a new one) and the time worked out from its content (if known).
   return ( // Shows:
     <>{/* (a group:) */}
       <Field label="Name" name="title" required minLength={2} maxLength={150} defaultValue={m?.title} />{/* the name, */}
@@ -57,7 +57,7 @@ function ModuleFields({ m }: { m?: ModuleRow }) { // Takes the module (none for 
         <Select label="Where it sits" name="stage" defaultValue={m?.stage ?? "ongoing"}>{/* the stage: */}
           {STAGES.map((s) => <option key={s} value={s}>{STAGE_NAMES[s]}</option>)}{/* each choice. */}
         </Select>{/* End of the choice. */}
-        <Field label="Set time (minutes)" name="minutes" type="number" min={5} max={480} required defaultValue={m?.minutes ?? 30} hint="What it takes, and what is paid for compulsory modules." />{/* the set time, */}
+        <Field label="Set time (minutes)" name="minutes" type="number" min={5} max={480} required defaultValue={m?.minutes ?? 30} hint={suggested ? `What it takes, and what is paid for compulsory modules. Worked out from the lessons, quiz and task: ${suggested} minutes.` : "What it takes, and what is paid for compulsory modules."} />{/* the set time, with the worked-out time when there is one, */}
         <Field label="Redo every (months)" name="renew_months" type="number" min={1} max={60} defaultValue={m?.renew_months ?? ""} hint="Leave blank if it never needs redoing. Child safety and privacy: 12." />{/* the redo period, */}
         <Field label="Order" name="position" type="number" min={0} max={9999} defaultValue={m?.position ?? 100} hint="Smaller numbers show first." />{/* the order. */}
       </div>{/* End of the columns. */}
@@ -87,11 +87,11 @@ export function NewModuleForm() { // No inputs.
 } // End of NewModuleForm.
 
 // The form that changes a module, including publishing or retiring it.
-export function ModuleForm({ m }: { m: ModuleRow }) { // Takes the module.
+export function ModuleForm({ m, suggested }: { m: ModuleRow; suggested?: number | null }) { // Takes the module and the time worked out from its content.
   return ( // Shows:
     <ActionForm action={saveModule} submitLabel="Save module">{/* a form that saves it: */}
       <input type="hidden" name="id" value={m.id} />{/* the module's id (hidden), */}
-      <ModuleFields m={m} />{/* the module's fields, */}
+      <ModuleFields m={m} suggested={suggested} />{/* the module's fields (with the worked-out time), */}
       <Select label="Status" name="status" defaultValue={m.status}>{/* draft, published or retired: */}
         <option value="draft">Draft (only admins see it)</option>{/* draft, */}
         <option value="published">Published (the people it is for can see it)</option>{/* published, */}

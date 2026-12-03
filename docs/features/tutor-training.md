@@ -138,3 +138,15 @@ Carla: "The Yearly plan is just the goals ... The term and weekly plans are extr
 - **Evidence.** Clear, specific goals with feedback against them are among the strongest levers in tutoring (EEF Teaching and Learning Toolkit: feedback, metacognition and self-regulation; AERO formative assessment guidance). Spaced, planned study between sessions supports retention (AERO, spacing and retrieval practice). Training a tutor just before they need it keeps the starting course short.
 - **Legal note.** No new personal information. Practice tasks use a made-up student. Assigned modules are work time and paid for their set time (Fair Work Act 2009 and the awards). Training only reads add-ons, tutor assignments and sessions; it writes only its own assignments.
 - Tests: `supabase/tests/training_goals_study_plans.test.sql` (and the older training tests now clear module 29's job while they re-run the 18 Nov file).
+
+## 14. Realistic set times for each module, 3 Dec 2026
+
+Carla asked for the time on each module to be readjusted. Every module had been given 15 minutes when the course was split into short modules, but most lessons take far less to read, and the five modules with a practice task take more.
+
+**Evidence.** Adults read everyday non-fiction silently at about 238 words a minute (Brysbaert, 2019, a review of 190 studies). Reading to learn and remember is much slower: Carver (1992) found about 200 words a minute when learning and about 138 when memorising. The app uses 140 words a minute, which also allows for staff who speak English as an additional language. Short quizzes that make people bring learning back from memory help it stick (EEF, *Metacognition and self-regulated learning*; AERO, *Retrieval practice*), so the quiz keeps its own time.
+
+**The rule** (public.training_suggested_minutes, used for every module): reading at 140 words a minute, plus 1 minute for each quiz question, plus 15 minutes and the reading time for a practice task, plus 5 minutes for each video, PDF or link (a starting guess; set the real length by hand), plus 2 minutes to move around the module, rounded up to the next 5 minutes, and at least 5. Training setup shows the worked-out time under **Set time**, so it can be kept right as lessons grow.
+
+**Result** (on the drafts as written): safety modules 5 to 10 minutes each; most other modules 5 to 10 minutes; modules with a practice task (12, 19, 25, 27, 29) 25 minutes. A new tutor's starting course is 3 hr 15 min (it was 4 hr 45 min). An admin who does not tutor does 45 minutes. The compulsory ongoing modules are 1 hr 40 min.
+
+**Legal notes.** The set time is what CLG pays for a compulsory or assigned module, however long someone takes. Required training is work and must be paid (Fair Work Act 2009; Miscellaneous Award 2020 and Educational Services (Post-Secondary Education) Award 2020), so times are rounded up, never down, and a time an admin set by hand is not changed. Completions already recorded keep the time recorded when they were finished.
