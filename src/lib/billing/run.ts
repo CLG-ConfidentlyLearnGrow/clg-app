@@ -54,6 +54,11 @@ export async function runBilling(): Promise<Summary> {
   const today = adelaideToday(); // Today's date in Adelaide.
   const summary: Summary = { invoicesBuilt: 0, creditsGiven: 0, sentToXero: 0, charged: 0, pausesChanged: 0, payLines: 0, problems: [] }; // Starts the report with nothing done.
 
+  // Booking deposits first (Carla, 3 Dec 2026), so a deposit that becomes
+  // credit comes off the invoice for the student's last sessions.
+  const deposits = await db.rpc("billing_run_booking_deposits", { p_today: today }); // Asks the database to make, hold, use or keep booking deposits.
+  if (deposits.error) summary.problems.push(`Booking deposits: ${deposits.error.message}`); // Notes any problem.
+
   const built = await db.rpc("billing_build_due_invoices", { p_today: today }); // Asks the database to build invoices that are due.
   if (built.error) summary.problems.push(`Building invoices: ${built.error.message}`); // Notes any problem,
   else summary.invoicesBuilt = built.data ?? 0; // or records how many were built.
@@ -63,7 +68,7 @@ export async function runBilling(): Promise<Summary> {
   else summary.creditsGiven = credits.data ?? 0; // or records how many credits were given.
 
   await sendDraftsToXero(today, summary); // Sends due invoices to Xero.
-  await sendProgramInvoicesToXero(summary); // Sends Student Success Program invoices to Xero.
+  await sendProgramInvoicesToXero(summary); // Sends Student Success Program invoices and booking deposit invoices to Xero.
   await sendCreditNotesToXero(today, summary); // Sends new credits to Xero as credit notes.
   await applyCreditsInXero(today, summary); // Applies credit to invoices in Xero.
   await amendInvoicesInXero(summary); // Updates invoices re-priced after a rate change in Xero, and emails the amended ones (Carla, 22 Nov 2026).
@@ -201,7 +206,8 @@ async function sendProgramInvoicesToXero(summary: Summary) { // For each Student
         contactId, // the family's contact,
         date: inv.send_on, // dated the day it was made,
         dueDate: inv.due_on, // due on the due date,
-        reference: inv.kind === "deposit" ? "Student Success Program deposit" : "Student Success Program payment", // with a plain reference,
+        reference: inv.kind === "program" ? "Student Success Program payment" // with a plain reference: a program payment,
+          : (lines ?? [])[0]?.description?.startsWith("Booking deposit") ? "Booking deposit" : "Student Success Program deposit", // a booking deposit, or the program's deposit,
         awaitingApproval: false, // already approved (the admin approved the place),
         lines: (lines ?? []).map((l) => ({ // and its lines:
           description: l.description, // the words,
@@ -502,7 +508,7 @@ async function sendCreditNotesToXero(today: string, summary: Summary) {
     .from("billing_credits") // from the credits table,
     .select("id, family_id, kind, amount_cents, note, created_at, session_id") // with family, kind, amount, note, date and session,
     .gt("amount_cents", 0) // only positive credits,
-    .in("kind", ["cancellation", "missed_in_pause", "tutor_day_off", "goodwill"]) // of the kinds that become credit notes,
+    .in("kind", ["cancellation", "missed_in_pause", "tutor_day_off", "goodwill", "booking_deposit"]) // of the kinds that become credit notes (a booking deposit too, once it becomes credit),
     .is("xero_credit_note_id", null) // not yet in Xero,
     .limit(50); // up to 50 at a time.
   for (const c of credits ?? []) { // Goes through each credit.

@@ -101,13 +101,23 @@ const XERO_NOTES: Record<string, string> = { // The messages:
   "owner-only": "Only the owner can connect Xero.", // someone other than the owner tried.
 }; // End of the messages.
 
+// Plain names for where a booking deposit is up to.
+const DEPOSIT_STATUS_NAMES: Record<string, string> = { // (each step, in plain words:)
+  invoiced: "waiting to be paid", // the invoice is out,
+  held: "held by CLG", // paid and held,
+  used: "used for the last sessions", // became credit for the last sessions,
+  returned: "returned as credit", // CLG ended the sessions,
+  kept: "kept by CLG", // the family stopped with too little notice,
+  void: "cancelled", // the invoice was cancelled.
+}; // End of the names.
+
 export default async function AdminBillingPage({ searchParams }: PageProps<"/admin/billing">) { // The page itself (reads the address's settings).
   const viewer = await requireAdminLevel(FINANCE); // Must be an admin with billing access.
   const params = await searchParams; // The address's settings.
   const section = SECTIONS.find((s) => s.id === params.section)?.id ?? "families"; // Which section is open (families if none or unknown).
   const supabase = await createClient(); // Connects to the database.
 
-  const [me, families, accounts, rates, prices, credits, invoices, overrides, periods, settings, splits] = await Promise.all([ // Reads everything at once:
+  const [me, families, accounts, rates, prices, credits, invoices, overrides, periods, settings, splits, deposits] = await Promise.all([ // Reads everything at once:
     supabase.from("admin_profiles").select("level").eq("account_id", viewer.id).maybeSingle(), // this admin's own level,
     supabase // the families:
       .from("families") // from families,
@@ -126,8 +136,14 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
       .limit(100), // up to 100.
     supabase.from("billing_pause_overrides").select("family_id, reason, until_on, payment_plan").is("ended_at", null), // pauses lifted without payment, still in place,
     supabase.from("billing_school_periods").select("id, name, kind, state, starts_on, ends_on").order("starts_on"), // school terms and holidays, earliest first,
-    supabase.from("billing_settings").select("invoice_mode, override_by, show_tutor_on_invoice, plan_fees_from, first_prep_from, first_prep_minutes").maybeSingle(), // billing settings,
-    supabase.from("billing_payers").select("family_id, account_id, share_percent, method, payment_ready"), // and split payers.
+    supabase.from("billing_settings").select("invoice_mode, override_by, show_tutor_on_invoice, plan_fees_from, first_prep_from, first_prep_minutes, booking_deposit_from, booking_deposit_weeks").maybeSingle(), // billing settings,
+    supabase.from("billing_payers").select("family_id, account_id, share_percent, method, payment_ready"), // split payers,
+    supabase // and booking deposits (Carla, 3 Dec 2026):
+      .from("billing_booking_deposits") // from the deposits table,
+      .select("id, status, amount_cents, created_at, note, student:students(full_name)") // with where each is up to, the amount, when, why and the student's name,
+      .order("created_at", { ascending: false }) // newest first,
+      .limit(50), // up to 50.
+
   ]); // End of the reads.
   const splitRows = (splits.data ?? []) as { family_id: string; account_id: string; share_percent: number; method: BillingMethod; payment_ready: boolean }[]; // The split payers.
 
@@ -452,6 +468,24 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
               )}{/* End of this part. */}
               <SchoolPeriodForm />{/* the add-a-term form. */}
             </Card>{/* End of the card. */}
+            <Card // the booking deposits card:
+              title="Booking deposits" // its title,
+              description={settings.data?.booking_deposit_from // its explanation:
+                ? `Taken for new students whose first booking is confirmed from ${plainDate(settings.data.booking_deposit_from)}. Each equals ${settings.data.booking_deposit_weeks} weeks of the student's sessions. CLG holds it, uses it for their last sessions, and keeps it if the family stops with less notice. If CLG ends the sessions, it all comes back as credit.` // when on: how it works,
+                : "Switched off. Set a start date in Settings (below) once the family terms include the booking deposit."} // when off: how to switch it on.
+            >{/* (end of the card's settings) */}
+              {(deposits.data ?? []).length === 0 ? ( // if none:
+                <Empty>No booking deposits yet.</Empty> // says so.
+              ) : ( // otherwise:
+                <ul className="space-y-1 text-sm">{/* a list: */}
+                  {((deposits.data ?? []) as unknown as { id: string; status: string; amount_cents: number; created_at: string; note: string | null; student: { full_name: string } | null }[]).map((d) => ( // for each deposit:
+                    <li key={d.id}>{/* a row: */}
+                      {d.student?.full_name ?? "Student"}: {dollars(d.amount_cents)}, {DEPOSIT_STATUS_NAMES[d.status] ?? d.status}{d.note ? ` (${d.note})` : ""}, {plainDate(d.created_at.slice(0, 10))}{/* the student, amount, where it is up to, why, and when it was made. */}
+                    </li> // End of the row.
+                  ))}{/* End of the loop. */}
+                </ul> // End of the list.
+              )}{/* End of this part. */}
+            </Card>{/* End of the card. */}
             {isOwner && settings.data && ( // For the owner, if settings are read:
               <Card title="Settings">{/* a settings card: */}
                 <SettingsForm // the settings form:
@@ -460,7 +494,9 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
                   showTutor={settings.data.show_tutor_on_invoice} // whether the tutor shows on invoices,
                   planFeesFrom={settings.data.plan_fees_from} // when plan fees start,
                   firstPrepFrom={settings.data.first_prep_from ?? ""} // when first-session preparation pay starts (empty if off),
-                  firstPrepMinutes={settings.data.first_prep_minutes} // and how many minutes it pays.
+                  firstPrepMinutes={settings.data.first_prep_minutes} // how many minutes it pays,
+                  bookingDepositFrom={settings.data.booking_deposit_from ?? ""} // when booking deposits start (empty if off),
+                  bookingDepositWeeks={settings.data.booking_deposit_weeks} // and how many weeks of sessions a deposit equals.
                 />{/* End of the form. */}
               </Card> // End of the card.
             )}{/* End of this part. */}

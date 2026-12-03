@@ -257,14 +257,18 @@ export function SettingsForm({
   showTutor, // whether to show the tutor on invoices,
   planFeesFrom, // the first session date plan fees apply to,
   firstPrepFrom, // the first session date first-session preparation is paid from,
-  firstPrepMinutes, // and the minutes it pays.
+  firstPrepMinutes, // the minutes it pays,
+  bookingDepositFrom, // the day booking deposits start (empty when off),
+  bookingDepositWeeks, // and how many weeks of sessions a deposit equals.
 }: { // (their types:)
   invoiceMode: string; // text,
   overrideBy: string; // text,
   showTutor: boolean; // true or false,
   planFeesFrom: string; // a date (YYYY-MM-DD),
   firstPrepFrom: string; // a date (YYYY-MM-DD), or empty when off,
-  firstPrepMinutes: number; // a number of minutes.
+  firstPrepMinutes: number; // a number of minutes,
+  bookingDepositFrom: string; // a date (YYYY-MM-DD), or empty when off,
+  bookingDepositWeeks: number; // a number of weeks.
 }) { // (end of the settings)
   return ( // Shows:
     <ActionForm action={saveBillingSettings} submitLabel="Save settings">{/* a form that saves the settings: */}
@@ -304,6 +308,23 @@ export function SettingsForm({
         defaultValue={String(firstPrepMinutes)} // the current minutes,
         required // always needed,
         hint="Paid at the tutor's rate for the session's level. CLG's rule is 30 minutes." // what it does.
+      />{/* End of the number box. */}
+      <Field // A date box:
+        label="Booking deposits from" // its label,
+        name="booking_deposit_from" // the setting it saves,
+        type="date" // a date,
+        defaultValue={bookingDepositFrom} // the current date (empty when off),
+        hint="New students on weekly, monthly or per term plans whose first booking is confirmed on or after this date pay a booking deposit. CLG holds it and uses it for their last sessions, and keeps it if the family stops with less notice than the deposit covers. Students already with CLG before this date never pay it, and Student Success Program students keep their own deposit. Leave it empty until the family terms include the deposit." // what it does (Carla, 3 Dec 2026).
+      />{/* End of the date box. */}
+      <Field // A number box:
+        label="Booking deposit weeks" // its label,
+        name="booking_deposit_weeks" // the setting it saves,
+        type="number" // a number,
+        min={1} // at least 1 week,
+        max={4} // at most 4 weeks,
+        defaultValue={String(bookingDepositWeeks)} // the current weeks,
+        required // always needed,
+        hint="The deposit equals this many weeks of the student's sessions and pays for their last weeks. A family must give this many weeks' notice to get it back. CLG's rule is 2 weeks." // what it does.
       />{/* End of the number box. */}
     </ActionForm> // End of the form.
   ); // End of what's shown.
