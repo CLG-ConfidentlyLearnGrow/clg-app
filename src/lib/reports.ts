@@ -69,6 +69,7 @@ export type ReportFigures = { // The figures:
     average_days_to_book: number | null; // average days from being added to booking.
   }; // (end of enquiries)
   tutors: TutorWeek[]; // each tutor's week,
+  sessions?: SessionFigures; // moved, missed and summaries (only on reports made from 4 Dec 2026),
   leaving: { // people who left in the period:
     families: number; // families,
     tutors: number; // tutors,
@@ -174,6 +175,21 @@ export function reportCsv(r: SavedReport): string { // Takes the report.
   add("Leaving", "Tutors who left", f.leaving.tutors); // Tutors who left.
   for (const x of f.leaving.reasons) add("Leaving", `${x.who === "tutor" ? "Tutor" : "Family"}: ${reasonLabel(x.reason)}`, x.count); // One line per reason.
   add(); // A blank line.
+  if (f.sessions) { // The Sessions part (reports made from 4 Dec 2026):
+    const s = f.sessions; // (a short name)
+    add("Sessions", "Sessions moved", s.moves.total); // Moves.
+    add("Sessions", "Moves asked for by families", s.moves.asked_by_family); // By families.
+    add("Sessions", "Moves asked for by tutors", s.moves.asked_by_tutor); // By tutors.
+    for (const x of s.moves.students) add("Sessions", `Moved: ${x.name}`, x.total); // One line per student.
+    for (const x of s.moves.tutors) add("Sessions", `Moved (tutor): ${x.name}`, x.total); // One line per tutor.
+    add("Sessions", "No-shows", s.missed.no_shows); // No-shows.
+    add("Sessions", "Late cancels by families (under 2 hours)", s.missed.late_cancels); // Family late cancels.
+    add("Sessions", "Late cancels by tutors (under 2 hours)", s.missed.tutor_late_cancels); // Tutor late cancels.
+    for (const x of s.missed.students) add("Sessions", `No-shows and late cancels: ${x.name}`, x.no_shows, x.late_cancels); // One line per student.
+    add("Sessions", "Tutor", "Sessions", "Summaries on time", "Late", "Missing", "Plans on time"); // Summaries heading.
+    for (const x of s.summaries.tutors) add("Sessions", x.name, x.sessions, x.on_time, x.late, x.missing, x.plans_on_time); // One line per tutor.
+    add(); // A blank line.
+  } // End of the Sessions part.
   add("Money", "Level", "Hours billed", "Income ($)", "Tutor wages + super ($)", "Profit after tutor wages ($)", "Profit per hour ($)"); // Money heading.
   for (const l of f.money.levels) add("Money", l.kind === "school" ? "School" : "Tertiary", l.hours, d(l.income_cents), d(l.wages_cents), d(l.profit_cents), d(l.profit_per_hour_cents)); // One line per level.
   add("Money", "Other income ($)", d(f.money.other_income_cents)); // Other income.
@@ -198,6 +214,34 @@ export function reportCsv(r: SavedReport): string { // Takes the report.
 // each month. Goals only use figures without money, so Operations admins can
 // see them.
 // ---------------------------------------------------------------------------
+
+// The Sessions part of a report (Carla, 3 Dec 2026): moved sessions,
+// missed sessions and late cancels, and summaries written on time. Reports
+// made before 4 Dec 2026 do not have it.
+export type MoveCount = { name: string; total: number; by_family: number; by_tutor: number }; // One student's or tutor's moved sessions, and who asked.
+export type SessionFigures = { // The Sessions part:
+  moves: { total: number; asked_by_family: number; asked_by_tutor: number; students: MoveCount[]; tutors: MoveCount[] }; // moved sessions, in total, by who asked, per student and per tutor,
+  missed: { no_shows: number; late_cancels: number; tutor_late_cancels: number; students: { name: string; no_shows: number; late_cancels: number }[] }; // no-shows and late cancels, in total and per student,
+  summaries: { // summaries and plans:
+    sessions: number; // sessions that went ahead (with their summary due),
+    on_time: number; // summaries within 24 hours,
+    late: number; // summaries written later,
+    missing: number; // no summary yet,
+    plans_on_time: number; // next-session plans within 24 hours,
+    tutors: { name: string; sessions: number; on_time: number; late: number; missing: number; plans_on_time: number }[]; // the same per tutor.
+  }; // (end of summaries)
+}; // End of the Sessions part.
+
+// The live "Right now" numbers at the top of Reports (Carla, 3 Dec 2026).
+export type RightNow = { // The numbers:
+  as_at: string; // the day counted,
+  students_with_sessions: number; // students with a session in the next 4 weeks,
+  ssp: { spaces: number; used: number; waiting: number } | null; // Student Success Program places,
+  tutors: { name: string; booked_hours: number; limit_hours: number | null; room_hours: number }[]; // each tutor's booked hours a week and limit,
+  booked_hours: number; // all tutors' booked hours a week,
+  limit_hours: number; // all tutors' limits added up,
+  overdue: { families_on_hold: number; invoices: number; cents: number } | null; // overdue payments (owner and Finance only).
+}; // End of the numbers.
 
 // A report's figures with the money part left out (what Operations admins get).
 export type FiguresNoMoney = Omit<ReportFigures, "money"> & { money?: ReportFigures["money"] }; // Every figure, with money only there for the owner.

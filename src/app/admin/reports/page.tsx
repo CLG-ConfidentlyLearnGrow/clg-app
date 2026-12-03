@@ -11,7 +11,7 @@ import { DashboardFrame } from "@/components/dashboard-frame"; // The dashboard 
 import { BackButton, BusyButton, Card, Empty, SubHeading, Table, TextLink } from "@/components/ui"; // Shared page parts: back button, button that shows a spinner while saving, card, empty line, small heading, table and text link.
 import { requireAdminLevel } from "@/lib/auth"; // Makes sure the person is an admin at the right level.
 import { addDays, localToday, shortDate } from "@/lib/scheduling"; // Date helpers.
-import { REPORT_KIND_LABELS, goalMet, goalMetric, goalPeriodLabel, goalProgress, goalTargetWords, money, num, periodLabel, quarterStart, reasonLabel, yearStart, type FiguresNoMoney, type GoalKind, type ReportGoal, type SavedReport } from "@/lib/reports"; // Report names, number and money display, goal helpers, and the report types.
+import { REPORT_KIND_LABELS, goalMet, goalMetric, goalPeriodLabel, goalProgress, goalTargetWords, money, num, periodLabel, quarterStart, reasonLabel, yearStart, type FiguresNoMoney, type GoalKind, type ReportGoal, type RightNow, type SavedReport } from "@/lib/reports"; // Report names, number and money display, goal helpers, and the report types.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { GoalForm, MakeReportForm, ReportSettingsForm } from "./forms"; // The forms on this page.
 import { REPORTS_TABS } from "@/lib/menu-sub-tabs"; // This page's sub-tabs (shared with the side menu, Carla 20 Nov 2026).
@@ -65,6 +65,88 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
 function Stats({ children }: { children: ReactNode }) {
   return <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{children}</div>; // Two across on phones, four on wider screens.
 } // End of Stats.
+
+// The Sessions part of a report (Carla, 3 Dec 2026): moved sessions, missed
+// sessions and late cancels, and summaries written on time.
+function SessionsCard({ s }: { s: FiguresNoMoney["sessions"] }) { // Takes the Sessions figures (missing on older reports).
+  if (!s) return ( // An older report:
+    <Card title="Sessions">{/* a card saying so: */}
+      <Empty>This report was made before session figures were added (4 December 2026). Make a new report for these dates to see them.</Empty>{/* (the words) */}
+    </Card> // End of the card.
+  ); // End of the older report.
+  const pct = (n: number, of: number) => (of === 0 ? "" : `${Math.round((100 * n) / of)}% of sessions`); // A share as words (nothing when there is nothing to share).
+  return ( // Shows:
+    <Card title="Sessions" description="Sessions moved with Move this session, sessions missed or cancelled late (under 2 hours before), and summaries written within 24 hours of the session.">{/* the card: */}
+      <Stats>{/* big numbers: */}
+        <Stat label="Sessions moved" value={num(s.moves.total)} note={`${s.moves.asked_by_family} asked by families, ${s.moves.asked_by_tutor} by tutors`} />{/* moves and who asked, */}
+        <Stat label="No-shows" value={num(s.missed.no_shows)} />{/* no-shows, */}
+        <Stat label="Late cancels by families" value={num(s.missed.late_cancels)} note={`${s.missed.tutor_late_cancels} late cancels by tutors`} />{/* late cancels, */}
+        <Stat label="Summaries on time" value={num(s.summaries.on_time)} note={pct(s.summaries.on_time, s.summaries.sessions) || "No sessions yet"} />{/* summaries on time. */}
+      </Stats>{/* End of the numbers. */}
+      {s.moves.students.length > 0 && ( // If any sessions were moved:
+        <>{/* (a group:) */}
+          <SubHeading>Moved sessions per student</SubHeading>{/* a heading, */}
+          <Table headings={["Student", "Moved", "Asked by family", "Asked by tutor"]}>{/* a table: */}
+            {s.moves.students.map((x) => ( // for each student:
+              <tr key={x.name}><td>{x.name}</td><td className="tabular-nums">{x.total}</td><td className="tabular-nums">{x.by_family}</td><td className="tabular-nums">{x.by_tutor}</td></tr> // their name and counts.
+            ))}{/* End of the loop. */}
+          </Table>{/* End of the table. */}
+          <SubHeading>Moved sessions per tutor</SubHeading>{/* a heading, */}
+          <Table headings={["Tutor", "Moved", "Asked by family", "Asked by tutor"]}>{/* a table: */}
+            {s.moves.tutors.map((x) => ( // for each tutor:
+              <tr key={x.name}><td>{x.name}</td><td className="tabular-nums">{x.total}</td><td className="tabular-nums">{x.by_family}</td><td className="tabular-nums">{x.by_tutor}</td></tr> // their name and counts.
+            ))}{/* End of the loop. */}
+          </Table>{/* End of the table. */}
+        </> // End of the group.
+      )}{/* End of the moves. */}
+      {s.missed.students.length > 0 && ( // If any sessions were missed or cancelled late:
+        <>{/* (a group:) */}
+          <SubHeading>No-shows and late cancels per student</SubHeading>{/* a heading, */}
+          <Table headings={["Student", "No-shows", "Late cancels"]}>{/* a table: */}
+            {s.missed.students.map((x) => ( // for each student:
+              <tr key={x.name}><td>{x.name}</td><td className="tabular-nums">{x.no_shows}</td><td className="tabular-nums">{x.late_cancels}</td></tr> // their name and counts.
+            ))}{/* End of the loop. */}
+          </Table>{/* End of the table. */}
+        </> // End of the group.
+      )}{/* End of the missed sessions. */}
+      {s.summaries.tutors.length > 0 && ( // If any sessions went ahead:
+        <>{/* (a group:) */}
+          <SubHeading>Summaries and plans per tutor</SubHeading>{/* a heading, */}
+          <Table headings={["Tutor", "Sessions", "On time", "Late", "Missing", "Plan on time"]}>{/* a table (most to follow up first): */}
+            {s.summaries.tutors.map((x) => ( // for each tutor:
+              <tr key={x.name}><td>{x.name}</td><td className="tabular-nums">{x.sessions}</td><td className="tabular-nums">{x.on_time}</td><td className="tabular-nums">{x.late}</td><td className="tabular-nums">{x.missing}</td><td className="tabular-nums">{x.plans_on_time}</td></tr> // their name and counts.
+            ))}{/* End of the loop. */}
+          </Table>{/* End of the table. */}
+        </> // End of the group.
+      )}{/* End of the summaries. */}
+    </Card> // End of the card.
+  ); // End of what's shown.
+} // End of SessionsCard.
+
+// The live numbers at the top of Reports (Carla, 3 Dec 2026): students,
+// Student Success places, tutor capacity and (owner only) overdue payments.
+function RightNowCard({ r }: { r: RightNow | null }) { // Takes the numbers (none if they could not be read).
+  if (!r) return null; // Nothing read: shows nothing.
+  return ( // Shows:
+    <Card title="Right now" description={`Live figures for ${shortDate(r.as_at)}. Tutor hours are booked hours a week against the most hours each tutor wants (or the hours they are available).`}>{/* the card: */}
+      <Stats>{/* big numbers: */}
+        <Stat label="Students with sessions" value={num(r.students_with_sessions)} note="In the next 4 weeks" />{/* students, */}
+        {r.ssp && <Stat label="Student Success places left" value={num(Math.max(r.ssp.spaces - r.ssp.used, 0))} note={`${r.ssp.used} of ${r.ssp.spaces} used, ${r.ssp.waiting} asking`} />}{/* places left, */}
+        <Stat label="Tutor hours booked" value={`${r.booked_hours} h`} note={`Of ${r.limit_hours} h a week`} />{/* tutor capacity, */}
+        {r.overdue && <Stat label="Overdue payments" value={money(r.overdue.cents)} note={`${r.overdue.invoices} invoices, ${r.overdue.families_on_hold} families on hold`} />}{/* overdue payments (owner only). */}
+      </Stats>{/* End of the numbers. */}
+      {r.tutors.length > 0 && ( // If there are tutors:
+        <div className="mt-4">{/* a block with space above: */}
+          <Table headings={["Tutor", "Booked", "Limit", "Hours free"]}>{/* a table (fullest first): */}
+            {r.tutors.map((t) => ( // for each tutor:
+              <tr key={t.name}><td>{t.name}</td><td className="tabular-nums">{t.booked_hours} h</td><td className="tabular-nums">{num(t.limit_hours, " h")}</td><td className="tabular-nums">{t.room_hours} h</td></tr> // their name and hours.
+            ))}{/* End of the loop. */}
+          </Table>{/* End of the table. */}
+        </div> // End of the block.
+      )}{/* End of the tutors. */}
+    </Card> // End of the card.
+  ); // End of what's shown.
+} // End of RightNowCard.
 
 // Shows one report in full. The money card and the spreadsheet download are
 // only for the owner; goals show on quarterly and yearly reports.
@@ -179,6 +261,8 @@ function ReportView({ report, goals, isOwner }: { report: ViewReport; goals: Rep
         )}{/* End of the reasons. */}
       </Card>{/* End of the leaving card. */}
 
+      <SessionsCard s={f.sessions} />{/* The Sessions card (moved, missed and summaries). */}
+
       {m && ( // Only the owner gets the money part:
       <Card title="Money and profit per hour" description={`Income is invoiced sessions in this period (before GST, cancelled invoices left out). Wages include ${m.super_percent}% super.`}>{/* The money card: */}
         <Stats>{/* big numbers: */}
@@ -260,12 +344,13 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
     { kind: "yearly", start: nextYear }, // next financial year.
   ]; // End of the periods.
 
-  const [listRes, settingsRes, goalsRes, quarterRes, yearRes] = await Promise.all([ // Reads these at once:
+  const [listRes, settingsRes, goalsRes, quarterRes, yearRes, nowRes] = await Promise.all([ // Reads these at once:
     section === "reports" && !report ? supabase.rpc("report_list") : Promise.resolve({ data: [] }), // on the list: the newest 200 reports,
     isOwner ? supabase.from("report_settings").select("super_percent, monthly_other_costs_cents").maybeSingle() : Promise.resolve({ data: null }), // the settings (owner only),
     section === "goals" ? supabase.from("report_goals").select("id, kind, period_start, metric, target, note").gte("period_start", thisYear).order("metric") : Promise.resolve({ data: [] }), // on Goals: the goals from this financial year on,
     section === "goals" ? supabase.rpc("report_goal_progress", { p_kind: "quarterly", p_period_start: thisQuarter }) : Promise.resolve({ data: null }), // how this quarter is going,
-    section === "goals" ? supabase.rpc("report_goal_progress", { p_kind: "yearly", p_period_start: thisYear }) : Promise.resolve({ data: null }), // and how this financial year is going.
+    section === "goals" ? supabase.rpc("report_goal_progress", { p_kind: "yearly", p_period_start: thisYear }) : Promise.resolve({ data: null }), // how this financial year is going,
+    section === "reports" && !report ? supabase.rpc("report_right_now") : Promise.resolve({ data: null }), // and on the list: the live Right now numbers (Carla, 3 Dec 2026).
   ]); // End of the reads.
   const list = (listRes.data ?? []) as Omit<SavedReport, "figures">[]; // The reports listed.
   const unread = isOwner ? list.filter((r) => !r.read_at).length : 0; // How many are new (the owner's marker only).
@@ -289,7 +374,9 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
           <p className="text-sm">It may have been deleted. <TextLink href="/admin/reports">Back to all reports</TextLink></p>{/* with a link back. */}
         </Card> // End of the card.
       ) : section === "reports" ? ( // The list:
-        <Card // a card:
+        <>{/* (a group:) */}
+        <RightNowCard r={nowRes.data as RightNow | null} />{/* the live numbers first, */}
+        <Card // then a card:
           title="All reports" // titled "All reports",
           description="The app makes a monthly report on the 1st, a quarterly report after each quarter, and a financial year report each July. You will see a number on Reports when a new one is ready." // explaining when reports are made.
         >{/* (end of the card's settings) */}
@@ -320,7 +407,8 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
               ))}{/* End of the reports loop. */}
             </Table> // End of the table.
           )}{/* End of the choice. */}
-        </Card> // End of the card.
+        </Card>{/* End of the card. */}
+        </> // End of the group.
       ) : section === "goals" ? ( // Goals:
         <>{/* (a group:) */}
           <Card title="Goals" description="Goals for each quarter and financial year, and how each is going so far. Check these at the monthly review: figures that add up over time (such as students matched) are compared with the share of the goal expected by now.">{/* a card explaining goals, */}

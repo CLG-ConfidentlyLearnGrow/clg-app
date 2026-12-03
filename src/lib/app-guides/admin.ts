@@ -688,7 +688,7 @@ What happens to invoices:
 ### Payment reminders
 Every person who pays gets a reminder 24 hours before each payment: the day before their saved card or bank account is charged, or the day before an invoice they pay themselves is due. It comes as an app notice, a pop-up notification (if they turned them on) and an email. A saved card or bank account is only charged once its reminder is a day old, so an invoice approved on its charge day is charged the next day.
 ### Reports
-Open **Reports**. The app makes a report each month, each quarter and each financial year, with matching waits, enquiries, how full each tutor's week is, why people left, and money and profit per hour. Use **Report for your dates** for any dates, and **Settings** for super and running costs. Operations admins can open every report too, but never see the money part, the spreadsheet download, **Report for your dates** or **Settings**.
+Open **Reports**. The **Right now** card at the top shows students with sessions in the next 4 weeks, Student Success places left, each tutor's booked hours a week against their most hours, and overdue payments (owner only). The app makes a report each month, each quarter and each financial year, with matching waits, enquiries, how full each tutor's week is, **Sessions** (sessions moved and who asked, no-shows and late cancels per student, and summaries written within 24 hours per tutor), why people left, and money and profit per hour. Use **Report for your dates** for any dates, and **Settings** for super and running costs. Operations admins can open every report too, but never see the money part, the spreadsheet download, **Report for your dates** or **Settings**.
 
 ### Set quarterly and yearly goals
 1. Open **Reports**, then **Goals**.
@@ -740,7 +740,7 @@ You can see **Staff pay** under Billing, but only the owner and Finance admins c
 ## Reports and goals
 
 ### Open a report
-Open **Reports**. The app makes a report each month, each quarter and each financial year, with matching waits, enquiries, how full each tutor's week is and why people left. Choose **Open** on a report to see it. Money (income, wages and profit) is only shown to the owner, so it is not in the reports you see.
+Open **Reports**. The **Right now** card at the top shows students with sessions in the next 4 weeks, Student Success places left, and each tutor's booked hours a week against their most hours. The app makes a report each month, each quarter and each financial year, with matching waits, enquiries, how full each tutor's week is, **Sessions** (sessions moved and who asked, no-shows and late cancels per student, and summaries written within 24 hours per tutor) and why people left. Choose **Open** on a report to see it. Money (income, wages and profit) is only shown to the owner, so it is not in the reports you see.
 
 ### Check how the goals are going
 1. Open **Reports**, then **Goals**. The owner sets goals for each quarter and financial year.
