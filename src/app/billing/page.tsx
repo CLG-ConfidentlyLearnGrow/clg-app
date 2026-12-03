@@ -71,7 +71,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
     ]), // (end of the set)
   ]; // End of the list.
 
-  const [accounts, families, invoices, onHold, splits, fees] = await Promise.all([ // Reads six things at once:
+  const [accounts, families, invoices, onHold, splits, fees, deposits] = await Promise.all([ // Reads seven things at once:
     supabase.from("billing_accounts").select("family_id, bill_payer_id, plan, pending_plan, method, payment_ready, terms_accepted_at, paused").in("family_id", myFamilies), // their own families' billing accounts,
     supabase.from("families").select("id, name").in("id", myFamilies), // their own families' names,
     supabase // the invoices:
@@ -86,7 +86,8 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
     supabase.rpc("my_support_on_hold"), // whether this person's support is on hold,
     // Split payments: a payer sees their own row; the main payer sees the split.
     supabase.from("billing_payers").select("family_id, account_id, share_percent, method, payment_ready").in("family_id", myFamilies), // split payment shares in their own families,
-    supabase.from("billing_price_items").select("code, amount_cents").in("code", ["plan_fee_monthly", "plan_fee_weekly"]).eq("active", true), // and the monthly and weekly plan fees in use (Carla, 22 Nov 2026).
+    supabase.from("billing_price_items").select("code, amount_cents").in("code", ["plan_fee_monthly", "plan_fee_weekly"]).eq("active", true), // the monthly and weekly plan fees in use (Carla, 22 Nov 2026),
+    supabase.from("billing_booking_deposits").select("family_id, amount_cents, status, student:students(full_name)").in("family_id", myFamilies).in("status", ["invoiced", "held"]), // and booking deposits waiting to be paid or held (Carla, 3 Dec 2026).
   ]); // End of the reads.
   const planFees = { // The plan fees in cents, shown before a family chooses a plan:
     monthly: fees.data?.find((f) => f.code === "plan_fee_monthly")?.amount_cents ?? 0, // the monthly fee (0 if none),
@@ -199,6 +200,13 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
                   <dd>{dollars(credit.get(a.family_id))}</dd>{/* the credit. */}
                 </div>{/* End of the group. */}
               </dl>{/* End of the columns. */}
+              {((deposits.data ?? []) as unknown as { family_id: string; amount_cents: number; status: string; student: { full_name: string } | null }[]) // Any booking deposits for this family:
+                .filter((d) => d.family_id === a.family_id) // (just this family's)
+                .map((d, i) => ( // each as a line:
+                  <p key={i} className="mt-2 text-sm text-zinc-600">{/* a short line: */}
+                    Booking deposit for {d.student?.full_name.split(" ")[0] ?? "your child"}: {dollars(d.amount_cents)}, {d.status === "held" ? "held by CLG and used for the last sessions" : "waiting to be paid"}.{/* who, how much, and where it is up to. */}
+                  </p> // End of the line.
+                ))}{/* End of the deposits. */}
               <form action={setUpAutomaticPayment} className="mt-4">{/* A form that sets up automatic payment: */}
                 <input type="hidden" name="family_id" value={a.family_id} />{/* the family (hidden), */}
                 <Button type="submit">{ready ? "Change card or bank account" : "Set up automatic payment"}</Button>{/* the button, worded for set up or change. */}

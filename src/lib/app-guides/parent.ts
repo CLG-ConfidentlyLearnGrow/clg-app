@@ -324,6 +324,7 @@ If CLG changes your family's hourly rate, unpaid invoices are updated to the new
 - If you see **Sessions on hold**, an invoice is overdue. Once the person who pays has paid it, sessions start again straight away. Your tutor is told sessions are on hold, but not why.
 - While sessions are on hold, the person who pays gets a notice 48 hr before each session, saying when the session will be cancelled. If the payment is not made, or a payment plan agreed with CLG, by 24 hr before the session (or within 2 hr of the notice, if the hold started later), that session is cancelled with no charge, the tutor is told, and CLG contacts the person who pays to find a time to talk with Carla about how we can help.
 - Per term invoices are due on the Wednesday before term starts. If you pay by hand, you get a reminder on the Monday and on the Wednesday, and a follow-up on the Friday if it is still unpaid. Sessions go on hold if it is still unpaid when term starts.
+- If your family terms include a booking deposit, it is shown on your Billing card. It equals 2 weeks of your child's sessions, and CLG uses it to pay for their last 2 weeks of sessions, so it is not an extra cost if you stay. If you stop with less than 2 weeks' notice, CLG keeps it. If CLG ends the sessions, it all comes back to you as credit.
 
 ## Help, privacy and safety
 
