@@ -23,8 +23,8 @@
 -- Starts a transaction so nothing here is kept.
 begin;
 -- Runs the change again (and twice), to check it is safe to run more than once.
-\ir ../migrations/20261204300100_add_ons_shop.sql
-\ir ../migrations/20261204300100_add_ons_shop.sql
+\ir ../migrations/20261204400100_add_ons_shop.sql
+\ir ../migrations/20261204400100_add_ons_shop.sql
 
 -- A test helper: checks a statement is refused with a message holding certain words.
 create or replace function tests.refused_with(p_sql text, p_words text, p_label text) returns void -- takes the statement, the words and a label

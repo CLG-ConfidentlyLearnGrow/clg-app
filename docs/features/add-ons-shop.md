@@ -6,7 +6,7 @@ if payment stops"). Plan approved on 4 Dec 2026 with Carla's change: ongoing
 add-ons are paid on their own (weekly, per term or yearly), separately from
 tutoring, and a family with no tutoring can buy them too. Prices come from
 section 11 of Carla's pricing document. Built in migration
-`20261204300100_add_ons_shop.sql`.
+`20261204400100_add_ons_shop.sql`.
 
 **Switched off** until Carla sets **Add-ons shop from** in Billing, Prices
 and settings, once the family terms include add-ons.
