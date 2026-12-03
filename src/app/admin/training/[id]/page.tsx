@@ -16,7 +16,7 @@ export default async function AdminTrainingModulePage({ params }: PageProps<"/ad
   const { id } = await params; // The module's id.
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound(); // Odd id: not found.
   const supabase = await createClient(); // Connects to the database.
-  const [mod, lessons, questions, settings, done, people, assigned, pictures] = await Promise.all([ // Reads eight things at once:
+  const [mod, lessons, questions, settings, done, people, assigned, pictures, suggested] = await Promise.all([ // Reads nine things at once:
     supabase.from("training_modules").select("id, title, summary, audience, stage, required, holds_matching, counts_toward_certified, minutes, renew_months, status, position, version, in_order, needed_for, practice_task").eq("id", id).maybeSingle(), // the module,
     supabase.from("training_lessons").select("id, title, body, position, file_path, file_name, link_url, link_label").eq("module_id", id).order("position").order("id"), // its lessons,
     supabase.rpc("training_questions_for_admin", { p_module: id }), // its questions with answers,
@@ -24,7 +24,8 @@ export default async function AdminTrainingModulePage({ params }: PageProps<"/ad
     supabase.from("training_completions").select("id", { count: "exact", head: true }).eq("module_id", id), // how many people have finished it,
     supabase.rpc("training_people"), // the tutors and admin staff (to assign it to),
     supabase.from("training_assignments").select("account_id, due_on, reason").eq("module_id", id).order("due_on"), // who it is assigned to,
-    supabase.from("training_questions").select("id, image_path, image_alt").eq("module_id", id).not("image_path", "is", null), // and the questions' pictures.
+    supabase.from("training_questions").select("id, image_path, image_alt").eq("module_id", id).not("image_path", "is", null), // the questions' pictures,
+    supabase.rpc("training_suggested_minutes", { p_module: id }), // and the time worked out from its lessons, quiz and task.
   ]); // End of the reads.
   if (!mod.data) notFound(); // No such module: not found.
   const m = mod.data as ModuleRow & { version: number }; // The module.
@@ -44,7 +45,7 @@ export default async function AdminTrainingModulePage({ params }: PageProps<"/ad
     <DashboardFrame role="admin" roles={viewer.roles} current="training-admin">{/* the dashboard tabs and menu, with Training setup open: */}
       <p className="flex flex-wrap items-center gap-4"><BackButton href="/admin/training">Back to all modules</BackButton><TextLink href={`/training/${m.id}?as=admin`}>Preview as staff</TextLink></p>{/* a button back to the module list, and a link to a preview, */}
       <Card title="Module details" description={`Version ${m.version}. ${done.count ?? 0} completion(s) so far.`}>{/* the details card: */}
-        <ModuleForm m={m} />{/* the details form. */}
+        <ModuleForm m={m} suggested={(suggested.data as number | null) ?? null} />{/* the details form (showing the worked-out time). */}
       </Card>{/* End of the details card. */}
 
       <Card title="Assign to someone" description="Give this module to a tutor or staff member with a due date. It goes on their To do list, they are told, and it is paid for its set time when they finish it (even if it is optional). Training they choose to do outside this is only paid if you approved it first.">{/* the assign card: */}

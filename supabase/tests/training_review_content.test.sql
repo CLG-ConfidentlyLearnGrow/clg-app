@@ -1,6 +1,6 @@
 -- Training content: checks Carla's 16 Nov 2026 review reached the draft
 -- modules and handbook pages, the training is split into 25 draft modules
--- of 15 minutes, running the
+-- (each with its realistic time from 20261203400100), running the
 -- changes again doesn't double anything up, and a published module is
 -- never changed by them. Everything is rolled back.
 
@@ -11,8 +11,8 @@ begin;
 -- Acts as the database itself.
 select tests.claims(null);
 
--- There are 29 modules (the 25 from the split, 26 to 28 added on 18 Nov, and 29 added on 20 Nov), all drafts of 15 minutes.
-select tests.eq((select count(*) from public.training_modules where id::text like '7a000000-0000-4000-8000-0000000000%' and status = 'draft' and minutes = 15), 29::bigint, '29 draft modules of 15 minutes'); -- checks the split and the four added later
+-- There are 29 modules (the 25 from the split, 26 to 28 added on 18 Nov, and 29 added on 20 Nov), all drafts, each taking 5 to 30 minutes (realistic times, 3 Dec 2026).
+select tests.eq((select count(*) from public.training_modules where id::text like '7a000000-0000-4000-8000-0000000000%' and status = 'draft' and minutes between 5 and 30), 29::bigint, '29 draft modules of 5 to 30 minutes'); -- checks the split, the four added later, and their times
 -- The safety modules (1 to 8) and the refresher (17) hold new matches; the others don't.
 select tests.eq((select count(*) from public.training_modules where id::text like '7a000000-0000-4000-8000-0000000000%' and holds_matching), 9::bigint, 'modules 1-8 and 17 hold new matches'); -- checks the matching hold
 -- Every module has at least one lesson and two quiz questions.

@@ -251,7 +251,7 @@ When a family uploads a school report or marked work, it shows under **New uploa
 1. In the side menu, choose **Training**. **To do now** lists your compulsory and due modules.
 2. Open a module, read each lesson, then do the quiz. You need 100%, and you can try as often as you like.
    - Short of time? Choose **Done, save my place** under each lesson you finish, or **Save my answers and finish later** in the quiz. Next time, **Carry on from lesson** takes you back to where you were.
-   - Compulsory modules, and modules CLG assigns to you, are paid for their set time (for example 15 minutes) once you finish, however long you take. Other modules you choose to do in your own time are only paid if CLG approved it first.
+   - Compulsory modules, and modules CLG assigns to you, are paid for their set time once you finish, however long you take. Each module shows its set time (most take 5 to 10 minutes, and modules with a practice task take about 25 minutes). Other modules you choose to do in your own time are only paid if CLG approved it first.
    - Some quiz questions show a screenshot of the app and ask what you would press or where you would write.
    - Some modules end with a **Practice task (checked by CLG)**, for example a session summary for a made-up student. Write it in the box and choose **Send to CLG to check**. Lauren or Carla approves it or sends it back with what to change. The module is finished once the quiz is passed and the task is approved. Never write about a real student in a practice task.
    - The safety modules (1 to 8) are done in order. If an earlier one is not finished, the module tells you which one to do first.
