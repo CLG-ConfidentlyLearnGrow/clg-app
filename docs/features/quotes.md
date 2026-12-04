@@ -2,6 +2,8 @@
 
 Carla, 22 Nov 2026: a quote of the day at the top of the Overview, and a quote of the month on the loading screen with the "Confidently Learn and Grow" slogan. The starting quotes are the 20 in the "CLG quotes: starter list" doc (22 Nov 2026), with contractions written out in full.
 
+Carla, 4 Dec 2026: the list was swapped for 20 quotes that speak to what families and students need to hear (confidence, progress one step at a time, being supported, and love of learning). Three starting quotes stayed (Confucius, Carol Dweck, Maya Angelou). Migration `20261204300100_quotes_for_families.sql`.
+
 ## What it is for
 
 A short, well-chosen line each day reminds staff, families and students of the habits CLG values (ownership, effort, learning from mistakes) without adding work. A monthly quote gives the loading screen a calm, consistent message.
@@ -30,6 +32,6 @@ A short, well-chosen line each day reminds staff, families and students of the h
 
 ## Technical
 
-- Migration `20261124711800_quotes.sql` (module: quotes). Tables `quotes` (loaded with the 20 starting quotes) and `quote_months`; functions `quotes_today` (anyone, including signed-out visitors), `quote_save`, `quote_remove` and `quote_set_month` (owner only).
+- Migration `20261124711800_quotes.sql` (module: quotes). Tables `quotes` (loaded with the 20 starting quotes, swapped for the family-focused list by `20261204300100_quotes_for_families.sql`) and `quote_months`; functions `quotes_today` (anyone, including signed-out visitors), `quote_save`, `quote_remove` and `quote_set_month` (owner only).
 - The page frame reads the quote of the month once per request and shares it with the loading screen (`src/components/quote-of-the-month.tsx`). The Overview reads the quote of the day (`src/lib/quotes.ts`). Owner page: `/admin/quotes`.
 - Tests: `supabase/tests/quotes_of_the_day.test.sql`.

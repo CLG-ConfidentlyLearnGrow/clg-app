@@ -1,18 +1,26 @@
 -- Summary: tests quote of the day and quote of the month (Carla, 22 Nov
 -- 2026). Reuses the owner (...a0), the Operations admin (...b0) and parent
--- P1 (...01). Everything is undone at the end. Checks: the 20 starting
--- quotes, today's quotes for anyone (signed out too), the day going round the
--- list, Carla's choice for the month, and that only the owner changes quotes.
+-- P1 (...01). Everything is undone at the end. Checks: the 20 quotes for
+-- families and students (4 Dec 2026), today's quotes for anyone (signed out
+-- too), the day going round the list, Carla's choice for the month, and that
+-- only the owner changes quotes.
 
 -- Keeps psql quiet so only problems are printed.
 \set QUIET on
 -- Runs the file again, to check it is safe to run more than once.
 \ir ../migrations/20261124711800_quotes.sql
+-- Runs the family-focused swap again after it (4 Dec 2026), as Carla's database has both, and checks it is safe to run twice.
+\ir ../migrations/20261204300100_quotes_for_families.sql
+-- Runs the swap a second time, to check a repeat run changes nothing.
+\ir ../migrations/20261204300100_quotes_for_families.sql
 
 begin; -- Starts a change that is undone at the end, so nothing is left behind.
 
--- 1. The starting quotes are loaded once.
-select tests.eq((select count(*) from public.quotes), 20, 'the 20 starting quotes are loaded once'); -- Checks: loaded, no repeats.
+-- 1. The 20 quotes for families and students are loaded once, in Carla's order (4 Dec 2026).
+select tests.eq((select count(*) from public.quotes), 20, 'the 20 quotes are loaded once'); -- Checks: loaded, no repeats, old ones gone.
+select tests.eq((select count(*) from public.quotes where body in ('Discipline equals freedom.', 'Volume negates luck.', 'The obstacle is the way.')), 0, 'the replaced starting quotes are gone'); -- Checks: the swap removed the old business quotes.
+select tests.eq((select count(*) from public.quotes where (position, body) in ((10, 'Believe you can and you are halfway there.'), (60, 'It does not matter how slowly you go as long as you do not stop.'), (200, 'You are braver than you believe, stronger than you seem, and smarter than you think.'))), 3, 'the quotes are in the approved order'); -- Checks: first, a kept one moved, and last.
+select tests.eq((select count(*) from public.quotes where private.has_short_form(body) or private.has_short_form(who)), 0, 'no quote uses a short form'); -- Checks: CLG writes words out in full.
 
 -- 2. Anyone gets today's quotes, signed out too.
 set role anon; -- Acts as a signed-out visitor.
@@ -38,7 +46,7 @@ select tests.claims('00000000-0000-0000-0000-0000000000a0', 'aal2'); -- Signs in
 set role authenticated; -- Acts as a signed-in user.
 select public.quote_save(null, 'Confidence comes from preparation.', 'CLG', 'Preparation', true) as mine \gset
 select tests.fails_with($$select public.quote_save(null, 'You can''t win if you don''t start.', 'Someone', null, true)$$, 'out in full', 'a short form is refused'); -- Checks: no contractions.
-select tests.fails_with($$select public.quote_save(null, 'Discipline equals freedom.', 'Someone else', null, true)$$, 'already in the list', 'a repeat is refused'); -- Checks: no repeats.
+select tests.fails_with($$select public.quote_save(null, 'The expert in anything was once a beginner.', 'Someone else', null, true)$$, 'already in the list', 'a repeat is refused'); -- Checks: no repeats.
 select public.quote_set_month((now() at time zone 'Australia/Adelaide')::date, :'mine'); -- Chooses it for this month.
 select tests.eq((select count(*) from public.quotes_today() where month_body = 'Confidence comes from preparation.'), 1, 'the chosen quote is the quote of the month'); -- Checks: Carla's choice.
 select tests.fails_with($$select public.quote_set_month(date '2020-01-01', null)$$, 'this month or a later one', 'a past month cannot be chosen'); -- Checks: no past months.
