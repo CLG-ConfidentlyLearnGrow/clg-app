@@ -180,6 +180,8 @@ If a parent manages your account, they ask for you, and you can see where it is 
 
 Tip: If your terms include a booking deposit, it is shown on your Billing card. It equals 2 weeks of your sessions and pays for your last 2 weeks, so it is not an extra cost if you stay. If you stop with less than 2 weeks' notice, CLG keeps it.
 
+Tip: If you pay for yourself, you can buy add-ons (such as practice exams, materials access or weekly question sheets) on the **Add-ons** card in **Billing**, with or without tutoring. Ongoing add-ons are paid weekly, per term or yearly, renew by themselves, and can be cancelled at any time: they stop at the end of the period you have paid for.
+
 ### Read announcements from CLG
 If you pay for yourself, CLG sends you its news for every family (for example a policy change or term dates): an email, and an **Announcement from CLG** box at the top of your **Overview**. Choose **Mark as read** to clear it.
 

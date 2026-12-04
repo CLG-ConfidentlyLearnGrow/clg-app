@@ -17,6 +17,7 @@ import { // The server actions for these forms:
   voidInvoice, // cancel an invoice,
   waiveLateCancel, // waive a late cancellation.
 } from "@/app/actions/billing"; // (end of the list)
+import { markAddOnDelivered } from "@/app/actions/add-ons-shop"; // The server action that marks a one-off add-on delivered (Carla, 4 Dec 2026).
 import { ActionForm } from "@/components/action-form"; // The form that sends to a server action and shows its reply.
 import { Field, Select, TextArea } from "@/components/ui"; // The input box, drop-down list and larger text box.
 import { PLAN_LABELS } from "@/lib/billing/money"; // The names of each payment plan.
@@ -259,7 +260,8 @@ export function SettingsForm({
   firstPrepFrom, // the first session date first-session preparation is paid from,
   firstPrepMinutes, // the minutes it pays,
   bookingDepositFrom, // the day booking deposits start (empty when off),
-  bookingDepositWeeks, // and how many weeks of sessions a deposit equals.
+  bookingDepositWeeks, // how many weeks of sessions a deposit equals,
+  addOnsShopFrom, // and the day the add-ons shop opens (empty when off).
 }: { // (their types:)
   invoiceMode: string; // text,
   overrideBy: string; // text,
@@ -268,7 +270,8 @@ export function SettingsForm({
   firstPrepFrom: string; // a date (YYYY-MM-DD), or empty when off,
   firstPrepMinutes: number; // a number of minutes,
   bookingDepositFrom: string; // a date (YYYY-MM-DD), or empty when off,
-  bookingDepositWeeks: number; // a number of weeks.
+  bookingDepositWeeks: number; // a number of weeks,
+  addOnsShopFrom: string; // a date (YYYY-MM-DD), or empty when off.
 }) { // (end of the settings)
   return ( // Shows:
     <ActionForm action={saveBillingSettings} submitLabel="Save settings">{/* a form that saves the settings: */}
@@ -326,6 +329,24 @@ export function SettingsForm({
         required // always needed,
         hint="The deposit equals this many weeks of the student's sessions and pays for their last weeks. A family must give this many weeks' notice to get it back. CLG's rule is 2 weeks." // what it does.
       />{/* End of the number box. */}
+      <Field // A date box:
+        label="Add-ons shop from" // its label,
+        name="add_ons_shop_from" // the setting it saves,
+        type="date" // a date,
+        defaultValue={addOnsShopFrom} // the current date (empty when off),
+        hint="From this date, the people who pay for a family can buy add-ons in Billing: one-off add-ons (drafting feedback, reviews, subject selection, holiday packs, practice exams) and ongoing ones paid weekly, per term or yearly (materials, question sheets, things to do at home). Prices are in Prices above. Leave it empty until the family terms include add-ons." // what it does (Carla, 4 Dec 2026).
+      />{/* End of the date box. */}
     </ActionForm> // End of the form.
   ); // End of what's shown.
 } // End of SettingsForm.
+
+// The form an admin uses to mark a paid one-off add-on as delivered, with
+// an optional note (for example "Emailed the holiday pack").
+export function MarkAddOnDeliveredForm({ orderId }: { orderId: string }) { // Takes the order's id.
+  return ( // Shows:
+    <ActionForm action={markAddOnDelivered} submitLabel="Mark delivered">{/* a form that marks it delivered: */}
+      <input type="hidden" name="order_id" value={orderId} />{/* the order's id (hidden), */}
+      <Field label="Note (optional)" name="note" maxLength={500} placeholder="For example, emailed the pack on Monday" />{/* and a note. */}
+    </ActionForm> // End of the form.
+  ); // End of what's shown.
+} // End of MarkAddOnDeliveredForm.

@@ -9,6 +9,7 @@ import { METHOD_LABELS, PLAN_LABELS, PLAN_SCOPE_NOTE, STATUS_LABELS, dollars, pl
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { CancelPlanChangeForm, ChoosePlanForm } from "./plan-form"; // The forms for choosing a plan and cancelling a booked change.
 import { AcceptTermsForm } from "./terms-form"; // The form for agreeing to the payment terms.
+import { BuyAddOnForm, CancelAddOnForm, type ShopItem } from "./shop-form"; // The add-ons shop forms (Carla, 4 Dec 2026), and the shape of an add-on on offer.
 
 // A family's billing account as the database gives it.
 type Account = {
@@ -38,6 +39,32 @@ type Invoice = {
   billing_invoice_lines: { id: string; description: string; amount_cents: number; line_date: string; active: boolean }[]; // its lines,
   billing_payments: { status: string }[]; // and its payments' statuses.
 }; // End of the shape.
+// An add-on order as the database gives it (add-ons shop, Carla, 4 Dec 2026).
+type Order = {
+  id: string; // its id,
+  family_id: string; // the family,
+  pay_every: "once" | "week" | "term" | "year"; // one-off, or how often it is paid,
+  subject: string | null; // the subject (materials only),
+  status: string; // where it is up to,
+  paid_until: string | null; // the last day paid for (ongoing),
+  end_note: string | null; // why it ended,
+  created_at: string; // when it was bought,
+  item: { name: string } | null; // what was bought,
+  student: { full_name: string } | null; // and who it is for.
+}; // End of the shape.
+
+// Where an add-on order is up to, in the family's words.
+function orderStatus(o: Order): string { // Takes the order.
+  if (o.status === "waiting") return "waiting for the first payment"; // not paid yet,
+  if (o.status === "to_deliver") return "paid, CLG is arranging it"; // a paid one-off,
+  if (o.status === "delivered") return "delivered"; // a delivered one-off,
+  if (o.status === "active") return `paid until ${plainDate(o.paid_until)}, renews by itself`; // running,
+  if (o.status === "cancelling") return `cancelled, runs until ${plainDate(o.paid_until)}`; // cancelled, still running,
+  return o.end_note ? `ended (${o.end_note.toLowerCase()})` : "ended"; // ended, and why.
+} // End of orderStatus.
+
+// How often an add-on is paid, in the family's words.
+const EVERY_LABELS = { once: "one-off", week: "weekly", term: "per term", year: "yearly" } as const; // (each choice)
 
 const NOTES: Record<string, string> = { // Messages for each note in the address:
   "setup=done": "Thanks. Your payment details are saved with Stripe. It can take a minute to show here.", // payment details saved,
@@ -71,7 +98,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
     ]), // (end of the set)
   ]; // End of the list.
 
-  const [accounts, families, invoices, onHold, splits, fees, deposits] = await Promise.all([ // Reads seven things at once:
+  const [accounts, families, invoices, onHold, splits, fees, deposits, offer, students, orders] = await Promise.all([ // Reads ten things at once:
     supabase.from("billing_accounts").select("family_id, bill_payer_id, plan, pending_plan, method, payment_ready, terms_accepted_at, paused").in("family_id", myFamilies), // their own families' billing accounts,
     supabase.from("families").select("id, name").in("id", myFamilies), // their own families' names,
     supabase // the invoices:
@@ -87,8 +114,18 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
     // Split payments: a payer sees their own row; the main payer sees the split.
     supabase.from("billing_payers").select("family_id, account_id, share_percent, method, payment_ready").in("family_id", myFamilies), // split payment shares in their own families,
     supabase.from("billing_price_items").select("code, amount_cents").in("code", ["plan_fee_monthly", "plan_fee_weekly"]).eq("active", true), // the monthly and weekly plan fees in use (Carla, 22 Nov 2026),
-    supabase.from("billing_booking_deposits").select("family_id, amount_cents, status, student:students(full_name)").in("family_id", myFamilies).in("status", ["invoiced", "held"]), // and booking deposits waiting to be paid or held (Carla, 3 Dec 2026).
+    supabase.from("billing_booking_deposits").select("family_id, amount_cents, status, student:students(full_name)").in("family_id", myFamilies).in("status", ["invoiced", "held"]), // booking deposits waiting to be paid or held (Carla, 3 Dec 2026),
+    supabase.rpc("shop_offer"), // whether the add-ons shop is open, and what it offers (Carla, 4 Dec 2026),
+    supabase.from("students").select("id, full_name, family_id").in("family_id", myFamilies).order("full_name"), // the students in their own families (to buy add-ons for),
+    supabase // and their add-on orders:
+      .from("billing_shop_orders") // (from the orders table)
+      .select("id, family_id, pay_every, subject, status, paid_until, end_note, created_at, item:billing_shop_items(name), student:students(full_name)") // with what, who, how often and where each is up to,
+      .in("family_id", myFamilies) // for their own families only,
+      .order("created_at", { ascending: false }) // newest first,
+      .limit(30), // at most 30.
   ]); // End of the reads.
+  const shop = (offer.data ?? { open: false, items: [] }) as { open: boolean; items: ShopItem[] }; // The shop: open or not, and its add-ons.
+  const orderRows = (orders.data ?? []) as unknown as Order[]; // The add-on orders.
   const planFees = { // The plan fees in cents, shown before a family chooses a plan:
     monthly: fees.data?.find((f) => f.code === "plan_fee_monthly")?.amount_cents ?? 0, // the monthly fee (0 if none),
     weekly: fees.data?.find((f) => f.code === "plan_fee_weekly")?.amount_cents ?? 0, // and the weekly fee (0 if none).
@@ -254,6 +291,36 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
                   : " Bank debit gets a small discount, because it costs CLG less."}{/* other plans: bank debit gets a discount. */}
               </p>{/* End of the note. */}
             </Card>{/* End of the card. */}
+
+            {(shop.open || orderRows.some((o) => o.family_id === a.family_id)) && ( // When the add-ons shop is open (or the family has bought add-ons before):
+              <Card // an Add-ons card:
+                title="Add-ons" // its title,
+                description="Extra support you can buy for a student, paid separately from tutoring. You do not need to have tutoring to buy one." // what it is (Carla, 4 Dec 2026).
+              >{/* (end of the card's settings) */}
+                {orderRows.filter((o) => o.family_id === a.family_id).length > 0 && ( // If they have bought any:
+                  <ul className="mb-4 space-y-3 text-sm">{/* a list of their orders: */}
+                    {orderRows // the orders:
+                      .filter((o) => o.family_id === a.family_id) // this family's,
+                      .map((o) => ( // for each:
+                        <li key={o.id} className="flex flex-wrap items-center justify-between gap-2">{/* a row: */}
+                          <span>{/* the words: */}
+                            <strong>{o.item?.name ?? "Add-on"}</strong>{o.subject ? ` (${o.subject})` : ""} for {o.student?.full_name.split(" ")[0] ?? "your child"}, {EVERY_LABELS[o.pay_every]}: {orderStatus(o)}{/* what, for whom, how often and where it is up to. */}
+                          </span>{/* End of the words. */}
+                          {(o.status === "active" || o.status === "waiting") && ( // If it can still be cancelled:
+                            <CancelAddOnForm orderId={o.id} label={o.status === "waiting" ? "Cancel order" : "Cancel add-on"} /> // a cancel button.
+                          )}{/* End of that part. */}
+                        </li> // End of the row.
+                      ))}{/* End of the orders. */}
+                  </ul> // End of the list.
+                )}{/* End of that part. */}
+                {shop.open && shop.items.length > 0 && ( // While the shop is open (only the people who pay see this page's family billing):
+                  <BuyAddOnForm // the buy form:
+                    students={(students.data ?? []).filter((st) => st.family_id === a.family_id).map((st) => ({ id: st.id, name: st.full_name }))} // this family's students,
+                    items={shop.items} // and the add-ons on offer.
+                  /> // End of the form.
+                )}{/* End of that part. */}
+              </Card> // End of the card.
+            )}{/* End of that part. */}
 
             {!a.terms_accepted_at && ( // If the terms aren't agreed:
               <Card title="Payment terms" description="Please read and agree before your first invoice.">{/* a card: */}

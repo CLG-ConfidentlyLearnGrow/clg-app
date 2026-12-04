@@ -205,3 +205,13 @@ equal to 2 weeks of their sessions. CLG holds it, uses it for their last 2
 weeks, and keeps it if the family stops with less than 2 weeks' notice. It
 is switched off until the family terms include it. See
 [booking-deposits.md](booking-deposits.md).
+
+## Add-ons shop (4 Dec 2026, Carla)
+
+The people who pay for a family can buy add-ons in Billing, with or without
+tutoring: one-off add-ons (invoiced straight away, then delivered by CLG)
+and ongoing add-ons paid weekly, per term or yearly, separately from
+tutoring (access while paid, renews until cancelled, ends after 14 days
+unpaid). Add-on invoices (kind "add_on") never put tutoring on hold.
+Switched off until **Add-ons shop from** is set. See
+[add-ons-shop.md](add-ons-shop.md).
