@@ -241,7 +241,7 @@ For 7 days after the summary, open the student's progress page. Under **Recent s
 When a family uploads a school report or marked work, it shows under **New uploads from families**. Choose **Have a look**, then **Look at it and link skills** to add a comment and link any skills it shows.
 
 ### Write a term review
-1. When a family books a term review, it shows under **Term reviews to write**. Choose **Write review**.
+1. When a family books a term review, it shows under **Term reviews and end-of-year reports to write**. Choose **Write review**. The Term 4 review is called an **End-of-year report**: it looks back over the whole year as well as the term.
 2. Write how the term went, the focus for next term and your recommendation.
 3. Send it by the date shown. CLG checks it before the family sees it, and may send it back with changes to make.
 4. Before you can send a term review, finish the term review modules in **Training**. You can save your draft at any time.

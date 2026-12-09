@@ -283,6 +283,7 @@ Before a term ends, you may be offered a written review of the term from your tu
 1. On the progress page, find **Term review for (term)?**
 2. Under **Would you like a review?**, choose **Yes, please** (it goes on an invoice) or **No, thanks**, then **Save answer**. You can change your mind until the term ends.
 3. Once your tutor has written it and CLG has checked it, the review shows on the progress page. You can reply to it there.
+- The review for the last term of the year (Term 4) is called the **End-of-year report**.
 
 ## Billing and payments
 

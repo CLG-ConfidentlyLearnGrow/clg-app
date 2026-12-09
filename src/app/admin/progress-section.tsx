@@ -5,9 +5,9 @@ import { Button, Card, Empty, Field, SubHeading, Table, TextLink } from "@/compo
 import { NOTE_DUE_HOURS, NOTE_OVERDUE_HOURS, STALLED_AFTER_SESSIONS, hoursAgo, minutesAndSeconds } from "@/lib/progress"; // Progress settings and helpers: due and overdue hours, stalled sessions, "hours ago" and minutes in words.
 import { addDays, localToday, sessionWhen, shortDate } from "@/lib/scheduling"; // Date helpers.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
-import { CheckTermReviewForm, TermReviewOfferForm } from "@/app/students/[id]/progress/forms"; // The forms for checking a term review and answering an offer.
+import { TermReviewOfferForm } from "@/app/students/[id]/progress/forms"; // The form for answering an offer.
 import { dollars } from "@/lib/billing/money"; // Shows cents as dollars.
-import { REVIEW_FIELDS, ReviewGoals, ReviewText, type Review } from "@/app/students/[id]/progress/term-review"; // The review fields, the review's goals table and words, and the review type.
+import { REVIEW_FIELDS, type Review } from "@/app/students/[id]/progress/term-review"; // The review fields and the review type.
 
 // An offer of a paid term review, with the student's name and invoice number, for admins.
 type AdminOffer = {
@@ -207,33 +207,11 @@ export async function ProgressSection({ from: fromParam, to: toParam }: { from: 
         )}{/* End of the choice. */}
       </Card>{/* End of the card. */}
 
-      <Card // A card:
-        title="Term reviews to check" // titled "Term reviews to check",
-        description="Check each review before the family sees it: is it written to the family, honest about progress, and clear about next term?" // with what to check for.
-      >{/* (end of the card's settings) */}
-        {toCheckReviews.length === 0 ? ( // If none are waiting:
-          <Empty>None waiting.</Empty> // says so.
-        ) : ( // Otherwise:
-          <ul className="space-y-8">{/* a list: */}
-            {toCheckReviews.map((r) => ( // for each review:
-              <li key={r.id}>{/* a list item: */}
-                <p className="mb-3 font-medium">{/* a line: */}
-                  <TextLink href={`/students/${r.student_id}/progress`}>{r.student?.full_name ?? "Student"}</TextLink>{/* a link to the student's progress, */}
-                  <span className="font-normal text-zinc-600">{/* grey details: */}
-                    {" "}{/* (a space) */}
-                    · {r.term_label}{/* the term, */}
-                    {r.tutor?.account?.full_name && ` · ${r.tutor.account.full_name}`}{/* and the tutor. */}
-                  </span>{/* End of the details. */}
-                </p>{/* End of the line. */}
-                <ReviewGoals reviewId={r.id} />{/* The goals table, */}
-                <div className="my-4">{/* a block: */}
-                  <ReviewText review={r} />{/* the review's words. */}
-                </div>{/* End of the block. */}
-                <CheckTermReviewForm reviewId={r.id} />{/* The approve or return form. */}
-              </li> // End of the list item.
-            ))}{/* End of the loop. */}
-          </ul> // End of the list.
-        )}{/* End of the choice. */}
+      <Card title="Term reviews to check">{/* A short card pointing to the Check queue (Carla, 3 Dec 2026): */}
+        <p className="text-sm">{/* a line: */}
+          {toCheckReviews.length === 0 ? "None waiting." : `${toCheckReviews.length} waiting.`}{" "}{/* how many are waiting, */}
+          Term reviews and end-of-year reports are checked on the <TextLink href="/admin/check-queue">Check queue</TextLink> page.{/* and where to check them. */}
+        </p>{/* End of the line. */}
       </Card>{/* End of the card. */}
 
       {replies.length > 0 && ( // If families have replied:

@@ -467,10 +467,11 @@ ${CONTRACTS}## Progress
 Open **Progress** in the side menu.
 
 ### Check term reviews before families see them
-1. **Term reviews to check** lists reviews tutors have written.
+1. In the side menu, choose **Check queue**. It lists every term review and end-of-year report tutors have sent, oldest first, with how long each has waited. The number on the tab shows how many are waiting. A Term 4 review (or a second-semester review) is called an **End-of-year report**.
 2. Check each one: is it written to the family, honest about progress, and clear about next term?
 3. Approve it, or send it back with what needs changing. Approving it pays the tutor 1 hour at their tutor rate.
 4. Tutors cannot send a term review until they have finished the term review training modules.
+5. **Sent back, waiting for the tutor** lists reviews you sent back, with what you asked them to change.
 
 ### Keep notes on track
 - **Notes overdue** lists sessions still without a note 12 hr after they ended. The tutor was already reminded at 6 hr, when the note was due, so follow up with the tutor. Families are promised the note within 48 hr.

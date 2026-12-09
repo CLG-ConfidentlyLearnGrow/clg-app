@@ -165,3 +165,30 @@ have completed the corresponding modules)". A review takes about 1 hour.
 
 - Migration `supabase/migrations/20261122300100_term_review_pay.sql`.
 - Tests `supabase/tests/billing_term_review_pay.test.sql`.
+
+## Changes, 9 Dec 2026: end-of-year reports and the Check queue
+
+Asked for in Carla's notes of 3 Dec 2026 ("your check queue for term
+reviews and end-of-year reports"; plan approved the same day). Migration
+`20261209200100_check_queue_end_of_year.sql`.
+
+- **End-of-year report.** A review whose term ends in November or December
+  (Term 4 at school, the second semester at university or TAFE) is called
+  an "End-of-year report" for the family, the tutor and CLG. It is still
+  written, checked and paid in the same way. The tutor guide asks for a
+  look back over the whole year as well as the term. Evidence: the EEF
+  feedback guidance says feedback should show where the learner is going,
+  how they are going and where to next; a yearly look back gives families
+  that bigger picture before the next school year
+  ([EEF: feedback](https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/feedback)).
+  This works for Australian school years. For the UK or EU (later), the
+  last term would need to be set per country.
+- **Check queue.** One page for the owner and operations admins lists every
+  review waiting to be checked, oldest first, with how long it has waited,
+  plus the reviews sent back and waiting for the tutor. The Check queue tab
+  shows how many are waiting, and the Progress number no longer counts
+  them (so they are not counted twice). Families still see a review only
+  once CLG approves it (database access rule, unchanged).
+- **Legal.** No change: the review is a written opinion about a child's
+  learning, seen only by the family, the student, the tutor and CLG's
+  admins (Privacy Act, APPs; Children's Online Privacy Code).

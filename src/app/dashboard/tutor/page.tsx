@@ -94,7 +94,7 @@ export default async function TutorDashboard({ searchParams }: PageProps<"/dashb
     supabase.rpc("progress_students_to_check"), // each student's progress summary,
     supabase // term reviews to write:
       .from("term_reviews") // from term_reviews,
-      .select("id, student_id, term_label, term_ends_on, status, student:students(full_name)") // these details and the student's name,
+      .select("id, student_id, term_label, term_ends_on, status, end_of_year, student:students(full_name)") // these details (and whether it is an end-of-year report) and the student's name,
       .eq("tutor_id", viewer.id) // for this tutor,
       .in("status", ["draft", "returned"]) // drafts or sent back,
       .order("term_ends_on"), // soonest first.
@@ -145,6 +145,7 @@ export default async function TutorDashboard({ searchParams }: PageProps<"/dashb
     term_label: string; // the term's name,
     term_ends_on: string; // the term's last day,
     status: string; // its status,
+    end_of_year: boolean; // whether it is an end-of-year report,
     student: { full_name: string } | null; // and the student's name.
   }[]; // (end of the type)
   // Admins get everyone's; this list is only the tutor's own.
@@ -226,7 +227,7 @@ export default async function TutorDashboard({ searchParams }: PageProps<"/dashb
           </Card> // End of the card.
         )}{/* End of this part. */}
         {section === "students" && reviewsToWrite.length > 0 && ( // On the students section, if reviews are due:
-          <Card title="Term reviews to write" description="CLG checks each one before the family sees it.">{/* a card: */}
+          <Card title="Term reviews and end-of-year reports to write" description="CLG checks each one before the family sees it. The Term 4 review is the end-of-year report.">{/* a card: */}
             <ul className="divide-y divide-zinc-100 text-sm">{/* a list: */}
               {reviewsToWrite.map((r) => ( // for each review:
                 <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5 first:pt-0">{/* a row: */}
@@ -234,7 +235,7 @@ export default async function TutorDashboard({ searchParams }: PageProps<"/dashb
                     <span className="font-medium">{r.student?.full_name ?? "Student"}</span>{/* the student's name, */}
                     <span className="text-zinc-600">{/* in grey: */}
                       {" "}{/* a space, */}
-                      · {r.term_label} · send by {shortDate(addDays(r.term_ends_on, -14))}{/* the term and the send-by date (2 weeks before term ends). */}
+                      · {r.end_of_year ? `End-of-year report, ${r.term_label}` : r.term_label} · send by {shortDate(addDays(r.term_ends_on, -14))}{/* the term (or "End-of-year report") and the send-by date (2 weeks before term ends). */}
                     </span>{/* End of the grey part. */}
                     {r.status === "returned" && <span className="ml-2 text-xs text-amber-800">sent back for a change</span>}{/* if sent back, says so. */}
                   </span>{/* End of the group. */}
