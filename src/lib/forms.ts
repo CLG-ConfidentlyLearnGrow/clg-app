@@ -8,8 +8,9 @@ export type FormState = { error?: string; message?: string };
 export const initialFormState: FormState = {};
 
 // The version of the privacy policy and terms people agree to at sign-up.
-// Changing it asks everyone to agree again.
-export const POLICY_VERSION = "2026-11-draft";
+// Changing it asks everyone to agree again. Moved to 2026-12-draft on
+// 9 Dec 2026 when the privacy policy added decisions made by computer programs.
+export const POLICY_VERSION = "2026-12-draft"; // The version everyone is asked to agree to now.
 
 // Only allow redirects to paths on this site, so a link can't send someone
 // to another website after they sign in.
