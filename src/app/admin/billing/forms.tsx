@@ -17,6 +17,7 @@ import { // The server actions for these forms:
   voidInvoice, // cancel an invoice,
   waiveLateCancel, // waive a late cancellation.
 } from "@/app/actions/billing"; // (end of the list)
+import { addDraftingHours } from "@/app/actions/drafting"; // The server action that adds drafting hours (Carla, 9 Dec 2026).
 import { markAddOnDelivered } from "@/app/actions/add-ons-shop"; // The server action that marks a one-off add-on delivered (Carla, 4 Dec 2026).
 import { ActionForm } from "@/components/action-form"; // The form that sends to a server action and shows its reply.
 import { Field, Select, TextArea } from "@/components/ui"; // The input box, drop-down list and larger text box.
@@ -350,3 +351,20 @@ export function MarkAddOnDeliveredForm({ orderId }: { orderId: string }) { // Ta
     </ActionForm> // End of the form.
   ); // End of what's shown.
 } // End of MarkAddOnDeliveredForm.
+
+// The form the owner or a Finance admin uses to add drafting hours to a
+// student's balance for this year (for example as a goodwill gesture).
+export function AddDraftingHoursForm({ students }: { students: { id: string; name: string }[] }) { // Takes every student.
+  return ( // Shows:
+    <ActionForm action={addDraftingHours} submitLabel="Add drafting hours">{/* a form that adds the hours: */}
+      <Select label="Student" name="student_id" required defaultValue="">{/* the student: */}
+        <option value="" disabled>Choose one</option>{/* a prompt to choose, */}
+        {[...students].sort((a, b) => a.name.localeCompare(b.name)).map((s) => ( // each student, by name:
+          <option key={s.id} value={s.id}>{s.name}</option> // their name.
+        ))}{/* End of the students. */}
+      </Select>{/* End of the drop-down. */}
+      <Field label="Hours" name="hours" inputMode="decimal" required placeholder="2" hint="In 15-minute steps, for this year." />{/* the hours, */}
+      <Field label="Reason" name="note" required maxLength={300} placeholder="For example, goodwill for a cancelled session" />{/* and why. */}
+    </ActionForm> // End of the form.
+  ); // End of what's shown.
+} // End of AddDraftingHoursForm.

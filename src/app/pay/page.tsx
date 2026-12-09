@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation"; // Sends the person to another page.
 import { withdrawMyHours } from "@/app/actions/pay"; // The server action that takes back logged hours.
 import { LogHoursForm } from "@/app/admin/billing/pay-forms"; // The form for logging hours.
+import { DraftingForm } from "./drafting-form"; // The form for recording drafting feedback (Carla, 9 Dec 2026).
 import { Button, Card, Empty, Table } from "@/components/ui"; // The button, card, "nothing yet" note and table.
 import { DashboardFrame } from "@/components/dashboard-frame"; // The dashboard tabs and side menu around the page.
 import { needsTwoStep, requireViewer } from "@/lib/auth"; // Checks two-step login, and makes sure someone is signed in.
@@ -71,6 +72,29 @@ export default async function MyPayPage({ searchParams }: PageProps<"/pay">) { /
   const canTutor = viewer.roles.includes("tutor") && (p?.school_rate_cents != null || p?.tertiary_rate_cents != null); // True if they can log tutoring work (a tutor with a tutoring rate).
   const canAdmin = viewer.roles.includes("admin") && p?.admin_rate_cents != null; // True if they can log office admin (an admin with an admin rate).
 
+  // Drafting feedback (Carla, 9 Dec 2026): the tutor's current students who
+  // have drafting time this year, with the time left, read only for tutors.
+  const draftingStudents: { id: string; name: string; left: number }[] = []; // The students to choose from.
+  if (canTutor) { // Only for a tutor who can log tutoring work:
+    const { data: mine } = await supabase // reads their students:
+      .from("tutor_assignments") // (from the tutor assignments table)
+      .select("student_id, starts_on, ends_on, student:students(full_name)") // with the dates and the student's name,
+      .eq("tutor_id", viewer.id); // for this tutor.
+    const current = ((mine ?? []) as unknown as { student_id: string; starts_on: string | null; ends_on: string | null; student: { full_name: string } | null }[]) // Their assignments,
+      .filter((a) => (!a.starts_on || a.starts_on <= today) && (!a.ends_on || a.ends_on >= today)); // only the current ones.
+    const ids = [...new Set(current.map((a) => a.student_id))]; // Each student once.
+    await Promise.all( // Reads each student's balance at once:
+      ids.map(async (id) => { // for each student:
+        const { data } = await supabase.rpc("drafting_balance", { p_student: id }); // asks the database for the balance,
+        const b = ((data ?? []) as { program_minutes: number; extra_minutes: number; left_minutes: number }[])[0]; // (one row, or none)
+        if (b && b.program_minutes + b.extra_minutes > 0) { // If they have drafting time this year:
+          draftingStudents.push({ id, name: current.find((a) => a.student_id === id)?.student?.full_name ?? "Student", left: Math.max(0, b.left_minutes) }); // keeps them with the time left.
+        } // End of that check.
+      }), // (end of each student)
+    ); // (end of the reads)
+    draftingStudents.sort((a, b) => a.name.localeCompare(b.name)); // By name.
+  } // End of the drafting part.
+
   return ( // Shows:
     <DashboardFrame role={role} roles={viewer.roles} current="pay">{/* the dashboard tabs and menu, with My Pay open: */}
       <p className="text-sm text-zinc-600">Your pay from sessions and admin hours. CLG checks it in Xero before each pay run.</p>{/* a short explanation, */}
@@ -127,6 +151,11 @@ export default async function MyPayPage({ searchParams }: PageProps<"/pay">) { /
           )}{/* End of the logs. */}
         </Card> // End of the card.
       )}{/* End of the hours part. */}
+      {draftingStudents.length > 0 && ( // If they teach students with drafting time:
+        <Card title="Drafting feedback" description="Record drafting feedback as you give it. It comes off the student's drafting time for the year and is added to your hours above for CLG to approve. If a student has no time left, their family can buy more in Billing.">{/* a card: */}
+          <DraftingForm today={today} students={draftingStudents} />{/* the form. */}
+        </Card> // End of the card.
+      )}{/* End of the drafting part. */}
       <Card title="Last 8 weeks" description="If a time looks wrong, record the right end time on the session, or contact CLG.">{/* A card of the last 8 weeks' pay: */}
         {rows.length === 0 ? ( // if there's nothing:
           <Empty>No pay yet.</Empty> // says so.

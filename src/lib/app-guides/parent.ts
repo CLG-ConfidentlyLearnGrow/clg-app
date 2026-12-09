@@ -283,6 +283,7 @@ Before a term ends, you may be offered a written review of the term from your tu
 1. On the progress page, find **Term review for (term)?**
 2. Under **Would you like a review?**, choose **Yes, please** (it goes on an invoice) or **No, thanks**, then **Save answer**. You can change your mind until the term ends.
 3. Once your tutor has written it and CLG has checked it, the review shows on the progress page. You can reply to it there.
+- The review for the last term of the year (Term 4) is called the **End-of-year report**.
 
 ## Billing and payments
 
@@ -325,6 +326,9 @@ If CLG changes your family's hourly rate, unpaid invoices are updated to the new
 - While sessions are on hold, the person who pays gets a notice 48 hr before each session, saying when the session will be cancelled. If the payment is not made, or a payment plan agreed with CLG, by 24 hr before the session (or within 2 hr of the notice, if the hold started later), that session is cancelled with no charge, the tutor is told, and CLG contacts the person who pays to find a time to talk with Carla about how we can help.
 - Per term invoices are due on the Wednesday before term starts. If you pay by hand, you get a reminder on the Monday and on the Wednesday, and a follow-up on the Friday if it is still unpaid. Sessions go on hold if it is still unpaid when term starts.
 - If your family terms include a booking deposit, it is shown on your Billing card. It equals 2 weeks of your child's sessions, and CLG uses it to pay for their last 2 weeks of sessions, so it is not an extra cost if you stay. If you stop with less than 2 weeks' notice, CLG keeps it. If CLG ends the sessions, it all comes back to you as credit.
+
+### Drafting feedback time
+If your child is in the Student Success Program, they get drafting feedback time each year: Year 12 20 hr, Year 11 15 hr, Year 10 10 hr, Years 7 to 9 5 hr. Drafting feedback you buy as an add-on is added to it. Your **Billing** card shows the time left this year. Your tutor records the time as they give feedback. When it runs out, you can buy more in **Add-ons**.
 
 ### Buy an add-on
 Add-ons are extra support for a child, paid separately from tutoring. You do not need to have tutoring to buy one. Only the person who pays for your family can buy them.

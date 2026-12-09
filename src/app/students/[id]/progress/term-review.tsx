@@ -22,8 +22,15 @@ export type Review = {
   returned_reason: string | null; // why CLG sent it back (if it did),
   family_reply: string | null; // the family's reply,
   wants_call: boolean; // whether they want a call,
-  family_replied_at: string | null; // and when they replied.
+  family_replied_at: string | null; // when they replied,
+  end_of_year: boolean; // and whether it is an end-of-year report (its term ends in November or December; Carla, 3 Dec 2026).
 }; // End of the shape.
+
+// What a review is called: "End-of-year report" for the last term of the
+// year, otherwise "<term> review" (Carla, 3 Dec 2026).
+export function reviewTitle(r: { term_label: string; end_of_year: boolean }): string { // Takes the review's term and whether it ends the year.
+  return r.end_of_year ? `End-of-year report (${r.term_label})` : `${r.term_label} review`; // The name to show.
+} // End of reviewTitle.
 // One skill in a goal: its level at the start of term and now.
 type GoalRow = {
   goal_id: string; // the goal's id,
@@ -35,7 +42,7 @@ type GoalRow = {
 }; // End of the shape.
 
 export const REVIEW_FIELDS = // The review fields to read:
-  "id, tutor_id, term_label, term_ends_on, due_on, summary, next_focus, recommendation, recommendation_note, status, returned_reason, family_reply, wants_call, family_replied_at"; // (the list).
+  "id, tutor_id, term_label, term_ends_on, due_on, summary, next_focus, recommendation, recommendation_note, status, returned_reason, family_reply, wants_call, family_replied_at, end_of_year"; // (the list, with whether it is an end-of-year report).
 
 // Each goal's skills at the start of the term and now.
 export async function ReviewGoals({ reviewId }: { reviewId: string }) {
@@ -108,7 +115,7 @@ export async function TermReviewCard({
     if (!mine) return null; // None: shows nothing.
     return ( // Shows:
       <Card // a card:
-        title={`${mine.term_label} review`} // titled with the term,
+        title={reviewTitle(mine)} // titled with the term (or "End-of-year report"),
         description={`Please send it by ${shortDate(mine.due_on ?? addDays(mine.term_ends_on, -14))}, so CLG can check it before it goes to the family.`} // with the date it's due by (its own due date, or 2 weeks before the end for older reviews).
       >{/* (end of the card's settings) */}
         <ReviewGoals reviewId={mine.id} />{/* The goals table, */}
@@ -135,7 +142,7 @@ export async function TermReviewCard({
     const latest = reviews.find((r) => r.status === "approved"); // the latest approved review.
     if (!latest) return null; // None: shows nothing.
     return ( // Shows:
-      <Card collapsible title={`${latest.term_label} review`} description="From your tutor, checked by CLG.">{/* a card titled with the term: */}
+      <Card collapsible title={reviewTitle(latest)} description="From your tutor, checked by CLG.">{/* a card titled with the term (or "End-of-year report"): */}
         <ReviewGoals reviewId={latest.id} />{/* the goals table, */}
         <div className="mt-5">{/* a block: */}
           <ReviewText review={latest} />{/* the review's words. */}

@@ -17,6 +17,7 @@ import { // The billing forms:
   FamilyPlanForm, // a family's plan,
   KeptRateForm, // a family's kept rate,
   MarkAddOnDeliveredForm, // mark a one-off add-on delivered,
+  AddDraftingHoursForm, // add drafting hours to a student,
   OverrideForm, // lift a pause without payment,
   PriceForm, // a price,
   RunNowForm, // run billing now,
@@ -35,6 +36,7 @@ type Family = { // A family as read here:
   id: string; // its id,
   name: string; // its name,
   students: { // its students:
+    id: string; // each student's id,
     full_name: string; // each student's name,
     parent_student_links: { parent_id: string; parent: { account: { full_name: string } | null } | null }[]; // and their parents' ids and names.
   }[]; // (end of a student)
@@ -134,7 +136,7 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
     supabase.from("admin_profiles").select("level").eq("account_id", viewer.id).maybeSingle(), // this admin's own level,
     supabase // the families:
       .from("families") // from families,
-      .select("id, name, students(full_name, parent_student_links(parent_id, parent:parent_profiles(account:accounts(full_name))))") // with their students and parents,
+      .select("id, name, students(id, full_name, parent_student_links(parent_id, parent:parent_profiles(account:accounts(full_name))))") // with their students and parents,
       .order("name"), // by name.
     supabase // the billing accounts:
       .from("billing_accounts") // from billing_accounts,
@@ -208,6 +210,9 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
   // Late cancels and no-shows that could be waived: Owner and Operations see
   // the list, and only the owner waives (Carla, 20 Nov 2026).
   const canWaive = FULL_ADMIN.includes(viewer.level); // Whether this admin sees the waiver list.
+  // Drafting hours this year (Carla, 9 Dec 2026), read only when the invoices section is shown.
+  const draftingRows = section === "invoices" ? (((await supabase.rpc("drafting_overview")).data ?? []) as { student_id: string; student_name: string; year_level: string | null; program_minutes: number; extra_minutes: number; used_minutes: number; left_minutes: number }[]) : []; // Each student with drafting time.
+  const hr = (m: number) => `${Math.round((m / 60) * 100) / 100} hr`; // Minutes written as hours, e.g. "1.5 hr".
   const waiverRows = canWaive && section === "families" ? (((await supabase.rpc("billing_waiver_list")).data ?? []) as WaiverRow[]) : []; // The list, read only when shown.
 
   return ( // Shows:
@@ -412,6 +417,33 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
                     </li> // End of the row.
                   ))}{/* End of the loop. */}
                 </ul> // End of the list.
+              )}{/* End of this part. */}
+            </Card>{/* End of the card. */}
+            <Card // the drafting hours card (Carla, 9 Dec 2026):
+              title="Drafting hours" // its title,
+              description="Drafting feedback time each student has this year: from the Student Success Program (Year 12 20 hr, Year 11 15 hr, Year 10 10 hr, Years 7 to 9 5 hr), bought in the add-ons shop, or added here. Tutors record feedback on My pay as they give it." // what it shows.
+              collapsible // (it folds up)
+              defaultOpen={false} // (folded to start)
+            >{/* (end of the card's settings) */}
+              {draftingRows.length === 0 ? ( // if none:
+                <Empty>No student has drafting hours this year.</Empty> // says so.
+              ) : ( // otherwise:
+                <Table headings={["Student", "Program", "Bought or added", "Used", "Left"]}>{/* a table: */}
+                  {draftingRows.map((d) => ( // for each student:
+                    <tr key={d.student_id}>{/* a row: */}
+                      <td>{d.student_name}{d.year_level ? ` (${d.year_level})` : ""}</td>{/* the student and year level, */}
+                      <td>{hr(d.program_minutes)}</td>{/* the program's time, */}
+                      <td>{hr(d.extra_minutes)}</td>{/* time bought or added, */}
+                      <td>{hr(d.used_minutes)}</td>{/* time used, */}
+                      <td>{hr(Math.max(0, d.left_minutes))}</td>{/* and time left. */}
+                    </tr> // End of the row.
+                  ))}{/* End of the loop. */}
+                </Table> // End of the table.
+              )}{/* End of this part. */}
+              {canChangeMoney && ( // For the owner and Finance admins:
+                <div className="mt-4">{/* a block: */}
+                  <AddDraftingHoursForm students={familyRows.flatMap((f) => f.students.map((st) => ({ id: st.id, name: st.full_name })))} />{/* the add-hours form, with every student. */}
+                </div> // End of the block.
               )}{/* End of this part. */}
             </Card>{/* End of the card. */}
             <Card title="Invoices" description="Newest first. Drafts go to Xero on their send date.">{/* the invoices card: */}

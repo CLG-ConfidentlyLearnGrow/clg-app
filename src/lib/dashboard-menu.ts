@@ -100,6 +100,14 @@ async function checkInsToFollowUp(): Promise<number | undefined> { // No inputs:
 // How many tutor late starts are waiting for review, for the menu number
 // (Carla, 18 Nov 2026). The database only lets the owner and operations
 // admins read them; anyone else (or a problem) gets no number.
+// How many term reviews and end-of-year reports are waiting to be checked
+// (full admins; Carla, 3 Dec 2026). Shown on the Check queue tab. None (or a
+// problem reading it) shows no number.
+async function reviewsToCheck(): Promise<number | undefined> { // No inputs: it counts for the signed-in admin.
+  const { count, error } = await (await createClient()).from("term_reviews").select("id", { count: "exact", head: true }).eq("status", "submitted"); // Counts the waiting ones without reading them.
+  return error || !count ? undefined : count; // No number if none, or if it could not be counted.
+} // End of reviewsToCheck.
+
 async function latenessToReview(): Promise<number | undefined> { // No inputs: it counts for the signed-in admin.
   const { count, error } = await (await createClient()).from("session_lateness").select("id", { count: "exact", head: true }).eq("review_status", "open"); // Counts the open ones without reading them.
   return error || !count ? undefined : count; // No number if none, or if it could not be counted.
@@ -222,7 +230,7 @@ async function buildDashboardMenu(role: Role, roles: Role[]): Promise<Section[]>
     // for all of them added up (1 Dec 2026 health check). Numbers this admin
     // does not see are not asked for.
     const viewer = await getViewer(); // Who is signed in (already read once for this page), for the App issues reviewer check.
-    const [contractsCount, problems, applicationsCount, checkInsCount, latenessCount, probationCount, meetingsCount, trainingCount, learningsCount, mine, updatesCount] = await Promise.all([ // Asks for all of these at once:
+    const [contractsCount, problems, applicationsCount, checkInsCount, latenessCount, probationCount, meetingsCount, trainingCount, learningsCount, mine, updatesCount, checkQueueCount] = await Promise.all([ // Asks for all of these at once:
       isFinance ? contractsXeroToDo() : undefined, // Xero invites still to send (owner, operations and finance),
       viewer ? problemReportsTab(level === "owner", viewer.id) : null, // the App issues tab and its number (owner and chosen reviewers),
       isFull ? newApplications() : undefined, // new tutor applications (full admins),
@@ -233,7 +241,8 @@ async function buildDashboardMenu(role: Role, roles: Role[]): Promise<Section[]>
       trainingToDo(), // their own training modules to do,
       isFull ? learningsWaiting() : undefined, // team learnings waiting for a decision (full admins),
       myContracts(), // their own contracts, if any,
-      dayUpdatesToDo(), // and end-of-day updates to write or read.
+      dayUpdatesToDo(), // end-of-day updates to write or read,
+      isFull ? reviewsToCheck() : undefined, // and term reviews and end-of-year reports to check (full admins).
     ]); // End of the numbers.
     const items: Section[] = own.map((s) => ({ // each of those sections:
       id: s.id, // its id,
@@ -253,6 +262,7 @@ async function buildDashboardMenu(role: Role, roles: Role[]): Promise<Section[]>
     if (level === "owner") items.push({ id: "reports", label: "Reports", href: "/admin/reports", count: reportsCount, items: subTabs(REPORTS_TABS, "/admin/reports", (id) => (id === "reports" ? reportsCount : undefined)), countsInside: true }); // Reports for the owner (everything, including pay and profit), with new reports counted, and its sub-tabs,
     if (level === "operations") items.push({ id: "reports", label: "Reports", href: "/admin/reports", items: subTabs(REPORTS_TABS.filter((t) => t.id === "reports" || t.id === "goals"), "/admin/reports") }); // Reports for Operations admins (Carla, 20 Nov 2026): reports without money, and goals; no "new" number, which is the owner's,
     if (problems) items.push({ id: "problems", label: "App issues", href: "/admin/problems", count: problems.count, items: problemTabs(level === "owner").map((t) => ({ ...t, count: t.id === "queue" ? problems.count : undefined })), countsInside: true }); // App issues (problem reports; owner and chosen reviewers), with new reports counted, and its sub-tabs,
+    if (isFull) items.push({ id: "check-queue", label: "Check queue", href: "/admin/check-queue", count: checkQueueCount }); // term reviews and end-of-year reports to check (full admins, Carla 3 Dec 2026), with waiting ones counted,
     if (isFull) items.push({ id: "applications", label: "Tutor applications", href: "/admin/applications", count: applicationsCount }); // tutor applications from the public Apply to tutor page (full admins, Carla 16 Nov 2026), with new ones counted,
     if (isFull) items.push({ id: "check-ins", label: "Check-ins", href: "/admin/check-ins", count: checkInsCount }); // answers to the check-ins after a new match (full admins, Carla 16 Nov 2026), with ones needing follow-up counted,
     if (isFull) items.push({ id: "lateness", label: "Tutor lateness", href: "/admin/lateness", count: latenessCount }); // late starts by tutors to review (full admins, Carla 18 Nov 2026), with open ones counted,
