@@ -131,10 +131,9 @@ Invoices go to Xero already approved, with the reference "Add-on".
 
 ## 5. Not included (yet)
 
-- **Drafting hours balance.** Each drafting add-on records its hours
-  (60 or 300 minutes) so the drafting caps for Student Success yearly
-  packages (next in this list of changes) can add them to the student's
-  drafting balance.
+- **Drafting hours balance.** Done 9 Dec 2026: a paid drafting add-on is
+  added to the student's drafting hours straight away (see
+  [drafting-hours.md](drafting-hours.md)).
 - **Materials per subject.** Materials access is added per student; the
   materials library does not yet limit what is shown by subject. That comes
   with the materials access feature.

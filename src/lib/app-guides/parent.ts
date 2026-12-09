@@ -326,6 +326,9 @@ If CLG changes your family's hourly rate, unpaid invoices are updated to the new
 - Per term invoices are due on the Wednesday before term starts. If you pay by hand, you get a reminder on the Monday and on the Wednesday, and a follow-up on the Friday if it is still unpaid. Sessions go on hold if it is still unpaid when term starts.
 - If your family terms include a booking deposit, it is shown on your Billing card. It equals 2 weeks of your child's sessions, and CLG uses it to pay for their last 2 weeks of sessions, so it is not an extra cost if you stay. If you stop with less than 2 weeks' notice, CLG keeps it. If CLG ends the sessions, it all comes back to you as credit.
 
+### Drafting feedback time
+If your child is in the Student Success Program, they get drafting feedback time each year: Year 12 20 hr, Year 11 15 hr, Year 10 10 hr, Years 7 to 9 5 hr. Drafting feedback you buy as an add-on is added to it. Your **Billing** card shows the time left this year. Your tutor records the time as they give feedback. When it runs out, you can buy more in **Add-ons**.
+
 ### Buy an add-on
 Add-ons are extra support for a child, paid separately from tutoring. You do not need to have tutoring to buy one. Only the person who pays for your family can buy them.
 1. In **Billing**, find the **Add-ons** card.

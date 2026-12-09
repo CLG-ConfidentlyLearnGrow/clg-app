@@ -283,6 +283,13 @@ In the side menu, choose **Handbooks**. Search for a word (for example late, con
 3. Changed your mind? Choose **Take back** before it is approved.
 4. **Last 8 weeks** shows your sessions and hours. If you tutor school students on a weekday before 7am or after 7pm, a weekend or a public holiday, and your rate is below the award rate for that time, a **Penalty rate top-up** line pays the difference. Under the award you move from Level 1 to Level 2 after 3 months with CLG, and the app raises your school rate then if it is below the Level 2 minimum. If a time looks wrong, record the right finish time on the session, or contact CLG.
 
+### Record drafting feedback
+Students in the Student Success Program get drafting feedback time each year (Year 12 20 hr, Year 11 15 hr, Year 10 10 hr, Years 7 to 9 5 hr), and families can buy more in Billing.
+1. Finish the drafting modules in **Training** first.
+2. In **My Pay**, under **Drafting feedback**, choose the student (it shows the time they have left this year), the day, the hours (in 15-minute steps) and **What did you review?**. Choose **Record drafting feedback**.
+3. It comes off the student's time and is added to your hours under **Log hours** for CLG to approve. Do not log it again. If you choose **Take back**, or CLG declines it, the time goes back to the student.
+4. If a student does not have enough time left, the app says so. Let the family know they can buy more drafting feedback in Billing, or ask CLG.
+
 ### Check your decision steps
 1. In the side menu, choose **Decision steps**. **My decision steps** has one line for each kind of problem, for example a student who does not show up. It shows your step (how much you need Carla before you act), your goal, and when it last moved. Open **What each step means** for the five steps.
 2. Carla moves your steps at your check-ins and you get an app notice. During probation everything is at Step 1.

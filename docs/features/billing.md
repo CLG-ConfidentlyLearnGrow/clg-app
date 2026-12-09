@@ -215,3 +215,12 @@ tutoring (access while paid, renews until cancelled, ends after 14 days
 unpaid). Add-on invoices (kind "add_on") never put tutoring on hold.
 Switched off until **Add-ons shop from** is set. See
 [add-ons-shop.md](add-ons-shop.md).
+
+## Drafting hours (9 Dec 2026, Carla)
+
+Each student has a yearly balance of drafting feedback time: Student
+Success Program places give Year 12 20 hr, Year 11 15 hr, Year 10 10 hr
+and Years 7 to 9 5 hr; drafting bought in the add-ons shop is added once
+paid; the owner or Finance can add hours. Tutors record feedback on My pay,
+which goes on their hours for approval. See
+[drafting-hours.md](drafting-hours.md).

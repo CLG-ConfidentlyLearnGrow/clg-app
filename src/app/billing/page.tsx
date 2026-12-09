@@ -126,6 +126,17 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
   ]); // End of the reads.
   const shop = (offer.data ?? { open: false, items: [] }) as { open: boolean; items: ShopItem[] }; // The shop: open or not, and its add-ons.
   const orderRows = (orders.data ?? []) as unknown as Order[]; // The add-on orders.
+  // Drafting feedback time left this year for each student (Carla, 9 Dec
+  // 2026), kept only for students who have some this year.
+  const drafting = new Map<string, { total: number; used: number; left: number }>(); // Each student's drafting time, by student.
+  await Promise.all( // Reads every student's balance at once:
+    (students.data ?? []).map(async (st) => { // for each student:
+      const { data } = await supabase.rpc("drafting_balance", { p_student: st.id }); // asks the database,
+      const b = ((data ?? []) as { program_minutes: number; extra_minutes: number; used_minutes: number; left_minutes: number }[])[0]; // (one row, or none)
+      if (b && b.program_minutes + b.extra_minutes > 0) drafting.set(st.id, { total: b.program_minutes + b.extra_minutes, used: b.used_minutes, left: Math.max(0, b.left_minutes) }); // keeps it when they have some.
+    }), // (end of each student)
+  ); // (end of the reads)
+  const hr = (m: number) => `${Math.round((m / 60) * 100) / 100} hr`; // Minutes written as hours, e.g. "1.5 hr".
   const planFees = { // The plan fees in cents, shown before a family chooses a plan:
     monthly: fees.data?.find((f) => f.code === "plan_fee_monthly")?.amount_cents ?? 0, // the monthly fee (0 if none),
     weekly: fees.data?.find((f) => f.code === "plan_fee_weekly")?.amount_cents ?? 0, // and the weekly fee (0 if none).
@@ -244,6 +255,13 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
                     Booking deposit for {d.student?.full_name.split(" ")[0] ?? "your child"}: {dollars(d.amount_cents)}, {d.status === "held" ? "held by CLG and used for the last sessions" : "waiting to be paid"}.{/* who, how much, and where it is up to. */}
                   </p> // End of the line.
                 ))}{/* End of the deposits. */}
+              {(students.data ?? []) // Drafting feedback time for this family's students (Carla, 9 Dec 2026):
+                .filter((st) => st.family_id === a.family_id && drafting.has(st.id)) // (only those with some this year)
+                .map((st) => ( // each as a line:
+                  <p key={`drafting-${st.id}`} className="mt-2 text-sm text-zinc-600">{/* a short line: */}
+                    Drafting feedback for {st.full_name.split(" ")[0]} this year: {hr(drafting.get(st.id)!.left)} left of {hr(drafting.get(st.id)!.total)}.{/* who, and the time left of the total. */}
+                  </p> // End of the line.
+                ))}{/* End of the drafting lines. */}
               <form action={setUpAutomaticPayment} className="mt-4">{/* A form that sets up automatic payment: */}
                 <input type="hidden" name="family_id" value={a.family_id} />{/* the family (hidden), */}
                 <Button type="submit">{ready ? "Change card or bank account" : "Set up automatic payment"}</Button>{/* the button, worded for set up or change. */}
