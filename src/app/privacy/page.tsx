@@ -118,26 +118,62 @@ export default function PrivacyPage() {
         </ul>{/* End of the list. */}
       </Card>{/* End of the card. */}
 
-      <Card title="Decisions the app makes automatically">{/* A card on automatic decisions: */}
+      {/* Automatic decisions card (Carla, 9 Dec 2026): meets APP 1.7 to 1.9 of the Privacy Act, in force from */}
+      {/* 10 Dec 2026. It names the kinds of information the app uses, then lists decisions the app makes by itself */}
+      {/* separately from decisions where it only helps a person, as the law requires. See docs/features/privacy-laws-baseline.md. */}
+      <Card title="Decisions made by computer programs">{/* A card on decisions the app makes or helps make: */}
+        <p className="mb-3 text-sm">{/* an opening line: */}
+          Some decisions about you or your child are made, or helped, by the CLG app. To make them, it uses: session
+          bookings, times and changes; invoices, payments and payment plans; year level, school, subjects, state and
+          address (for travel distance); tutors&apos; subjects, availability, hours, child safety checks and expiry dates;
+          tutor start dates and pay rates; and what is written in the app.{/* the kinds of information the app uses. */}
+        </p>{/* End of the opening line. */}
+        <p className="mb-2 text-sm font-semibold">Decisions the app makes by itself</p>{/* A heading for decisions made with no person involved. */}
         <ul className="list-disc space-y-2 pl-5 text-sm">{/* a bulleted list: */}
-          <li>{/* point: */}
-            <strong>Pausing support when a payment is overdue.</strong> The app pauses a family&apos;s sessions when Stripe
-            reports an overdue payment, and restarts them when it is paid. CLG staff can review and override a pause: ask
-            through Your privacy or contact CLG.{/* pausing support when payment is overdue. */}
+          <li>{/* Point: */}
+            Pausing a family&apos;s sessions when a payment is overdue, and restarting them once it is paid. CLG&apos;s
+            owner can review and override a pause.{/* pausing for overdue payments (by default only the owner can override). */}
+          </li>{/* (end of point) */}
+          <li>{/* Point (change waiting cancels a session, 23 Nov 2026): */}
+            Cancelling a session, at no charge, when a change to it still has not been confirmed 24 hours before it
+            starts.{/* cancelling while a change waits. */}
+          </li>{/* (end of point) */}
+          <li>{/* Point (cancellation credits and the once-a-year waiver): */}
+            Working out the credit or charge when a session is cancelled, based on how much notice was given, and
+            applying the once-a-year illness or emergency waiver.{/* cancellation credits and charges. */}
+          </li>{/* (end of point) */}
+          <li>{/* Point (plan fees and automatic payments): */}
+            Adding payment plan fees and taking payments from your saved card or bank account on the due date.{/* plan fees and payments. */}
+          </li>{/* (end of point) */}
+          <li>{/* Point (Student Success Program forfeits): */}
+            Ending a Student Success Program place, after warnings, if the deposit or a later payment is not paid and no
+            payment agreement is in place.{/* ending a program place. */}
+          </li>{/* (end of point) */}
+          <li>{/* Point (tutor checks): */}
+            Hiding a tutor&apos;s sessions while a required child safety check has expired.{/* hiding sessions when a check expires. */}
+          </li>{/* (end of point) */}
+          <li>{/* Point (tutor pay rules): */}
+            Working out tutor pay: award level, penalty rates and late-cancellation pay.{/* tutor pay. */}
           </li>{/* (end of point) */}
           <li>{/* Point: */}
-            <strong>Suggesting tutors.</strong> The app lists tutors who hold the right child safety checks, subjects and
-            times. A CLG staff member always makes the final match.{/* suggesting tutors. */}
-          </li>{/* (end of point) */}
-          <li>{/* Point (Carla, 13 Nov 2026): */}
-            <strong>Checking writing for child safety.</strong> To keep children safe, the app checks what is written in it
-            for words that may point to a risk to a child. A match is seen only by CLG&apos;s Child Safety Officer or
-            deputy, who decide whether any action is needed. The app never acts on a match by itself.{/* checking writing for child safety. */}
-          </li>{/* (end of point) */}
-          <li>{/* Point: */}
-            <strong>Deleting old records</strong> on the timetable below.{/* deleting old records. */}
+            Deleting old records on the timetable below.{/* deleting old records. */}
           </li>{/* (end of point) */}
         </ul>{/* End of the list. */}
+        <p className="mb-2 mt-4 text-sm font-semibold">Decisions the app helps a person make</p>{/* A heading for decisions a person makes with the app's help. */}
+        <ul className="list-disc space-y-2 pl-5 text-sm">{/* a bulleted list: */}
+          <li>{/* Point: */}
+            Matching: the app lists suitable tutors (right child safety checks, subjects, year levels, times, travel
+            distance and hours left, and never the tutor&apos;s own family). A CLG staff member always chooses the tutor.{/* matching. */}
+          </li>{/* (end of point) */}
+          <li>{/* Point (Carla, 13 Nov 2026): */}
+            Child safety: the app flags writing that may point to a risk to a child. CLG&apos;s Child Safety Officer or
+            deputy reads it in context and decides whether any action is needed. The app never acts on a flag by itself.{/* the child safety writing check. */}
+          </li>{/* (end of point) */}
+        </ul>{/* End of the list. */}
+        <p className="mt-3 text-sm">{/* a closing line: */}
+          If you think an automatic decision is wrong, ask through <TextLink href="/my-privacy">Your privacy</TextLink> and a
+          person at CLG will review it.{/* how to ask a person to review a decision. */}
+        </p>{/* End of the closing line. */}
       </Card>{/* End of the card. */}
 
       <Card title="Where it is kept and who helps us">{/* A card on where it's kept: */}
@@ -187,6 +223,7 @@ export default function PrivacyPage() {
           <li>ask us to delete information (some records must be kept by law, such as invoices);</li>{/* delete, */}
           <li>object to, or ask us to limit, a use of your information;</li>{/* object or limit, */}
           <li>withdraw a consent at any time (this does not undo what was done before);</li>{/* withdraw consent, */}
+          <li>ask a person at CLG to review a decision the app made by itself;</li>{/* ask for a person to review an automatic decision (APP 1.7, 9 Dec 2026). */}
           <li>complain to CLG, and then to a privacy regulator.</li>{/* complain. */}
         </ul>{/* End of the list. */}
         <p className="mt-3 text-sm">{/* A line: */}

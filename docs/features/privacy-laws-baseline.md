@@ -87,3 +87,39 @@ location for the app only (`geolocation=(self)`).
   anything the app would not already show them. Each download is logged.
 - Migration: `supabase/migrations/20261102000100_privacy_rights.sql`
   (safe to run twice). Tests: `supabase/tests/privacy_rights.test.sql`.
+
+## Automated decisions in the privacy policy (9 Dec 2026)
+
+Carla asked on 9 Dec 2026 for the privacy policy to meet the Australian
+privacy law changes that start on 10 December 2026.
+
+- **The law.** APP 1.7 to 1.9 (Privacy and Other Legislation Amendment Act
+  2024, Schedule 1 Part 15) start on 10 December 2026, with no grace period.
+  Where a computer program makes a decision, or does something substantially
+  and directly related to one, that could reasonably be expected to
+  significantly affect a person's rights or interests, and it uses their
+  personal information, the privacy policy must say: the kinds of personal
+  information used; the kinds of decisions made by the program alone; and,
+  separately, the kinds of decisions the program helps a person make. Any
+  program counts, including simple rules. The small business exemption is
+  unchanged, but CLG's policy promises to follow the Act in full.
+- **What changed.** The "Decisions made by computer programs" card on the
+  privacy page now names the kinds of information used, then lists the
+  decisions the app makes by itself (overdue pauses, cancelling a session
+  while a change waits, cancellation credits and the waiver, plan fees and
+  automatic payments, Student Success Program places ending, hiding sessions
+  while a tutor's check has expired, tutor pay, deleting old records)
+  separately from the decisions it helps a person make (matching, the child
+  safety writing check). "Your rights" adds asking a person at CLG to review
+  an automatic decision. The privacy policy draft (Claude Doc) has the same
+  section. `POLICY_VERSION` moved to `2026-12-draft`, so everyone agrees again.
+- **Keep it current.** When a new feature makes or helps make a decision
+  about someone (money, access to sessions, matching, pay, safety), add it to
+  this card and the policy draft in the same pull request.
+- **Children's Online Privacy Code.** As of 8 Dec 2026 the OAIC page still
+  showed the Code as not registered, with no start date. Compare the final
+  Code against the app once it is registered.
+- **Research.** Plain, specific explanations of automated decisions support
+  trust and informed consent for families (OAIC guidance on APP 1; EEF and
+  AERO guidance on parental engagement: communication that is clear and
+  specific keeps families engaged).
