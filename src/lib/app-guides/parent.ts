@@ -268,9 +268,9 @@ Tip: On an iPhone or iPad, add CLG to your home screen first (see **Add CLG to y
 1. On the progress page, use **How did it go?** after a session to share how your child felt about it.
 2. Use **Tell the tutor** to share feedback, or how practice is going at home. The tutor and CLG see it.
 
-### Share school reports and marked work
+### Share school reports, school plans and marked work
 1. On the progress page, find **Work and reports**.
-2. Choose the file or photo, say what it is, and add any grade or comment.
+2. Choose the file or photo, say what it is, and add any grade or comment. If the school has made a learning plan for your child (for example a one-plan or a subject plan), choose **School learning plan**.
 3. Choose **Upload**. The tutor sees it and can use it to plan.
 
 ### Add steps to the roadmap
@@ -283,7 +283,7 @@ Before a term ends, you may be offered a written review of the term from your tu
 1. On the progress page, find **Term review for (term)?**
 2. Under **Would you like a review?**, choose **Yes, please** (it goes on an invoice) or **No, thanks**, then **Save answer**. You can change your mind until the term ends.
 3. Once your tutor has written it and CLG has checked it, the review shows on the progress page. You can reply to it there.
-- The review for the last term of the year (Term 4) is called the **End-of-year report**.
+- At the end of the year you can choose a **Term 4 review**, which looks at the last term, or a **yearly review**, which looks back over the whole year. The yearly review is called the **End-of-year report**. It takes your tutor longer, so it costs more, and both prices are shown. The card is called **Term 4 review or yearly review?**
 
 ## Billing and payments
 

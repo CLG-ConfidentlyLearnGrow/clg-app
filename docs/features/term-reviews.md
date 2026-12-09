@@ -192,3 +192,34 @@ reviews and end-of-year reports"; plan approved the same day). Migration
 - **Legal.** No change: the review is a written opinion about a child's
   learning, seen only by the family, the student, the tutor and CLG's
   admins (Privacy Act, APPs; Children's Online Privacy Code).
+
+## Changes, 10 Dec 2026: the family chooses a Term 4 review or a yearly review
+
+Carla, 10 Dec 2026: "The client chooses whether it is a term 4 report, or a
+year report - these are different amounts of work, so are different costs."
+Migration `20261210100100_yearly_review_choice.sql` (replaces the date rule
+above).
+
+- **The choice.** When the offer is for a term or study period ending in
+  November or December, and the **Yearly review** price (Billing, Prices,
+  $220 to start) is in use, the family chooses: a **Term 4 review** (term
+  review price, $120 to start), a **yearly review**, or no thanks. Both prices
+  are shown and kept on the offer, so the family pays what they saw. The
+  offer notice says a yearly review is available.
+- **End-of-year report.** Only a yearly review is called an "End-of-year
+  report". It is invoiced at the yearly price, the tutor's notice says it
+  covers the whole year, and it goes through the same Check queue.
+- **Tutor pay.** 2 hours for an approved yearly review, 1 hour for a term
+  review (`private.billing_year_review_minutes`), because a yearly review
+  takes longer to write.
+- **Evidence.** EEF feedback guidance: feedback should show where the
+  learner is going, how they are going and where to next. A yearly look
+  back gives families the bigger picture before the next school year; a
+  term review gives a shorter, cheaper check. Giving the family the choice
+  matches the review to what they need.
+- **Legal.** Australian Consumer Law: the family sees both prices before
+  choosing and is charged the price shown. The family terms need wording
+  for the yearly review (with the other add-ons). Privacy is unchanged.
+- **School learning plans.** Families (or a student who manages their own
+  account) can upload a **School learning plan** under Work and reports,
+  like school reports. Tutors cannot upload this kind.

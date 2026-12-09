@@ -85,7 +85,7 @@ Tip: Your parent or carer and your tutor can also see your progress page and roa
 
 ### Share marked work or reports
 1. On your progress page, find **Work and reports**.
-2. Choose a file or photo, say what it is, and add a grade or comment if you like.
+2. Choose a file or photo, say what it is, and add a grade or comment if you like. If you manage your own account, you can also upload a **School learning plan** your school made.
 3. Choose **Upload**. Your tutor can see where to focus.
 
 ## Sessions

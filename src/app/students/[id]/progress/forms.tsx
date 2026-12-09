@@ -614,7 +614,7 @@ export function TermReviewReplyForm({ studentId, reviewId }: { studentId: string
 
 // Yes or no to an offer of a paid term review. CLG admins (staff) also see
 // "yes, at no charge" (the database lets only finance admins use it).
-export function TermReviewOfferForm({ studentId, offerId, staff }: { studentId: string; offerId: string; staff: boolean }) { // (takes the student, the offer, and whether it's CLG staff answering)
+export function TermReviewOfferForm({ studentId, offerId, staff, yearOffered = false }: { studentId: string; offerId: string; staff: boolean; yearOffered?: boolean }) { // (takes the student, the offer, whether it is CLG staff answering, and whether a yearly review is offered too)
   return ( // Shows:
     <ActionForm action={answerTermReviewOffer} submitLabel="Save answer">{/* the form, sending to answerTermReviewOffer, with a "Save answer" button, */}
       <input type="hidden" name="student_id" value={studentId} />{/* the student (hidden), */}
@@ -623,9 +623,11 @@ export function TermReviewOfferForm({ studentId, offerId, staff }: { studentId: 
         <option value="" disabled>{/* a blank first choice that can't be picked: */}
           Choose…{/* "Choose…". */}
         </option>{/* End of the choice. */}
-        <option value="yes">Yes, please (it goes on an invoice)</option>{/* yes, */}
+        <option value="yes">{yearOffered ? "Yes, a Term 4 review (it goes on an invoice)" : "Yes, please (it goes on an invoice)"}</option>{/* yes (a term review), */}
+        {yearOffered && <option value="year">Yes, a yearly review: an end-of-year report (it goes on an invoice)</option>}{/* a yearly review, when offered (Carla, 10 Dec 2026), */}
         <option value="no">No, thanks</option>{/* no, */}
-        {staff && <option value="free">Yes, at no charge (CLG gives it)</option>}{/* and, for staff, yes at no charge. */}
+        {staff && <option value="free">{yearOffered ? "Term 4 review at no charge (CLG gives it)" : "Yes, at no charge (CLG gives it)"}</option>}{/* for staff, yes at no charge, */}
+        {staff && yearOffered && <option value="year_free">Yearly review at no charge (CLG gives it)</option>}{/* and a free yearly review. */}
       </Select>{/* End of the drop-down. */}
     </ActionForm> // End of the form.
   ); // End of what is shown.
