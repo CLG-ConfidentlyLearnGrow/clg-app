@@ -8,9 +8,8 @@
 
 import { randomUUID } from "node:crypto"; // Makes random file names, so no one can guess a CV's address.
 import { revalidatePath } from "next/cache"; // Refreshes pages after a change, so they show the new data.
-import { headers } from "next/headers"; // Reads the request's headers (for the sender's internet address).
 import { z } from "zod"; // The form-checking library.
-import { checkFormStamp, scrambleAddress } from "@/lib/apply-token"; // The spam checks: the signed form stamp and the scrambled address.
+import { checkFormStamp, scrambleAddress, senderAddress } from "@/lib/apply-token"; // The spam checks: the signed form stamp, the sender's address and its scrambled form.
 import { requireAdmin } from "@/lib/auth"; // Makes sure the person is a full admin (owner or Operations).
 import { STATES } from "@/lib/checks"; // The Australian states.
 import { documentType } from "@/lib/documents"; // Works out a file's real type from its contents.
@@ -78,13 +77,6 @@ const applySchema = z.object({
   helped_example: needed("A time you helped a young person", 3000, 30), // a time they helped,
   heard_from: optional("How you heard about CLG", 200), // how they heard (optional),
 }); // End of the rules.
-
-// Reads the sender's internet address from the request (Vercel puts it in
-// these headers). Only used, scrambled, for the daily limit.
-async function senderAddress(): Promise<string | null> {
-  const h = await headers(); // The request's headers.
-  return h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null; // Vercel's own header first, then the first forwarded address, or nothing.
-} // End of senderAddress.
 
 // Sends a tutor application from the public page. Spam checks first (the
 // hidden box must be empty and the signed stamp must show a person took
