@@ -88,6 +88,15 @@ async function newApplications(): Promise<number | undefined> {
   return error || !count ? undefined : count; // No number if none, or if it couldn't be counted.
 } // End of newApplications.
 
+// How many tutoring enquiries from the public "Register tutoring interest"
+// form are new (Carla, 12 Dec 2026), for the menu number. The database only
+// lets front-desk admins (owner, Operations, Support) count them; anyone
+// else (or a problem) gets no number.
+async function newEnquiries(): Promise<number | undefined> { // No inputs: it counts for the signed-in admin.
+  const { count, error } = await (await createClient()).from("tutoring_enquiries").select("id", { count: "exact", head: true }).eq("status", "new"); // Counts the new ones without reading them.
+  return error || !count ? undefined : count; // No number if none, or if it could not be counted.
+} // End of newEnquiries.
+
 // How many check-in answers need follow-up (a low rating, "not a good fit",
 // or a request for contact), for the menu number. The database only lets the
 // owner and operations admins count them; anyone else (or a problem) gets no
@@ -230,7 +239,7 @@ async function buildDashboardMenu(role: Role, roles: Role[]): Promise<Section[]>
     // for all of them added up (1 Dec 2026 health check). Numbers this admin
     // does not see are not asked for.
     const viewer = await getViewer(); // Who is signed in (already read once for this page), for the App issues reviewer check.
-    const [contractsCount, problems, applicationsCount, checkInsCount, latenessCount, probationCount, meetingsCount, trainingCount, learningsCount, mine, updatesCount, checkQueueCount] = await Promise.all([ // Asks for all of these at once:
+    const [contractsCount, problems, applicationsCount, checkInsCount, latenessCount, probationCount, meetingsCount, trainingCount, learningsCount, mine, updatesCount, checkQueueCount, enquiriesCount] = await Promise.all([ // Asks for all of these at once:
       isFinance ? contractsXeroToDo() : undefined, // Xero invites still to send (owner, operations and finance),
       viewer ? problemReportsTab(level === "owner", viewer.id) : null, // the App issues tab and its number (owner and chosen reviewers),
       isFull ? newApplications() : undefined, // new tutor applications (full admins),
@@ -242,7 +251,8 @@ async function buildDashboardMenu(role: Role, roles: Role[]): Promise<Section[]>
       isFull ? learningsWaiting() : undefined, // team learnings waiting for a decision (full admins),
       myContracts(), // their own contracts, if any,
       dayUpdatesToDo(), // end-of-day updates to write or read,
-      isFull ? reviewsToCheck() : undefined, // and term reviews and end-of-year reports to check (full admins).
+      isFull ? reviewsToCheck() : undefined, // term reviews and end-of-year reports to check (full admins),
+      isDesk ? newEnquiries() : undefined, // and new tutoring enquiries (front desk).
     ]); // End of the numbers.
     const items: Section[] = own.map((s) => ({ // each of those sections:
       id: s.id, // its id,
@@ -252,6 +262,7 @@ async function buildDashboardMenu(role: Role, roles: Role[]): Promise<Section[]>
       items: s.id === "records" ? subTabs(PRIVACY_TABS, "/admin/privacy") : undefined, // and, for Privacy and records, its sub-tabs (privacy requests and the breach register).
     })); // End of the admin sections.
     items.splice(Math.min(1, items.length), 0, ...sessions); // Sessions goes second, after Families (one of an admin's main jobs).
+    if (isDesk) items.push({ id: "enquiries", label: "Tutoring enquiries", href: "/admin/enquiries", count: enquiriesCount }); // enquiries from the public Register tutoring interest form (front desk, Carla 12 Dec 2026), with new ones counted,
     const billingToDo = ["families", "invoices", "pay"].reduce((t, id) => t + (todo.get("billing", id) ?? 0), 0); // Billing's total: families, invoices and pay.
     const billingCount = (id: string) => (["families", "invoices", "pay"].includes(id) ? todo.get("billing", id) : undefined); // A Billing sub-tab's number (the same three that make up Billing's total).
     if (isFinance) items.push({ id: "billing", label: "Billing", href: "/admin/billing", count: billingToDo || undefined, items: subTabs(BILLING_TABS, "/admin/billing", billingCount), countsInside: true }); // Billing (owner, operations and finance), with its sub-tabs and their numbers,

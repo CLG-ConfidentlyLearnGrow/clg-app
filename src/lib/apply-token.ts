@@ -1,12 +1,14 @@
-// Summary: spam helpers for the public "Apply to tutor" form. A signed "form
-// opened at" stamp proves the form came from CLG's own page and shows how
+// Summary: spam helpers for the public "Apply to tutor" and "Register
+// tutoring interest" forms. A signed "form opened at" stamp proves the form came from CLG's own page and shows how
 // long the person took to fill it in, and the sender's internet address is
 // scrambled before it's used for the daily limit (the real address is never
-// kept). See docs/features/tutor-applications.md.
+// kept). See docs/features/tutor-applications.md and
+// docs/features/tutoring-enquiries.md.
 //
 // Stops this file ever being sent to the browser, because it uses the secret key.
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto"; // Makes and compares signatures without leaking timing clues.
+import { headers } from "next/headers"; // Reads the request's headers (for the sender's internet address).
 import { MAX_FILL_HOURS, MIN_FILL_SECONDS } from "@/lib/tutor-applications"; // How quick and how old a form may be.
 
 // The secret used to sign stamps and scramble addresses: the server's own
@@ -54,3 +56,11 @@ export function scrambleAddress(address: string | null): string | null {
   const clean = (address ?? "").trim(); // The address without spaces.
   return clean ? sign("apply-ip", clean) : null; // Its scrambled form, or nothing if unknown.
 } // End of scrambleAddress.
+
+// Reads the sender's internet address from the request (Vercel puts it in
+// these headers). Only used, scrambled, for the daily limit. Shared by the
+// "Apply to tutor" and "Register tutoring interest" forms.
+export async function senderAddress(): Promise<string | null> {
+  const h = await headers(); // The request's headers.
+  return h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null; // Vercel's own header first, then the first forwarded address, or nothing.
+} // End of senderAddress.

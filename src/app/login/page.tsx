@@ -27,7 +27,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </ActionForm>{/* End of the form. */}
         <p className="mt-4 space-x-4 text-sm">{/* A line of links: */}
           <TextLink href="/forgot-password">Forgot your password?</TextLink>{/* to reset a password, */}
-          <TextLink href="/signup">Create an account</TextLink>{/* and to create an account. */}
+          <TextLink href="/signup">Create a profile</TextLink>{/* and to create a profile. */}
         </p>{/* End of the line. */}
       </Card>{/* End of the card. */}
     </Page> // End of the page.
