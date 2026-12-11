@@ -19,6 +19,7 @@ import { Roadmap } from "./roadmap"; // The roadmap card.
 import { EvidenceCard } from "./evidence"; // The uploads (evidence) card.
 import { SeniorCertificateCard } from "./senior-certificate"; // The senior certificate card.
 import { TermReviewCard, TermReviewOfferCard } from "./term-review"; // The term review card, and the paid review offer card.
+import { YearPlanCard } from "./year-plan"; // The living yearly study plan card (Carla, 11 Dec 2026).
 import { AddGoalForm, FamilyNoteForm, PlanForm, ReflectionForm, SessionFileForm, SessionNoteForm, type GoalSkill, type NoteSession, type PlanValues } from "./forms"; // The forms on this page, and the types they use.
 import { AFTER_SESSION_MINUTES, PLAN_MINUTES, SESSION_CHANGE_DAYS, SUMMARY_MINUTES } from "@/lib/session-plans"; // The 15-minute guide and the 7 days a tutor can still make changes.
 import { StudentMaterialsCard, type StudentMaterial } from "./materials"; // The materials card, and the type for a material.
@@ -396,6 +397,7 @@ export default async function ProgressPage({ params, searchParams }: PageProps<"
 
       <TermReviewOfferCard studentId={id} isFamily={isFamily} />{/* The offer of a paid term review (family view). */}
       <TermReviewCard studentId={id} viewerId={viewer.id} isStaff={isStaff} isFamily={isFamily} />{/* The term review card. */}
+      <YearPlanCard studentId={id} canEdit={isStaff} />{/* The yearly study plan card: the tutor or an admin can change it. */}
 
       <EvidenceCard // The uploads card:
         studentId={id} // for this student,

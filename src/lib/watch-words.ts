@@ -39,7 +39,10 @@ const SOURCE_LABELS: Record<string, { place: string; fields: Record<string, stri
   help_messages: { place: "Help chat", fields: { body: "Message" } }, // help chat messages (Carla, 16 Nov 2026),
   help_chats: { place: "Help chat", fields: { subject: "Chat title" } }, // help chat titles,
   session_plans: { place: "Plan for the next session", fields: { focus: "Focus", activities: "How you will teach it", review_first: "Review first", success_check: "How you will know it worked", other_resources: "Other resources" } }, // plans for the next session (Carla, 21 Nov 2026),
-  session_note_files: { place: "Session file", fields: { title: "File name" } }, // names of files from a session.
+  session_note_files: { place: "Session file", fields: { title: "File name" } }, // names of files from a session,
+  year_plans: { place: "Yearly study plan", fields: { overview: "Overview of the year" } }, // yearly plan overviews (Carla, 11 Dec 2026),
+  year_plan_terms: { place: "Yearly study plan", fields: { focus: "Term focus" } }, // what each term focuses on,
+  year_plan_versions: { place: "Yearly study plan", fields: { change_note: "What changed" } }, // notes on what changed.
 }; // End of the list.
 
 // Says in words where a flagged piece of text was written, e.g. "Session summary, Next step".

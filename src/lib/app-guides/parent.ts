@@ -264,6 +264,11 @@ Tip: On an iPhone or iPad, add CLG to your home screen first (see **Add CLG to y
 4. **Goals and skills** shows what your child is working on and how far they have come.
 5. **Recent sessions** shows the notes from each session, and any files the tutor added (for example a photo of the whiteboard). Choose a file's name to open it.
 
+### See the yearly study plan
+1. On your child's progress page, open **Yearly study plan**.
+2. It shows the plan for the year term by term, with the goals and school assessments for each term.
+3. Plans change during the year. You are told each time, with the tutor's note on what changed, and **Earlier versions** shows how the plan looked before.
+
 ### Tell the tutor how it went
 1. On the progress page, use **How did it go?** after a session to share how your child felt about it.
 2. Use **Tell the tutor** to share feedback, or how practice is going at home. The tutor and CLG see it.

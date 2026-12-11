@@ -480,6 +480,7 @@ Open **Progress** in the side menu.
 - **Recent notes to spot-check**: is the next step specific, and the tip for home a small habit?
 - **How progress tracking is going** shows the measures for any dates you choose.
 - Each tutor sends a session summary and a plan for the next session together, in the 15 paid minutes after the session. To read a plan, open the student's progress page: **Plan for the next session** shows the newest one with its materials, and older plans sit under **Recent sessions**. You can correct a plan or remove a session file at any time; tutors can for 7 days.
+- **Yearly study plan**: on the student's progress page, the tutor (or you) writes the plan for the year, term by term, linking roadmap goals and assessments. Every save is kept as a dated version and the family is told. It is part of the study plans add-on, and tutors need the study plan training first.
 
 ### Record a family's term review answer
 If a family tells you directly whether they want a term review, record it under **Paid term review offers**. At the end of the year the family can choose a **Term 4 review** or a **yearly review** (an end-of-year report, at the **Yearly review** price under **Billing**, **Prices**). Choose the one they asked for.

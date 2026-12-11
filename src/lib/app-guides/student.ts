@@ -70,6 +70,8 @@ The first time you open your dashboard, a short **app tour** shows the main part
 - **Goals and skills** shows what you are working on and how far you have come.
 - **Recent sessions** has the notes from each session, and any files your tutor added (for example a photo of the whiteboard or a worked example). Choose a file's name to open it.
 
+- **Yearly study plan** is the plan for your year, term by term, with your goals and assessments. Use it to check where you are up to.
+
 Tip: Your parent or carer and your tutor can also see your progress page and roadmap.
 
 ### Reflect after a session

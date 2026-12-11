@@ -232,6 +232,14 @@ Tip: Build the plan's focus on the next step you just wrote. One clear focus is 
 ### Add or remove a session file later
 For 7 days after the summary, open the student's progress page. Under **Recent sessions**, choose **Add a file to this session**, pick the file and choose **Add file**. Choose **Remove** next to a file to take it away.
 
+### Write or change the yearly study plan
+1. Open the student's progress page and open the **Yearly study plan** card.
+2. Choose **Write the (year) plan**, or **Change the (year) plan** if there is one.
+3. Write an **Overview of the year**, then for each term a **Focus** (topics and skills). Tick the goals and assessments from the roadmap that belong to each term.
+4. When you change a plan, add a short note under **What changed and why**. The family sees it.
+5. Choose **Save the plan**. Each save is kept as a dated version, and the family is told.
+6. Before your first yearly plan, finish the study plan training in **Training**.
+
 ### Set goals and skills
 1. Open the student's **Progress and notes**.
 2. Under **Add a goal**, write the goal, choose the curriculum skills it covers, and an aim-by date if you like.
