@@ -232,16 +232,24 @@ Tip: Build the plan's focus on the next step you just wrote. One clear focus is 
 ### Add or remove a session file later
 For 7 days after the summary, open the student's progress page. Under **Recent sessions**, choose **Add a file to this session**, pick the file and choose **Add file**. Choose **Remove** next to a file to take it away.
 
+### Write or change the yearly study plan
+1. Open the student's progress page and open the **Yearly study plan** card.
+2. Choose **Write the (year) plan**, or **Change the (year) plan** if there is one.
+3. Write an **Overview of the year**, then for each term a **Focus** (topics and skills). Tick the goals and assessments from the roadmap that belong to each term.
+4. When you change a plan, add a short note under **What changed and why**. The family sees it.
+5. Choose **Save the plan**. Each save is kept as a dated version, and the family is told.
+6. Before your first yearly plan, finish the study plan training in **Training**.
+
 ### Set goals and skills
 1. Open the student's **Progress and notes**.
 2. Under **Add a goal**, write the goal, choose the curriculum skills it covers, and an aim-by date if you like.
 3. Choose **Add goal**. As the student improves, move the skill levels up on **Goals and skills**.
 
 ### Look at work the family uploaded
-When a family uploads a school report or marked work, it shows under **New uploads from families**. Choose **Have a look**, then **Look at it and link skills** to add a comment and link any skills it shows.
+When a family uploads a school report, a school learning plan or marked work, it shows under **New uploads from families**. Choose **Have a look**, then **Look at it and link skills** to add a comment and link any skills it shows.
 
 ### Write a term review
-1. When a family books a term review, it shows under **Term reviews and end-of-year reports to write**. Choose **Write review**. The Term 4 review is called an **End-of-year report**: it looks back over the whole year as well as the term.
+1. When a family books a term review, it shows under **Term reviews and end-of-year reports to write**. Choose **Write review**. If the family chose a yearly review, it is called an **End-of-year report**: it looks back over the whole year, not just the last term, and you are paid 2 hours for it instead of 1.
 2. Write how the term went, the focus for next term and your recommendation.
 3. Send it by the date shown. CLG checks it before the family sees it, and may send it back with changes to make.
 4. Before you can send a term review, finish the term review modules in **Training**. You can save your draft at any time.
@@ -279,7 +287,7 @@ In the side menu, choose **Handbooks**. Search for a word (for example late, con
 2. Under **Log hours**, choose **What kind of work?** (for example **Lesson preparation and planning** or **Making learning materials**), then the day and hours. Write **What you did** and **What you finished or achieved**. CLG checks both before approving. Log each pay week's hours by the day after the pay week ends.
    - For **Work during a no-show or late cancel**, also choose the session under **Which session?**. That time is already paid with the session, so it is recorded and checked, not paid again.
    - If a family or CLG cancels with under 2 hr notice, or the student does not come, you get late-cancel pay. A cancel saved in quiet hours (9pm to 5am Adelaide time) counts from 5am, so a 7am session cancelled at 11pm the night before counts as 2 hr notice.
-   - The 15 minutes after each session (summary and planning), 30 minutes of **First-session preparation** for your first session with a student (and your first session with them each year), app training modules, and 1 hour for each term review CLG approves are added for you. Do not log them.
+   - The 15 minutes after each session (summary and planning), 30 minutes of **First-session preparation** for your first session with a student (and your first session with them each year), app training modules, and 1 hour for each term review CLG approves (2 hours for an end-of-year report) are added for you. Do not log them.
 3. Changed your mind? Choose **Take back** before it is approved.
 4. **Last 8 weeks** shows your sessions and hours. If you tutor school students on a weekday before 7am or after 7pm, a weekend or a public holiday, and your rate is below the award rate for that time, a **Penalty rate top-up** line pays the difference. Under the award you move from Level 1 to Level 2 after 3 months with CLG, and the app raises your school rate then if it is below the Level 2 minimum. If a time looks wrong, record the right finish time on the session, or contact CLG.
 

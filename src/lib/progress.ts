@@ -78,14 +78,15 @@ export const RECOMMENDATION_NAMES: Record<string, string> = {
 }; // End of the recommendation names.
 
 // Evidence of learning: what families, students and tutors can upload.
-export const EVIDENCE_KINDS = ["graded_work", "school_report", "naplan", "other_assessment", "work_sample"] as const; // The kinds of evidence that can be uploaded.
+export const EVIDENCE_KINDS = ["graded_work", "school_report", "naplan", "school_plan", "other_assessment", "work_sample"] as const; // The kinds of evidence that can be uploaded.
 // School reports and NAPLAN results are uploaded by a parent.
-export const PARENT_ONLY_KINDS: readonly string[] = ["school_report", "naplan"]; // Only parents can upload these kinds.
+export const PARENT_ONLY_KINDS: readonly string[] = ["school_report", "naplan", "school_plan"]; // Only parents can upload these kinds (school learning plans added 10 Dec 2026).
 // The plain name of each evidence kind.
 export const EVIDENCE_KIND_NAMES: Record<string, string> = {
   graded_work: "Marked school work or test", // Shown name for graded_work.
   school_report: "School report", // Shown name for school_report.
   naplan: "NAPLAN results", // Shown name for naplan.
+  school_plan: "School learning plan", // Shown name for school_plan (a plan the school made, Carla 10 Dec 2026).
   other_assessment: "Other assessment", // Shown name for other_assessment.
   work_sample: "Sample of work", // Shown name for work_sample.
   task_sheet: "Task sheet", // Shown name for task_sheet.

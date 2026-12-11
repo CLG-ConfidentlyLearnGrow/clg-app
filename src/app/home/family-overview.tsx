@@ -23,7 +23,7 @@ type Client = Awaited<ReturnType<typeof createClient>>; // A database connection
 type TutorRow = { student_id: string; subject: string; tutor: { account: { full_name: string } | null } | null }; // One tutor match: the student, the subject and the tutor's name.
 
 // The progress notice kinds that families see as "new from your tutor".
-const FAMILY_NOTICES = ["session_update", "review_ready", "review_offer", "step_due"]; // session notes, term reviews, review offers and steps due.
+const FAMILY_NOTICES = ["session_update", "review_ready", "review_offer", "step_due", "year_plan_changed"]; // session notes, term reviews, review offers, steps due and yearly plan changes.
 
 // How many updates from tutors this person has not opened yet (only their
 // own notices: each one is addressed to one account).

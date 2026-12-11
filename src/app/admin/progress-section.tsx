@@ -16,6 +16,8 @@ type AdminOffer = {
   period_label: string; // what it's the end of,
   period_ends_on: string; // the last day (and last day to answer),
   price_cents: number; // the price offered,
+  year_price_cents: number | null; // the yearly review price, when a yearly review is offered too (Carla, 10 Dec 2026),
+  chosen: "term" | "year" | null; // which review the family chose,
   answer: "waiting" | "yes" | "no"; // the answer so far,
   no_charge: boolean; // whether CLG gave it free,
   student: { full_name: string } | null; // the student's name,
@@ -99,7 +101,7 @@ export async function ProgressSection({ from: fromParam, to: toParam }: { from: 
       .limit(50), // at most 50;
     supabase // and offers of paid term reviews:
       .from("term_review_offers") // (from the offers table)
-      .select("id, student_id, period_label, period_ends_on, price_cents, answer, no_charge, student:students(full_name), invoice:billing_invoices(number)") // with names and invoice numbers,
+      .select("id, student_id, period_label, period_ends_on, price_cents, year_price_cents, chosen, answer, no_charge, student:students(full_name), invoice:billing_invoices(number)") // with names and invoice numbers,
       .gte("period_ends_on", addDays(today, -28)) // still open, or ended in the last 4 weeks,
       .order("period_ends_on") // soonest first,
       .limit(100), // at most 100.
@@ -177,7 +179,7 @@ export async function ProgressSection({ from: fromParam, to: toParam }: { from: 
       <Card // A card:
         collapsible // that can be opened and closed,
         title="Paid term review offers" // titled "Paid term review offers",
-        description="Families are offered a review 4 weeks before a term, semester or booking ends, at the price under Billing > Prices. Record an answer here if a family tells you directly." // with how offers work.
+        description="Families are offered a review 4 weeks before a term, semester or booking ends, at the price under Billing > Prices. At the end of the year they can choose a Term 4 review or a yearly review (the Yearly review price). Record an answer here if a family tells you directly." // with how offers work.
       >{/* (end of the card's settings) */}
         {offers.length === 0 ? ( // If there are none:
           <Empty>No offers right now. Offers start once the term review price is set and in use.</Empty> // says so.
@@ -188,17 +190,18 @@ export async function ProgressSection({ from: fromParam, to: toParam }: { from: 
                 <p className="font-medium">{/* a line: */}
                   <TextLink href={`/students/${o.student_id}/progress`}>{o.student?.full_name ?? "Student"}</TextLink>{/* a link to the student's progress, */}
                   <span className="font-normal text-zinc-600">{/* grey details: */}
-                    {" "}· {o.period_label} · ends {shortDate(o.period_ends_on)} · {dollars(o.price_cents)}{/* the period, end date and price, */}
+                    {" "}· {o.period_label} · ends {shortDate(o.period_ends_on)} · {dollars(o.price_cents)}{o.year_price_cents ? ` (yearly review ${dollars(o.year_price_cents)})` : ""}{/* the period, end date and price (and the yearly price, if offered), */}
                   </span>{/* End of the details. */}
                 </p>{/* End of the line. */}
                 <p className="mt-1 text-zinc-700">{/* a line with the answer: */}
                   {o.answer === "waiting" && "Waiting for the family."}{/* waiting, */}
                   {o.answer === "no" && "The family said no thanks."}{/* no, */}
+                  {o.answer === "yes" && o.chosen === "year" && "Yearly review (end-of-year report). "}{/* which kind, when yearly, */}
                   {o.answer === "yes" && (o.no_charge ? "Booked at no charge." : o.invoice ? `Booked, on invoice ${o.invoice.number}.` : "Booked. No invoice yet: bill it by hand if the family has no billing account.")}{/* or yes, and how it's paid. */}
                 </p>{/* End of the line. */}
                 {o.answer !== "yes" && o.period_ends_on >= today && ( // still open and not booked:
                   <div className="mt-3 max-w-sm">{/* a narrow block: */}
-                    <TermReviewOfferForm studentId={o.student_id} offerId={o.id} staff />{/* the answer form, with "no charge". */}
+                    <TermReviewOfferForm studentId={o.student_id} offerId={o.id} staff yearOffered={o.year_price_cents !== null} />{/* the answer form, with "no charge". */}
                   </div> // End of the block.
                 )}{/* End of the form. */}
               </li> // End of the list item.

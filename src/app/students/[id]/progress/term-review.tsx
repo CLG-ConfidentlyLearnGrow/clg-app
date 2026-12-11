@@ -168,6 +168,9 @@ type Offer = {
   period_ends_on: string; // the last day (also the last day to answer),
   price_cents: number; // the price, including any GST,
   gst_applies: boolean; // whether that price includes GST,
+  year_price_cents: number | null; // the yearly review price, when a yearly review is offered too (Carla, 10 Dec 2026),
+  year_gst: boolean; // whether that price includes GST,
+  chosen: "term" | "year" | null; // which review the family chose,
   answer: "waiting" | "yes" | "no"; // the answer so far.
 }; // End of the shape.
 
@@ -180,7 +183,7 @@ export async function TermReviewOfferCard({ studentId, isFamily }: { studentId: 
   const supabase = await createClient(); // Connects to the database.
   const res = await supabase // Reads the offer:
     .from("term_review_offers") // from the offers table,
-    .select("id, period_label, period_ends_on, price_cents, gst_applies, answer") // with its details,
+    .select("id, period_label, period_ends_on, price_cents, gst_applies, year_price_cents, year_gst, chosen, answer") // with its details,
     .eq("student_id", studentId) // for this student,
     .gte("period_ends_on", localToday()) // still open (not past its end),
     .order("period_ends_on", { ascending: false }) // latest first,
@@ -189,14 +192,19 @@ export async function TermReviewOfferCard({ studentId, isFamily }: { studentId: 
   const offer = res.data as Offer | null; // The offer, if any.
   if (!offer) return null; // None: shows nothing.
   const price = `${dollars(offer.price_cents)}${offer.gst_applies ? " including GST" : ""}`; // The price in words.
+  const yearPrice = offer.year_price_cents ? `${dollars(offer.year_price_cents)}${offer.year_gst ? " including GST" : ""}` : null; // The yearly review price in words (when offered).
   return ( // Shows:
-    <Card title={`Term review for ${offer.period_label}?`} description={`A written review from your tutor. ${price}.`}>{/* a card with the period and price: */}
-      <p className="mb-4 text-sm text-zinc-700">{/* a line saying what's in it: */}
+    <Card // a card:
+      title={yearPrice ? `Term 4 review or yearly review?` : `Term review for ${offer.period_label}?`} // asking about the review (or the choice of two),
+      description={yearPrice ? `Term 4 review: ${price}. Yearly review (end-of-year report): ${yearPrice}.` : `A written review from your tutor. ${price}.`} // with the price (or both prices),
+    >{/* (end of the card settings) */}
+      <p className="mb-4 text-sm text-zinc-700">{/* a line saying what is in it: */}
         It covers how it went, each goal&apos;s skills at the start and now, and what to focus on next. CLG checks it
         before you see it, and you can reply or ask for a call.{/* (what the review includes) */}
+        {yearPrice && " A Term 4 review looks at the last term. A yearly review, the end-of-year report, looks back over the whole year, so it takes your tutor longer to write."}{/* (the difference between the two, when both are offered) */}
       </p>{/* End of the line. */}
-      {offer.answer === "yes" ? ( // If they've said yes:
-        <p className="text-sm text-zinc-600">Booked. Your tutor is writing it, and you will see it here once CLG has checked it.</p> // says it's booked.
+      {offer.answer === "yes" ? ( // If they have said yes:
+        <p className="text-sm text-zinc-600">{offer.chosen === "year" ? "Yearly review booked." : "Booked."} Your tutor is writing it, and you will see it here once CLG has checked it.</p> // says it is booked (and which kind).
       ) : ( // Otherwise:
         <>{/* (a group:) */}
           {offer.answer === "no" && ( // if they said no:
@@ -205,7 +213,7 @@ export async function TermReviewOfferCard({ studentId, isFamily }: { studentId: 
           <p className="mb-3 text-sm text-zinc-600">{/* a line: */}
             Please answer by {shortDate(offer.period_ends_on)}. If you do not answer, no review is written and nothing is charged.{/* the last day, and that silence costs nothing. */}
           </p>{/* End of the line. */}
-          <TermReviewOfferForm studentId={studentId} offerId={offer.id} staff={false} />{/* The yes or no form. */}
+          <TermReviewOfferForm studentId={studentId} offerId={offer.id} staff={false} yearOffered={yearPrice !== null} />{/* The yes or no form. */}
         </> // (end of the group)
       )}{/* End of the choice. */}
     </Card> // End of the card.

@@ -515,15 +515,17 @@ export async function replyTermReview(_prev: FormState, formData: FormData): Pro
 export async function answerTermReviewOffer(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireViewer(); // Makes sure someone is signed in.
   const parsed = z // Checks the form:
-    .object({ student_id: z.uuid(), offer_id: z.uuid(), answer: z.enum(["yes", "no", "free"], "Choose yes or no.") }) // the student, the offer, and the answer,
+    .object({ student_id: z.uuid(), offer_id: z.uuid(), answer: z.enum(["yes", "no", "free", "year", "year_free"], "Choose an answer.") }) // the student, the offer, and the answer (a yearly review too, Carla 10 Dec 2026),
     .safeParse(Object.fromEntries(formData)); // (from the form's fields).
   if (!parsed.success) return { error: parsed.error.issues[0].message }; // Shows the first rule that failed.
   const v = parsed.data; // The checked values.
   const supabase = await createClient(); // Connects to the database.
-  const { data, error } = await supabase.rpc("answer_term_review_offer", { // Asks the database to record the answer:
+  const yearly = v.answer === "year" || v.answer === "year_free"; // True when a yearly review was chosen.
+  const free = v.answer === "free" || v.answer === "year_free"; // True when CLG gives it at no charge.
+  const { data, error } = await supabase.rpc("answer_review_offer", { // Asks the database to record the answer:
     p_offer: v.offer_id, // which offer,
-    p_yes: v.answer !== "no", // yes (paid or free) or no,
-    p_no_charge: v.answer === "free", // and whether CLG gives it at no charge.
+    p_choice: v.answer === "no" ? "no" : yearly ? "year" : "term", // no, a yearly review, or a term review,
+    p_no_charge: free, // and whether CLG gives it at no charge.
   }); // End of the request.
   if (error) { // It failed:
     const plain = ["22023", "42501"].includes(error.code ?? ""); // true for the database's own plain refusals,
@@ -532,7 +534,7 @@ export async function answerTermReviewOffer(_prev: FormState, formData: FormData
   revalidatePath(progressPath(v.student_id)); // Refreshes the student's progress page,
   revalidatePath("/admin"); // and the admin pages.
   if (v.answer === "no") return { message: "Thanks. No review will be written and nothing is charged." }; // Confirms a "no".
-  if (v.answer === "free") return { message: "Booked at no charge. The tutor has been asked to write it." }; // Confirms a free review.
+  if (free) return { message: "Booked at no charge. The tutor has been asked to write it." }; // Confirms a free review.
   return { // Confirms a "yes":
     message: data // with the invoice number if one was made,
       ? `Booked. The tutor has been asked to write it, and it is on invoice ${data}.` // (naming the invoice),

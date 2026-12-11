@@ -1,7 +1,7 @@
 -- Summary: checks end-of-year reports and the check queue (Carla's notes,
 -- 3 Dec 2026):
---   * a review whose term ends in November or December is an end-of-year
---     report, and a Term 3 review is not;
+--   * a review is not an end-of-year report unless the family chose a
+--     yearly review (see progress_yearly_review_choice.test.sql);
 --   * a review waiting to be checked is no longer counted in the Progress
 --     number (the Check queue tab counts it instead).
 -- Reuses the earlier scheduling tests' people: Sam Three, tutor T3 (...13)
@@ -28,8 +28,7 @@ insert into public.term_reviews (student_id, tutor_id, term_label, term_starts_o
 -- ---------------------------------------------------------------------------
 -- End-of-year reports
 -- ---------------------------------------------------------------------------
-select tests.eq((select end_of_year from public.term_reviews where student_id = :'sam' and term_label = 'Term 4 2030')::int::bigint, 1::bigint, 'a Term 4 review is an end-of-year report'); -- yes
-select tests.eq((select end_of_year from public.term_reviews where student_id = :'sam' and term_label = 'Term 3 2030')::int::bigint, 0::bigint, 'a Term 3 review is not'); -- no
+select tests.eq((select count(*) from public.term_reviews where student_id = :'sam' and end_of_year), 0::bigint, 'a review is not an end-of-year report unless the family chose one'); -- no by default, even for Term 4
 
 -- ---------------------------------------------------------------------------
 -- The Progress number no longer counts reviews
