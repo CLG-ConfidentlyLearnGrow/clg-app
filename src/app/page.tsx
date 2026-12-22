@@ -1,4 +1,5 @@
-// Summary: the app's front page, with sign-in and sign-up buttons.
+// Summary: the app's front page, with the three ways in (register tutoring
+// interest, create a profile, apply for a job; Carla 12 Dec 2026) and sign in.
 //
 import Image from "next/image"; // Shows images at the right size.
 import Link from "next/link"; // Links between pages without a full reload.
@@ -20,25 +21,38 @@ export default function Home() {
       <p className="mt-6 max-w-xl text-zinc-700">{/* a short line: */}
         Tutoring, homework and learning support, all in one place for students, families and tutors.{/* about what CLG offers. */}
       </p>{/* End of the line. */}
-      <div className="mt-8 flex flex-wrap justify-center gap-3">{/* A row of buttons: */}
+      <div className="mt-8 grid w-full max-w-xl gap-3 sm:grid-cols-3">{/* The three ways in (Carla, 12 Dec 2026), side by side on wider screens: */}
         <Link // a link:
-          href="/login" // to sign in,
-          className="rounded-full bg-teal-700 px-6 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-teal-800" // styled as a filled button.
+          href="/interest" // to register tutoring interest (no account needed),
+          className="rounded-2xl bg-teal-700 px-4 py-4 text-sm font-medium text-white shadow-sm transition hover:bg-teal-800" // styled as a filled tile.
         >{/* (end of its settings) */}
-          Sign in{/* "Sign in". */}
+          Register tutoring interest{/* its words, */}
+          <span className="mt-1 block text-xs font-normal text-teal-50">Short form, no account needed</span>{/* and a small line under them. */}
         </Link>{/* End of the link. */}
         <Link // A link:
-          href="/signup" // to create an account,
-          className="rounded-full border border-teal-700 bg-white px-6 py-3 text-sm font-medium text-teal-800 transition hover:bg-teal-50" // styled as an outlined button.
+          href="/signup" // to create a profile,
+          className="rounded-2xl border border-teal-700 bg-white px-4 py-4 text-sm font-medium text-teal-800 transition hover:bg-teal-50" // styled as an outlined tile.
         >{/* (end of its settings) */}
-          Create an account{/* "Create an account". */}
+          Create a profile{/* its words, */}
+          <span className="mt-1 block text-xs font-normal text-zinc-600">For families and learners 16 or over</span>{/* and a small line under them. */}
         </Link>{/* End of the link. */}
-      </div>{/* End of the row. */}
-      <p className="mt-8 text-sm">{/* A small line: */}
+        <Link // A link:
+          href="/jobs" // to apply for a job,
+          className="rounded-2xl border border-teal-700 bg-white px-4 py-4 text-sm font-medium text-teal-800 transition hover:bg-teal-50" // styled as an outlined tile.
+        >{/* (end of its settings) */}
+          Apply for a job{/* its words, */}
+          <span className="mt-1 block text-xs font-normal text-zinc-600">Tutor with CLG</span>{/* and a small line under them. */}
+        </Link>{/* End of the link. */}
+      </div>{/* End of the three ways in. */}
+      <p className="mt-8 text-sm text-zinc-600">Already have a profile?</p>{/* A line for people who already use CLG, */}
+      <Link // and a link:
+        href="/login" // to sign in,
+        className="mt-2 rounded-full bg-zinc-800 px-6 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-zinc-900" // styled as a dark filled button.
+      >{/* (end of its settings) */}
+        Sign in{/* "Sign in". */}
+      </Link>{/* End of the link. */}
+      <p className="mt-3 text-sm">{/* A small line: */}
         <TextLink href="/install">Add CLG to your home screen</TextLink>{/* with a link to install the app. */}
-      </p>{/* End of the line. */}
-      <p className="mt-3 text-sm text-zinc-600">{/* Another small line: */}
-        Want to tutor with CLG? <TextLink href="/apply">Apply to tutor</TextLink>{/* with a link to the tutor application page (Carla, 16 Nov 2026). */}
       </p>{/* End of the line. */}
     </main> // End of the column.
   ); // End of what's shown.

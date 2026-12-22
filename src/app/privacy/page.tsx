@@ -83,6 +83,12 @@ export default function PrivacyPage() {
             and an optional CV. To decide whether to offer a tutoring role, including contacting referees and verifying
             checks. Only CLG&apos;s owner and operations staff can see applications.{/* people applying to tutor. */}
           </li>{/* (end of point) */}
+          <li>{/* Point (Carla, 12 Dec 2026): */}
+            <strong>People who register interest in tutoring:</strong> the contact person&apos;s name, email, phone, state and
+            suburb; each learner&apos;s first name, year level and subjects, and what help they would like; and how and when
+            they would like tutoring. To reply to the enquiry and talk about tutoring. No account is needed, and only
+            CLG&apos;s admin team can see enquiries. News and offers are emailed only to people who ask for them.{/* people who register interest. */}
+          </li>{/* (end of point) */}
           <li>{/* Point (Carla, 16 Nov 2026): */}
             <strong>Help chat:</strong> the questions you ask CLG and CLG&apos;s answers, with who wrote them and when. To
             answer your questions and keep a record of what was agreed. Only the people in the chat and the CLG staff who
@@ -205,6 +211,7 @@ export default function PrivacyPage() {
           <li>Invoices and payment records: 7 years (tax law).</li>{/* invoices, */}
           <li>Tutor records and child safety checks: 7 years after the tutor leaves.</li>{/* tutor records, */}
           <li>Tutor applications not offered a role (or withdrawn): 12 months after the decision. Successful applications: 7 years.</li>{/* tutor applications, */}
+          <li>Tutoring enquiries: 12 months after CLG last updates them, then deleted automatically.</li>{/* tutoring enquiries (Carla, 12 Dec 2026), */}
           <li>{/* help chats (Carla, 16 Nov 2026): */}
             Help chats: 2 years after the last message, then deleted automatically. Chats that may hold a child safety
             concern are kept as safety records. CLG may also keep a chat for staff training or to follow a concern, and,

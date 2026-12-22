@@ -37,10 +37,10 @@ Only your own sessions, steps and tutors are shown.
 3. Next time, go to app.clgtutoring.com and choose **Sign in**. Forgot your password? Choose **Forgot your password?**
 
 ### Sign up yourself (16 and over)
-1. On the sign-in page, choose **Create an account**.
+1. On the CLG home page or the sign-in page, choose **Create a profile**.
 2. Under **I am signing up as**, choose the learner option.
 3. Enter your name, email, password, date of birth, state, year level or stage of study, and your school, university or TAFE (or "Not studying").
-4. Agree to the privacy policy and terms, then choose **Create account**, and open the link CLG emails you.
+4. Agree to the privacy policy and terms, then choose **Create profile**, and open the link CLG emails you.
 
 Tip: Students under 16 join through their family's account.
 

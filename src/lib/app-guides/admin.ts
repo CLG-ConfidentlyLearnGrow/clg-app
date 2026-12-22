@@ -146,8 +146,20 @@ A tutor's away dates do not cancel sessions on their own. Two hours after a tuto
 About 3 weeks before each student's book-till date (or the booking's last date, if that comes first), families are asked whether they want to keep going. They choose a new book-till date and answer the school holiday and public holiday questions again. If they choose the same again, the tutor is asked to confirm. See their answers in **Sessions**, **Book again**, and arrange any changes they asked for.
 `;
 
-// Families: setting up, linking parents, logins (front-desk admins).
+// Tutoring enquiries from the public form, and families: setting up, linking parents, logins (front-desk admins).
 const FAMILIES = `
+## Tutoring enquiries
+
+People who are interested in tutoring fill in the short public form **app.clgtutoring.com/interest** (the **Register tutoring interest** button on the CLG home page). They do not need an account. It replaces the old Typeform enquiry form. Adverts can add **?from=** and a short tag to the link (for example **app.clgtutoring.com/interest?from=facebook**), and the enquiry then shows where they came from. The other two public links are **app.clgtutoring.com/signup** (create a profile) and **app.clgtutoring.com/jobs** (apply for a job).
+
+### Follow up a new enquiry
+1. Open **Tutoring enquiries** in the side menu. A number shows how many are new. The owner and Operations admins also get a **New tutoring enquiry** notice.
+2. Choose **Open** to see the contact details, each learner's first name, year level and subjects, and what they are looking for. Tap the email or phone number to get in touch.
+3. After you contact them, set the status to **Contacted**, add a short private note, and choose **Save**.
+4. When the family creates their profile in the app, set it to **Joined**. If they decide not to go ahead, or stop replying, set it to **Closed**.
+
+Tip: Only email CLG news and offers to people whose enquiry says **News and offers: Yes**. Enquiries are deleted 12 months after they were last saved.
+
 ## Families
 
 Open **Families** in the side menu.
@@ -439,7 +451,7 @@ Use **Tutor finished with CLG** to end their matches. Then move their students t
 
 ## Tutor applications
 
-People who want to tutor apply on the public page **app.clgtutoring.com/apply** (also linked from the home and sign-up pages). Open **Tutor applications** in the side menu. A number shows how many are new.
+People who want to tutor apply on the public page **app.clgtutoring.com/apply**. The short job link **app.clgtutoring.com/jobs** (the **Apply for a job** button on the home page, and the link to use in job adverts) opens the same page. Open **Tutor applications** in the side menu. A number shows how many are new.
 
 ### Review an application
 1. Choose **Open** next to an application to see every answer, the referees and the CV.
@@ -765,7 +777,7 @@ Use this only if the owner cannot be reached and something only the owner can do
     title: "App guide for Support admins", // its title,
     who: "For Support admins, who help families with setting up, logins and bookings.", // who it's for,
     text: START + `
-Tip: As a Support admin you see **Families**, **Matching** and **Sessions**. Progress notes, tutor checks and money details are kept to other levels. If a family asks about those, pass it to an Operations admin.
+Tip: As a Support admin you see **Tutoring enquiries**, **Families**, **Matching** and **Sessions**. Progress notes, tutor checks and money details are kept to other levels. If a family asks about those, pass it to an Operations admin.
 ` + FAMILIES + MATCHING + SESSIONS + SAFETY + YOUR_OWN + HELP, // its parts,
   }, // End of the support guide.
   finance: { // The finance guide:

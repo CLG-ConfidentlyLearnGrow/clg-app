@@ -15,6 +15,8 @@ const PUBLIC_PATHS = [
   "/login", // The login page.
   "/signup", // The sign-up page.
   "/apply", // The "Apply to tutor" page (Carla, 16 Nov 2026).
+  "/jobs", // The short "Apply for a job" link, which opens /apply (Carla, 12 Dec 2026).
+  "/interest", // The "Register tutoring interest" form, with no account needed (Carla, 12 Dec 2026).
   // Staff invite links (each checks its own secret).
   "/join", // The staff invite page.
   "/forgot-password", // The password reset request page.

@@ -54,6 +54,7 @@ const PAGE_HELP: Record<string, HelpRef[]> = { // menu item id -> help:
   ], // End of Reports.
   problems: [{ part: "owner-only", tasks: ["app issues"] }], // App issues: reviewing problem reports.
   applications: [{ part: "tutor-applications" }], // Tutor applications: the whole part.
+  enquiries: [{ part: "tutoring-enquiries" }], // Tutoring enquiries: the whole part (Carla, 12 Dec 2026).
   "check-ins": [{ part: "other-admin-tools", tasks: ["check-ins"] }], // Check-ins after a new match.
   lateness: [{ part: "other-admin-tools", tasks: ["lateness"] }], // Tutor lateness.
   probation: [{ part: "other-admin-tools", tasks: ["probation"] }], // Staff probation (owner).

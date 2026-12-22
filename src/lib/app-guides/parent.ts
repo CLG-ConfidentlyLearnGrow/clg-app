@@ -32,11 +32,14 @@ The app has a few parts that are always there:
 
 Tip: If CLG set up your account for you, open the link in your welcome email to choose your password. The link works once. If it has run out, ask CLG to send a new one.
 
-### Create an account yourself
-1. Choose **Create an account** on the sign-in page.
+### Register interest first (no account needed)
+Not ready to create a profile yet? Choose **Register tutoring interest** on the CLG home page (app.clgtutoring.com/interest). Fill in your details and a few details about each child, then choose **Register interest**. A member of the CLG team will contact you, usually within two business days.
+
+### Create a profile yourself
+1. Choose **Create a profile** on the CLG home page or the sign-in page.
 2. Under **I am signing up as**, choose **A family (a parent or carer)**.
 3. Enter your name, email and a password (at least 12 characters, with upper and lowercase letters and a number).
-4. Tick that you agree to the privacy policy and terms, then choose **Create account**.
+4. Tick that you agree to the privacy policy and terms, then choose **Create profile**.
 5. Check your email and open the link to confirm your account.
 
 ### See what needs you on the Overview

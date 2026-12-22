@@ -14,7 +14,7 @@ import { YearLevelSelect } from "@/components/year-level-select"; // A list to p
 export function SignupForm() {
   const [kind, setKind] = useState<"parent" | "learner">("parent"); // Who is signing up (parent to start).
   return ( // Shows:
-    <ActionForm action={signUp} submitLabel="Create account">{/* a form that creates the account: */}
+    <ActionForm action={signUp} submitLabel="Create profile">{/* a form that creates the account: */}
       <fieldset className="space-y-2">{/* a group of choices: */}
         <legend className="text-sm font-medium">I am signing up as</legend>{/* its heading, */}
         <label className="flex items-center gap-2 text-sm">{/* a line holding: */}
