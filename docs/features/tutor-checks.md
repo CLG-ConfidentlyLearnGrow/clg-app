@@ -43,5 +43,8 @@ See [app-changes-2-nov-2026.md](app-changes-2-nov-2026.md) for the full brief.
 - Tutors add the done date or expiry date with each certificate. If only
   the done date is given, the expiry is filled in (police check 5 years,
   RRHAN-EC 3 years, first aid 3 years).
-- Reminders go to the tutor 6 weeks and 2 weeks before a check expires;
-  admins are told at 2 weeks.
+- Reminders go to the staff member 60 days and 30 days before a check
+  expires; admins are told at 30 days (Carla's notes, 21 Dec 2026; this
+  was 6 weeks and 2 weeks). Migration 20261224710100. Two months gives
+  time to book RRHAN-EC training or wait for a working with children check
+  renewal, which can take several weeks to process.

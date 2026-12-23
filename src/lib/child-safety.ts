@@ -29,7 +29,7 @@ export type ReportingLine = { // The details of one line:
 const AIFS = "https://www.aifs.gov.au/resources/resource-sheets/reporting-child-abuse-and-neglect";
 
 // Every state's and territory's reporting line, with South Australia first
-// because all of CLG's students live there.
+// because it is CLG's home state.
 export const REPORTING_LINES: ReportingLine[] = [ // The list:
   { // South Australia:
     state: "SA", // its code,
@@ -122,11 +122,12 @@ export const SUPPORT_LINES: Phone[] = [ // The list:
 ]; // End of the list.
 
 // The documents people need, which the concern page links to. CLG's own
-// policies are drafts in Claude Docs: people need to be given access to
-// open them until the approved versions are published in the app.
+// policies are kept in the app and open as a PDF (Carla, 21 Dec 2026). The
+// PDF is made from the wording saved on the Contract templates page, so it
+// changes as soon as the owner saves and approves new wording.
 export const SAFETY_DOCUMENTS: { label: string; url: string; note: string }[] = [ // The list:
-  { label: "CLG Child Safe Policy", url: "https://claude.ai/artifact/X9PAk2dXuhFKpcwsPn1cpC", note: "How CLG keeps children safe and handles concerns." }, // the child safe policy,
-  { label: "CLG Staff Code of Conduct", url: "https://claude.ai/artifact/JFWkbD2CVWMp49UCg8s7Kz", note: "What CLG expects of everyone who works with children." }, // the code of conduct,
+  { label: "CLG Child Safe Policy", url: "/policies/child_safe_policy/pdf", note: "How CLG keeps children safe and handles concerns. Opens as a PDF." }, // the child safe policy (PDF),
+  { label: "CLG Staff Code of Conduct", url: "/policies/code_of_conduct/pdf", note: "What CLG expects of everyone who works with children. Opens as a PDF." }, // the code of conduct (PDF),
   { label: "Reporting suspected harm (SA Department for Child Protection)", url: "https://childprotection.sa.gov.au/report-suspected-harm", note: "How to report, and what happens next." }, // the SA reporting page,
   { label: "Process for mandated notifiers (SA)", url: "https://childprotection.sa.gov.au/report-suspected-harm/process-for-mandated-notifiers", note: "When to phone and when to use e-CARL." }, // the mandated notifier process,
   { label: "Children and Young People (Safety) Act 2017 (SA), sections 30 and 31", url: "https://www.legislation.sa.gov.au/lz?path=/c/a/children%20and%20young%20people%20(safety)%20act%202017", note: "The law that says who must report and when." }, // the Act,

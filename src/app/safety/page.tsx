@@ -2,15 +2,18 @@
 // 1. call 000 if a child is in immediate danger (the biggest thing on the page),
 // 2. phone the child protection line for the child's state (SA first),
 // 3. tell CLG: the form sends the concern to the Child Safety Officer, or
-//    to the deputy. It can name CLG workers it is about: they never see it,
-//    and one about the officer goes to the deputy (and the other way round).
+//    to the deputy. It must say whether it is about someone who works for
+//    CLG, and if so who (searchable, more than one person): they never see
+//    it, and one about the officer goes to the deputy (and the other way
+//    round). The form itself is in concern-form.tsx.
 // Then support lines for young people, the documents, the concerns this
 // person has raised, and (owner only) who receives concerns.
 //
 import Link from "next/link"; // Next.js link tag (moves between pages without reloading).
-import { raiseConcern, setSafetyContacts } from "@/app/actions/child-safety"; // The server actions for raising a concern and naming the contacts.
+import { setSafetyContacts } from "@/app/actions/child-safety"; // The server action for naming the contacts.
 import { ActionForm } from "@/components/action-form"; // The form that sends to a server action and shows its reply.
-import { Card, Empty, Field, Page, Select, TextArea } from "@/components/ui"; // The card, "nothing yet" note, text box, page frame, drop-down and multi-line box.
+import { Card, Empty, Page, Select } from "@/components/ui"; // The card, "nothing yet" note, page frame and drop-down.
+import { ConcernForm, type ConcernWorker } from "./concern-form"; // The "Tell CLG" form, which shows extra parts only when they are needed.
 import { getAdminLevel, requireViewer } from "@/lib/auth"; // Makes sure someone is signed in, and reads their admin level.
 import { CONTACT_ROLE_LABELS, LINES_CHECKED_ON, REPORTING_LINES, SAFETY_DOCUMENTS, STATUS_LABELS, SUPPORT_LINES, lineFor, telHref } from "@/lib/child-safety"; // The reporting lines, documents, labels and phone link maker.
 import { plainDate } from "@/lib/privacy"; // Dates in words.
@@ -21,12 +24,6 @@ type MyConcern = { id: string; child_name: string; sent_to: string; status: stri
 
 // A child safety contact, as the database gives it.
 type Contact = { role: "officer" | "deputy"; account_id: string; full_name: string }; // the job, the account and the name.
-
-// A CLG worker this person can name in a concern, as the database gives it.
-type Worker = { account_id: string; full_name: string; job: string }; // the account, the name and "Tutor" or "CLG staff".
-
-// The style for a radio button or tick box, so they match the app's other fields.
-const tick = "h-4 w-4 shrink-0 accent-teal-700"; // small, in CLG's teal.
 
 // Shows the Child safety page.
 export default async function SafetyPage({ searchParams }: PageProps<"/safety">) { // The page itself (reads the address's settings).
@@ -48,9 +45,9 @@ export default async function SafetyPage({ searchParams }: PageProps<"/safety">)
   const deputy = contactRows.find((c) => c.role === "deputy"); // The deputy, if named.
   const myRows = (mine.data ?? []) as MyConcern[]; // The concerns they raised.
   const choiceRows = (choices.data ?? []) as { account_id: string; full_name: string }[]; // The staff the owner can choose from.
-  const workerRows = (workers.data ?? []) as Worker[]; // The CLG workers they can name.
+  const workerRows = (workers.data ?? []) as ConcernWorker[]; // The CLG workers they can name.
   const isContact = contactRows.some((c) => c.account_id === viewer.id); // True if they receive concerns themselves.
-  const sa = lineFor("SA"); // South Australia's line (all students live in SA).
+  const sa = lineFor("SA"); // South Australia's line (CLG's home state, shown first).
 
   return ( // Shows:
     <Page // a page:
@@ -114,7 +111,7 @@ export default async function SafetyPage({ searchParams }: PageProps<"/safety">)
       {/* Step 2: the state's child protection line. */}
       <Card title="2. Report to the child protection line" description="For concerns that are not an emergency, or after you have called 000.">{/* A card for the reporting line: */}
         <div className="rounded-xl bg-amber-50 p-4 text-amber-950">{/* a highlighted box for South Australia: */}
-          <p className="text-sm font-semibold uppercase tracking-wide">South Australia (all CLG students)</p>{/* the state, */}
+          <p className="text-sm font-semibold uppercase tracking-wide">South Australia</p>{/* the state (Carla, 21 Dec 2026: no longer says "all CLG students"), */}
           <p className="mt-1 text-sm">{sa.service}</p>{/* the service's name, */}
           <a href={telHref(sa.phones[0].number)} className="mt-2 inline-block text-3xl font-bold underline-offset-4 hover:underline">{/* the number, as a link that dials it: */}
             {sa.phones[0].number}{/* 13 14 78, */}
@@ -174,118 +171,7 @@ export default async function SafetyPage({ searchParams }: PageProps<"/safety">)
         {!officer ? ( // If no officer has been named yet:
           <Empty>CLG has not named its Child Safety Officer in the app yet. Please phone CLG directly.</Empty> // says to phone.
         ) : ( // Otherwise:
-          <ActionForm action={raiseConcern} submitLabel="Send to CLG">{/* the form that sends the concern: */}
-            <fieldset className="space-y-2">{/* the "who to send to" choice: */}
-              <legend className="text-sm font-medium text-zinc-800">Who should get this?</legend>{/* its question, */}
-              <label className="flex items-start gap-2 text-sm">{/* the officer option: */}
-                <input type="radio" name="send_to" value="officer" defaultChecked className={`${tick} mt-0.5`} />{/* its radio button (chosen at the start), */}
-                <span>{/* its words: */}
-                  <strong>{officer.full_name}</strong>, {CONTACT_ROLE_LABELS.officer} (usual choice){/* the officer's name and job, */}
-                </span>{/* end of the words. */}
-              </label>{/* End of the option. */}
-              {deputy && ( // If a deputy is named:
-                <label className="flex items-start gap-2 text-sm">{/* the deputy option: */}
-                  <input type="radio" name="send_to" value="deputy" className={`${tick} mt-0.5`} />{/* its radio button, */}
-                  <span>{/* its words: */}
-                    <strong>{deputy.full_name}</strong>, {CONTACT_ROLE_LABELS.deputy}. Choose this if you cannot
-                    reach {officer.full_name}.{/* the deputy's name, job and when to choose them. */}
-                  </span>{/* end of the words. */}
-                </label> // End of the option.
-              )}{/* End of the deputy option. */}
-              {deputy && ( // If a deputy is named, explains how naming a contact changes where it goes:
-                <p className="text-xs text-zinc-600">{/* a small note: */}
-                  If you name {officer.full_name} below, it goes to {deputy.full_name} instead, and if you name{" "}
-                  {deputy.full_name} it goes to {officer.full_name}. If you name both, both get it.{/* the routing rule in words. */}
-                </p> // End of the note.
-              )}{/* End of the routing note. */}
-            </fieldset>{/* End of the choice. */}
-
-            {workerRows.length > 0 && ( // If there are CLG workers they can name:
-              <fieldset className="space-y-2">{/* the "who is it about" choice: */}
-                <legend className="text-sm font-medium text-zinc-800">Is this about someone who works for CLG? (optional)</legend>{/* its question, */}
-                <p className="text-xs text-zinc-600">Tick anyone it is about. They will never see this concern or be told who raised it.</p>{/* the promise, */}
-                <div className="grid gap-1 sm:grid-cols-2">{/* the tick boxes, in two columns on wide screens: */}
-                  {workerRows.map((w) => ( // for each worker:
-                    <label key={w.account_id} className="flex items-center gap-2 text-sm">{/* a tick box: */}
-                      <input type="checkbox" name="about" value={w.account_id} className={tick} />{/* its box, */}
-                      <span>{w.full_name} <span className="text-zinc-500">({w.job})</span></span>{/* their name and job. */}
-                    </label> // End of the tick box.
-                  ))}{/* End of the loop. */}
-                </div>{/* End of the tick boxes. */}
-              </fieldset> // End of the choice.
-            )}{/* End of the "who is it about" part. */}
-
-            <fieldset className="space-y-2">{/* the danger question: */}
-              <legend className="text-sm font-medium text-zinc-800">Is a child in immediate danger right now?</legend>{/* its question, */}
-              <label className="flex items-center gap-2 text-sm">{/* the "yes" option: */}
-                <input type="radio" name="immediate_danger" value="yes" required className={tick} />{/* its radio button, */}
-                Yes{/* its words, */}
-              </label>{/* end of the option. */}
-              <label className="flex items-center gap-2 text-sm">{/* the "no" option: */}
-                <input type="radio" name="immediate_danger" value="no" required className={tick} />{/* its radio button, */}
-                No{/* its words, */}
-              </label>{/* end of the option. */}
-              <p className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-900">{/* a red reminder: */}
-                If yes, stop and call 000 first. Come back to this form afterwards.{/* call 000 first. */}
-              </p>{/* End of the reminder. */}
-              <label className="flex items-center gap-2 text-sm">{/* the "I called 000" tick box: */}
-                <input type="checkbox" name="called_000" className={tick} />{/* its box, */}
-                I have called 000 about this{/* its words. */}
-              </label>{/* End of the tick box. */}
-            </fieldset>{/* End of the danger question. */}
-
-            <Select label="Which child is it about?" name="child" required defaultValue="">{/* a drop-down of children: */}
-              <option value="" disabled>{/* a blank first option that can't be picked: */}
-                Choose one{/* "Choose one", */}
-              </option>{/* (end of the option) */}
-              {childRows.map((c) => ( // for each child they can see:
-                <option key={c.id} value={c.id}>{/* an option: */}
-                  {c.full_name}{/* their name. */}
-                </option> // (end of the option)
-              ))}{/* End of the loop. */}
-              <option value="other">Someone not listed</option>{/* and "someone not listed". */}
-            </Select>{/* End of the drop-down. */}
-            <div className="grid gap-4 rounded-xl bg-zinc-50 p-4 sm:grid-cols-2">{/* the extra fields for a child not listed: */}
-              <p className="text-xs text-zinc-600 sm:col-span-2">Only if you chose &quot;Someone not listed&quot;:</p>{/* when to fill them in, */}
-              <Field label="Child's name (or a description)" name="child_name" maxLength={200} />{/* the name box, */}
-              <Select label="State the child lives in" name="child_state" defaultValue="">{/* the state drop-down: */}
-                <option value="">Choose a state</option>{/* a blank first option, */}
-                {REPORTING_LINES.map((l) => ( // for each state:
-                  <option key={l.state} value={l.state}>{/* an option: */}
-                    {l.stateName}{/* its name. */}
-                  </option> // (end of the option)
-                ))}{/* End of the loop. */}
-              </Select>{/* End of the drop-down. */}
-            </div>{/* End of the extra fields. */}
-
-            <TextArea // the main box:
-              label="What happened?" // its label,
-              name="what_happened" // its name,
-              required // must be filled in,
-              minLength={10} // at least a sentence,
-              maxLength={8000} // at most 8,000 letters,
-              rows={6} // six lines tall,
-              hint="What you saw, heard or were told, and when. Use the child's own words where you can. Facts only: please do not guess or investigate." // and what to write.
-            />{/* End of the box. */}
-            <Field label="When did it happen or when did you notice? (optional)" name="happened_on" type="date" />{/* the date box. */}
-
-            <fieldset className="space-y-2">{/* the reporting-line question: */}
-              <legend className="text-sm font-medium text-zinc-800">Have you reported this to the child protection line (step 2)?</legend>{/* its question, */}
-              <label className="flex items-center gap-2 text-sm">{/* the "yes" option: */}
-                <input type="radio" name="reported_to_line" value="yes" required className={tick} />{/* its radio button, */}
-                Yes{/* its words, */}
-              </label>{/* end of the option. */}
-              <label className="flex items-center gap-2 text-sm">{/* the "not yet" option: */}
-                <input type="radio" name="reported_to_line" value="no" required className={tick} />{/* its radio button, */}
-                Not yet{/* its words, */}
-              </label>{/* end of the option. */}
-              <label className="flex items-center gap-2 text-sm">{/* the "not sure" option: */}
-                <input type="radio" name="reported_to_line" value="not_sure" required className={tick} />{/* its radio button, */}
-                Not sure whether it needs reporting{/* its words. */}
-              </label>{/* end of the option. */}
-            </fieldset>{/* End of the question. */}
-            <Field label="Reference number from the line (if you have one)" name="line_reference" maxLength={100} />{/* the reference box. */}
-          </ActionForm> // End of the form.
+          <ConcernForm officer={officer} deputy={deputy} workers={workerRows} students={childRows} states={REPORTING_LINES.map((l) => ({ state: l.state, stateName: l.stateName }))} /> // the form (it shows extra parts only when they are needed).
         )}{/* End of the officer check. */}
       </Card>{/* End of step 3. */}
 

@@ -35,6 +35,7 @@ const raiseSchema = z.object({ // Each field and its rule:
   child_name: z.string().trim().max(200, "Please keep the name under 200 characters.").optional(), // the child's name, if not listed,
   child_state: z.union([z.enum(STATES), z.literal("")]).optional(), // the child's state, if not listed,
   send_to: z.enum(["officer", "deputy"], { message: "Please choose who to send this to." }), // officer or deputy,
+  about_worker: z.enum(["yes", "no"], { message: "Please say whether this is about someone who works for CLG." }), // the required Yes or No (Carla, 21 Dec 2026),
   immediate_danger: z.enum(["yes", "no"], { message: "Please say whether a child is in immediate danger." }), // the danger answer,
   called_000: z.literal("on").optional(), // the "I have called 000" tick,
   reported_to_line: z.enum(["yes", "no", "not_sure"], { message: "Please say whether you have reported this to the child protection line." }), // the reporting-line answer,
@@ -52,6 +53,8 @@ export async function raiseConcern(_prev: FormState, formData: FormData): Promis
   const about = formData.getAll("about").map(String).filter((v) => v !== ""); // The CLG workers it's about (ticked boxes), if any.
   if (about.length > 5) return { error: "Please name at most five people. You can add more detail in \"What happened\"." }; // Too many ticked.
   if (about.some((v) => !z.uuid().safeParse(v).success)) return { error: "Please choose people from the list." }; // A bad value.
+  if (d.about_worker === "yes" && about.length === 0) return { error: "Please search for and tick the person or people it is about." }; // "Yes" but nobody chosen.
+  if (d.about_worker === "no" && about.length > 0) return { error: "You answered No to \"Is this about someone who works for CLG?\", so please do not choose anyone, or change the answer to Yes." }; // "No" but people chosen (should not happen in the form).
   const isOther = d.child === "other"; // True when the child isn't a CLG student listed.
   if (!isOther && !z.uuid().safeParse(d.child).success) return { error: "Please choose which child this is about." }; // A bad choice.
   if (isOther && !d.child_name) return { error: "Please give the child's name, or a description if you do not know it." }; // No name for an unlisted child.
