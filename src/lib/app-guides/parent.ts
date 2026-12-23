@@ -366,6 +366,9 @@ Add-ons are extra support for a child, paid separately from tutoring. You do not
 4. Your concern is kept confidential and is sent under your name, so CLG can follow it up. **Concerns you have raised** on that page shows only you what you sent.
 5. **Policies and the law** on that page opens the CLG Child Safe Policy and the CLG Staff Code of Conduct as PDFs.
 
+### Talk with your child about their rights
+On the **Child safety** page, choose **Your rights at CLG**. The version for children under 16 is written to read together with your child: what they can expect from their tutor, what a tutor must never do, and how to get help. There is a separate version for students aged 16 and over.
+
 ### Ask CLG a question (Help chat)
 1. Choose **Help chat** at the top of any page (on a phone, tap **Menu** at the top right first).
 2. Choose **Ask CLG a question**.

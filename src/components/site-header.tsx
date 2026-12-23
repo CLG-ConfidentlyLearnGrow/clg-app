@@ -38,13 +38,14 @@ const LINKS = [ // Each link's address and words, in the order shown:
 ]; // ("Report app issue" is added separately, because it remembers the page you were on.)
 
 // The red Child safety button, used in both layouts.
-function ChildSafetyLink({ href, count }: { href: string; count: number | undefined }) {
+// For learners it reads "Help, I am worried" (Carla's notes, 21 Dec 2026).
+function ChildSafetyLink({ href, count, label = "Child safety" }: { href: string; count: number | undefined; label?: string }) {
   return ( // Shows:
     <Link // the link, in red so it stands out:
       href={href} // to the right safety page,
       className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-red-700 px-3 text-sm font-semibold whitespace-nowrap text-red-800 transition hover:bg-red-50" // a red outlined pill that never wraps onto two lines,
     >{/* (end of the link's settings) */}
-      Child safety{/* its words, */}
+      {label}{/* its words ("Child safety", or "Help, I am worried" for learners), */}
       <CountBadge n={count} className="bg-red-700 text-white" />{/* and the number of new concerns and flags, if any. */}
     </Link> // End of the link.
   ); // End of what's shown.
@@ -55,6 +56,9 @@ function ChildSafetyLink({ href, count }: { href: string; count: number | undefi
 export function SiteHeader({ viewer, newConcerns, newFlags, helpUnread }: { viewer: Viewer | null; newConcerns: number | undefined; newFlags: number | undefined; helpUnread?: number }) { // Takes the signed-in person and their numbers for the badges.
   const safetyCount = (newConcerns ?? 0) + (newFlags ?? 0) || undefined; // New concerns and flags added together for the badge (nothing when zero).
   const safetyHref = newConcerns ? "/safety/concerns" : newFlags ? "/safety/flags" : "/safety"; // Child safety goes to new concerns first, then flagged words (officer or deputy), otherwise the concern page.
+  const learner = !!viewer && viewer.roles.includes("student") && !viewer.roles.includes("admin") && !viewer.roles.includes("tutor"); // True for a learner with their own login who does not work for CLG.
+  const safetyLabel = learner ? "Help, I am worried" : "Child safety"; // The button's words: simple words for learners (Child Safe Policy, section 8).
+  const safetyLink = learner && !safetyCount ? "/safety/worried" : safetyHref; // Learners go to the simple "Help, I am worried" page.
   return ( // Shows:
     <header className="relative border-b border-zinc-200 bg-white/90 backdrop-blur">{/* the top bar (the phone menu panel opens just under it): */}
       <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-4 py-2 lg:py-3">{/* its inner row, centred: */}
@@ -66,7 +70,7 @@ export function SiteHeader({ viewer, newConcerns, newFlags, helpUnread }: { view
           <>{/* the two menu layouts (only one shows at a time): */}
             <nav aria-label="Main" className="ml-auto hidden items-center gap-x-4 lg:flex">{/* on a computer, the full row of links: */}
               <Link href={LINKS[0].href} className={WIDE_LINK}>{LINKS[0].label}</Link>{/* Home, */}
-              <ChildSafetyLink href={safetyHref} count={safetyCount} />{/* the red Child safety button, */}
+              <ChildSafetyLink href={safetyLink} count={safetyCount} label={safetyLabel} />{/* the red Child safety button, */}
               {LINKS.slice(1).map((link) => ( // then each remaining link:
                 <Link key={link.href} href={link.href} className={`${WIDE_LINK} inline-flex items-center gap-1`}>{link.label}{link.href === "/help" && <CountBadge n={helpUnread} />}</Link> // Help chat (with the number of chats with a new reply), Feedback and Your privacy,
               ))}{/* end of the links, */}
@@ -88,7 +92,7 @@ export function SiteHeader({ viewer, newConcerns, newFlags, helpUnread }: { view
               </div>{/* End of the signed-in box. */}
             </nav>{/* End of the computer layout. */}
             <div className="ml-auto flex items-center gap-2 lg:hidden">{/* on a phone or tablet, just two buttons on the right: */}
-              <ChildSafetyLink href={safetyHref} count={safetyCount} />{/* the red Child safety button (one tap away), */}
+              <ChildSafetyLink href={safetyLink} count={safetyCount} label={safetyLabel} />{/* the red Child safety button (one tap away), */}
               <HeaderMenu>{/* and the Menu button, whose panel holds: */}
                 <nav aria-label="Main" className="flex flex-col py-1">{/* the links, one per row: */}
                   {LINKS.map((link) => ( // each link:
