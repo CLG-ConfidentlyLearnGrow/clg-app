@@ -100,6 +100,8 @@ If CLG set up your child's profile during a phone call, **Your children** shows 
 2. Under your child's name, choose **See or change details**.
 3. Make your changes and save.
 
+Tip: Moving to another state or territory? Tell CLG before you move: choose **Tell CLG about a move** under your child's details. Each state has its own child safety rules and tutor checks, so CLG updates your child's state for you.
+
 ### Ask about the Student Success Program
 The Student Success Program is a planned run of sessions with a study plan, each term review included, and priority when CLG finds a tutor. Places are limited, so CLG looks at each request first.
 1. In **Your children**, choose **Student Success Program** under your child's name.
@@ -352,7 +354,9 @@ Add-ons are extra support for a child, paid separately from tutoring. You do not
 ### If you are worried about a child
 1. If a child is in danger right now, call 000.
 2. Choose **Child safety** (in red, top of every page) and follow the steps: report to the child protection line, then tell CLG using the form.
-3. Your concern is kept confidential. **Concerns you have raised** on that page shows only you what you sent.
+3. In the form, answer **Is this about someone who works for CLG?** (Yes or No). If Yes, type a name in the search box and tick each person it is about. Then choose your child under **Which child is it about?** (or **Someone not listed**, then give their name and state).
+4. Your concern is kept confidential and is sent under your name, so CLG can follow it up. **Concerns you have raised** on that page shows only you what you sent.
+5. **Policies and the law** on that page opens the CLG Child Safe Policy and the CLG Staff Code of Conduct as PDFs.
 
 ### Ask CLG a question (Help chat)
 1. Choose **Help chat** at the top of any page (on a phone, tap **Menu** at the top right first).

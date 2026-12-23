@@ -1,6 +1,7 @@
--- Tutor checks, 2 Nov 2026: RRHAN-EC everywhere, expiry worked out from the
--- date done, and renewal reminders at 6 and 2 weeks. Runs after
--- tutor_checks.test.sql. Uses tutor T1 (...11) and owner admin (...a0).
+-- Tutor checks, 2 Nov 2026: RRHAN-EC everywhere and expiry worked out from
+-- the date done. Renewal reminders at 60 and 30 days for every staff member
+-- with checks (Carla's notes, 21 Dec 2026; was 6 and 2 weeks for tutors).
+-- Runs after tutor_checks.test.sql. Uses tutor T1 (...11) and owner admin (...a0).
 
 select tests.claims(null); -- Signs out, so no one is signed in.
 
@@ -20,30 +21,44 @@ select tests.fails($$insert into public.tutor_checks (tutor_id, kind, reference,
 select tests.fails($$insert into public.tutor_checks (tutor_id, kind) values ('00000000-0000-0000-0000-000000000011', 'first_aid')$$, 'no dates at all'); -- Checks this is refused: no dates at all.
 delete from public.tutor_checks where id = :'fa'; -- Removes it.
 
--- A verified check expiring in 5 weeks: one reminder now, another at 2 weeks.
+-- A verified check expiring in 50 days: one reminder now, another at 30 days.
 update public.tutor_profiles set active = true where account_id = '00000000-0000-0000-0000-000000000011'; -- Makes tutor T1 active.
 insert into public.tutor_checks (tutor_id, kind, reference, expires_on) values -- Adds a Queensland blue card for tutor T1:
-  ('00000000-0000-0000-0000-000000000011', 'blue_card_qld', 'QLD-1', current_date + 35) -- expiring in 35 days,
+  ('00000000-0000-0000-0000-000000000011', 'blue_card_qld', 'QLD-1', current_date + 61) -- expiring in 61 days (too early for a reminder),
 -- and keeps its id as soon.
 returning id as soon \gset
-select tests.eq(private.queue_check_reminders(), 1, 'reminded at 6 weeks'); -- Checks: reminded at 6 weeks.
+select tests.eq(private.queue_check_reminders(), 0, 'no reminder at 61 days'); -- Checks: nothing yet at 61 days.
+update public.tutor_checks set expires_on = current_date + 50 where id = :'soon'; -- Moves the expiry to 50 days away.
+select tests.eq(private.queue_check_reminders(), 1, 'reminded within 60 days'); -- Checks: reminded within 60 days.
 select tests.eq((select count(*) from public.session_notices where account_id = '00000000-0000-0000-0000-000000000011' -- Checks the tutor gets a "time to renew" notice:
-  and kind = 'check_renewal' and title like 'Time to renew%'), 1, 'tutor gets a notice'); -- (one notice).
-select tests.eq(private.queue_check_reminders(), 0, 'not again until 2 weeks'); -- Checks: not again until 2 weeks.
-update public.tutor_checks set expires_on = current_date + 13 where id = :'soon'; -- Moves the expiry to 13 days away.
-select tests.eq(private.queue_check_reminders(), 1, 'reminded at 2 weeks'); -- Checks: reminded at 2 weeks.
-select tests.eq((select count(*) from public.session_notices where account_id = '00000000-0000-0000-0000-0000000000a0' -- Checks admins are told at 2 weeks:
-  and kind = 'staff_alert' and title like 'Check expiring%'), 1, 'admins told at 2 weeks'); -- (one "check expiring" alert).
+  and kind = 'check_renewal' and title = 'Time to renew: QLD blue card'), 1, 'tutor gets a notice with the check''s name'); -- (one notice, naming the check properly).
+select tests.eq((select count(*) from public.session_notices where account_id = '00000000-0000-0000-0000-0000000000a0' -- Checks admins are not told yet:
+  and kind = 'staff_alert' and title like 'Check expiring%'), 0, 'admins not told at 60 days'); -- (no alert yet).
+select tests.eq(private.queue_check_reminders(), 0, 'not again until 30 days'); -- Checks: not again until 30 days.
+update public.tutor_checks set expires_on = current_date + 30 where id = :'soon'; -- Moves the expiry to 30 days away.
+select tests.eq(private.queue_check_reminders(), 1, 'reminded at 30 days'); -- Checks: reminded at 30 days.
+select tests.eq((select count(*) from public.session_notices where account_id = '00000000-0000-0000-0000-0000000000a0' -- Checks admins are told at 30 days:
+  and kind = 'staff_alert' and title like 'Check expiring%'), 1, 'admins told at 30 days'); -- (one "check expiring" alert).
 select tests.eq(private.queue_check_reminders(), 0, 'each reminder once'); -- Checks: each reminder once.
 
 -- A renewed check stops reminders for the old one.
-update public.tutor_checks set reminded_6w_at = null, reminded_2w_at = null where id = :'soon'; -- Clears the reminder marks.
+update public.tutor_checks set reminded_60d_at = null, reminded_30d_at = null where id = :'soon'; -- Clears the reminder marks.
 insert into public.tutor_checks (tutor_id, kind, reference, expires_on) values -- Adds a renewed blue card:
   ('00000000-0000-0000-0000-000000000011', 'blue_card_qld', 'QLD-2', current_date + 1000) -- expiring in about three years,
 -- and keeps its id as renewed.
 returning id as renewed \gset
 select tests.eq(private.queue_check_reminders(), 0, 'no reminder once renewed'); -- Checks: no reminder once renewed.
 delete from public.tutor_checks where id in (:'soon', :'renewed'); -- Removes both test cards.
+
+-- A switched-off tutor (for example someone who has left) gets no reminders.
+update public.tutor_profiles set active = false where account_id = '00000000-0000-0000-0000-000000000011'; -- Switches tutor T1 off.
+insert into public.tutor_checks (tutor_id, kind, reference, expires_on) values -- Adds a card expiring soon:
+  ('00000000-0000-0000-0000-000000000011', 'wwcc_sa', 'SA-OFF', current_date + 20) -- in 20 days,
+-- and keeps its id as off.
+returning id as off \gset
+select tests.eq(private.queue_check_reminders(), 0, 'switched-off tutor not reminded'); -- Checks: no reminder for a switched-off tutor.
+delete from public.tutor_checks where id = :'off'; -- Removes the test card.
+update public.tutor_profiles set active = true where account_id = '00000000-0000-0000-0000-000000000011'; -- Switches tutor T1 back on.
 
 -- Prints that every check in this file passed.
 \echo '  tutor check reminders: all checks passed'

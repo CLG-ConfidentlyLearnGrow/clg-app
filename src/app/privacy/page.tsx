@@ -89,10 +89,13 @@ export default function PrivacyPage() {
             they would like tutoring. To reply to the enquiry and talk about tutoring. No account is needed, and only
             CLG&apos;s admin team can see enquiries. News and offers are emailed only to people who ask for them.{/* people who register interest. */}
           </li>{/* (end of point) */}
-          <li>{/* Point (Carla, 16 Nov 2026): */}
+          <li>{/* Point (Carla, 16 Nov 2026; who can read chats made plain, 21 Dec 2026): */}
             <strong>Help chat:</strong> the questions you ask CLG and CLG&apos;s answers, with who wrote them and when. To
-            answer your questions and keep a record of what was agreed. Only the people in the chat and the CLG staff who
-            answer that kind of question can read it. Emails about a chat only say there is a new message.{/* the help chat. */}
+            answer your questions, keep a record of what was agreed, and keep children safe. The people in the chat and the
+            CLG staff who answer that kind of question can read it, and CLG&apos;s owner and operations staff can read every
+            chat, including chats with tutors and chats with students aged 18 and over. Every message is also checked
+            for words that may point to a risk to a child (see below). Emails about a chat only say there is a new
+            message.{/* the help chat. */}
           </li>{/* (end of point) */}
           <li>{/* Point: */}
             <strong>Security records:</strong> sign-in times, failed sign-ins and an activity log of who changed what (not
