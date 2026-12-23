@@ -69,7 +69,7 @@ export function ApplyForm({ started }: { started: string }) {
         <StateSelect label="State you live in" />{/* state, */}
         <Field label="Suburb or town" name="suburb" autoComplete="address-level2" required maxLength={100} />{/* suburb or town. */}
       </div>{/* End of the columns. */}
-      <Select label="How would you like to tutor?" name="teach_mode" required defaultValue="">{/* In person, online or both: */}
+      <Select label="How would you like to tutor?" name="teach_mode" required defaultValue="">{/* In-person, online or both: */}
         <option value="" disabled>Choose one</option>{/* a prompt, */}
         {TEACH_MODES.map((m) => <option key={m} value={m}>{TEACH_MODE_NAMES[m]}</option>)}{/* and each choice. */}
       </Select>{/* End of the list. */}

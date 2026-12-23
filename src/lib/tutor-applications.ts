@@ -35,9 +35,9 @@ export const DECLINE_REASON_NAMES: Record<DeclineReason, string> = { // reason -
 // How someone can teach.
 export const TEACH_MODES = ["in_person", "online", "both"] as const; // The fixed list (matches the database).
 export const TEACH_MODE_NAMES: Record<(typeof TEACH_MODES)[number], string> = { // mode -> words:
-  in_person: "In person", // face to face,
+  in_person: "In-person", // face to face,
   online: "Online", // over Teams,
-  both: "In person and online", // either.
+  both: "In-person and online", // either.
 }; // End of the mode names.
 
 // Working with Children Check answers.
@@ -75,7 +75,7 @@ export const MAX_CV_BYTES = 3.5 * 1024 * 1024;
 export const INTERVIEW_QUESTIONS = [ // The questions:
   "Why do you want to work with children and young people?", // motivation,
   "Tell us about a time you helped a student who was stuck or losing confidence. What did you do?", // teaching practice,
-  "What do you think are appropriate boundaries between a tutor and a student, in person and online?", // boundaries,
+  "What do you think are appropriate boundaries between a tutor and a student, in-person and online?", // boundaries,
   "Tell us about a time you had to deal with a young person's challenging behaviour. What happened?", // behaviour,
   "If a student told you something that worried you about their safety, what would you do?", // responding to disclosure,
   "Tell us about a time you saw a colleague do something you felt was not right. What did you do?", // speaking up,

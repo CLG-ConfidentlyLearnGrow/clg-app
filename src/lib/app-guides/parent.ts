@@ -20,7 +20,7 @@ The app has a few parts that are always there:
 
 - **Home** (top of every page) takes you to your **Overview**: a quick look at what needs you, your children and their next sessions.
 - A page you open from your dashboard, such as a child's progress page, has a **Back** button at the top that takes you back.
-- The side menu on your dashboard has **Overview**, **Your children**, **Sessions**, **Weekly calendar**, **Add a child**, **Billing** (only if you pay) and **App guide**. A number next to a menu item means something is waiting for you there. A menu item with smaller items under it (for example **Sessions**) has an arrow at the end of its row. Click the arrow to open or close those smaller items from any page, without leaving the page you are on. When they are folded away, the number beside the menu item adds up all of theirs.
+- The side menu on your dashboard has **Overview**, **Your children**, one **(name)'s learning** item for each child (for example **John's learning**), **Sessions**, **Weekly calendar**, **Add a child**, **Billing** (only if you pay) and **App guide**. A number next to a menu item means something is waiting for you there. A menu item with smaller items under it (for example **Sessions**) has an arrow at the end of its row. Click the arrow to open or close those smaller items from any page, without leaving the page you are on. When they are folded away, the number beside the menu item adds up all of theirs.
 - **Child safety** (in red, top of every page) is where to go if you are ever worried about a child.
 - **Help chat**, **Feedback**, **Your privacy** and **Report app issue** are at the top of every page too. On a phone, tap **Menu** (top right) to see them, your name and **Sign out**.
 - If you have more than one role (for example you look after a child and also learn with CLG yourself), tabs at the top (such as **Family** and **Student**) let you switch between your dashboards.
@@ -94,6 +94,14 @@ Tip: If another parent or guardian has already added this child, say so on the f
 
 ### Finish details CLG started for you
 If CLG set up your child's profile during a phone call, **Your children** shows a card saying **Please finish (name)'s details**. Fill in what it asks for and save. CLG needs these details to choose the right tutor.
+
+### See a child's learning
+Each child has their own item in the side menu, named for them, for example **John's learning** and **Maddie's learning**. Children under 16 do not have their own login, so this is where you see their learning.
+1. In the side menu, choose your child's item, for example **John's learning**.
+2. See **New updates** from their tutors, **(name)'s steps this week** (tick a step when it is done), and **(name)'s tutors**.
+3. Choose **Open (name)'s progress page** to see their goals, progress and next step.
+
+Tip: Until CLG has checked your child's details, the page says **CLG is checking the details**.
 
 ### See or change your child's details
 1. In the side menu, choose **Your children**.
@@ -251,7 +259,7 @@ Tip: Nothing is sent between 9pm and 5am your local time.
 
 ### Get pop-up notifications on your phone or computer
 Pop-ups tell you straight away when there is a reminder, booking news, a help chat reply or a "your tutor is running late" notice, even when the app is closed or you have been signed out. They only say what kind of notice it is, never your child's name or other details. Tap one to open the app (sign in again if asked).
-1. On your phone or computer, choose **Turn on pop-ups** on the note at the top of your dashboard, or go to **Sessions**, choose **Notices**, and choose **Turn on pop-ups on this device** on the **Pop-up notifications** card.
+1. The first time you sign in on a phone or computer, a **Turn on notifications** box asks you. CLG uses notifications mainly for session reminders and messages about CLG's services. Choose **Turn on notifications**, then **Allow** when your phone or browser asks. If you chose **Not now**, go to **Sessions**, choose **Notices**, and choose **Turn on pop-ups on this device** on the **Pop-up notifications** card.
 2. When your browser asks, choose **Allow**.
 3. Choose **Send me a test** to check it works.
 4. Do this on each phone or computer you use. To stop pop-ups on a device, choose **Turn off on this device** there, or **Remove** next to it in the list.

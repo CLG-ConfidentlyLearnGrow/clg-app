@@ -31,7 +31,7 @@ export function MeetingRequestForm({ min }: { min: string }) { // Takes the earl
         <Select label="How to meet?" name="how" defaultValue="online" required>{/* how: */}
           <option value="online">Online (Teams)</option>{/* online, */}
           <option value="phone">Phone</option>{/* phone, */}
-          <option value="in_person">In person</option>{/* or in person. */}
+          <option value="in_person">In-person</option>{/* or in-person. */}
         </Select>{/* End of how. */}
       </div>{/* End of the choices. */}
       <p className="text-sm text-zinc-600">Suggest 2 or 3 times you can do (Adelaide time). If you are not sure whether it is urgent, choose urgent.</p>{/* the times note, */}

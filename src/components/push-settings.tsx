@@ -2,8 +2,8 @@
 // pieces share the same browser steps:
 //   * PushSettings: the full card in Sessions > Notices, to turn pop-ups on
 //     or off for this device, see and remove other devices, and send a test.
-//   * PushPrompt: a small, dismissable note on each dashboard inviting the
-//     person to turn pop-ups on, shown only until they decide.
+//   * PushPrompt: a pop-up box asking the person to turn notifications on,
+//     the first time they sign in on a device (Carla, 21 Dec 2026).
 // Pop-ups need the browser's permission, which must be asked for after a
 // button press (phones refuse it otherwise), so nothing is asked by itself.
 //
@@ -21,7 +21,7 @@ import { removePushDevice, removeThisPushDevice, savePushDevice, sendMeATestPopU
 // (Carla, 20 Nov 2026: "Something went wrong" on the first try).
 const PUBLIC_KEY = (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "").replace(/[^A-Za-z0-9_-]/g, ""); // The key with only its own letters, numbers, - and _ kept, or blank.
 
-// Where "Not now" on the dashboard note is remembered on this device.
+// Where the answer to the notifications question is remembered on this device.
 const DISMISS_KEY = "clg-push-prompt-dismissed"; // The saved setting's name.
 
 // What this device can do about pop-ups right now.
@@ -119,7 +119,9 @@ async function turnOff(): Promise<string | null> { // Starts the steps.
 } // End of turnOff.
 
 // The full pop-up settings card for the Notices section.
-export function PushSettings({ devices }: { devices: PushDevice[] }) { // Starts the steps.
+// "quietWords" are CLG's quiet hours in words, for example "10pm and 5am",
+// read from the one shared setting so this card always matches it.
+export function PushSettings({ devices, quietWords }: { devices: PushDevice[]; quietWords: string }) { // Takes the person's devices and the quiet hours in words.
   const [state, setState] = useState<DeviceState>("checking"); // What this device can do (checking to start).
   const [endpoint, setEndpoint] = useState<string | null>(null); // This device's pop-up address, if on.
   const [busy, setBusy] = useState<string | null>(null); // Which button is working, if any.
@@ -172,7 +174,7 @@ export function PushSettings({ devices }: { devices: PushDevice[] }) { // Starts
         Pop-ups appear on your phone or computer when there is a new notice, even when the app is closed or you have
         been signed out. They only say what kind of notice it is (for example &quot;Session reminder&quot;), never
         names or details, because they can show on a locked screen. Tap one to open the app. Nothing pops up
-        between 9pm and 5am your local time.{/* what pop-ups are and how private they are. */}
+        between {quietWords} your local time.{/* what pop-ups are and how private they are (quiet hours from the shared setting, not a fixed time). */}
       </p>{/* End of the explanation. */}
 
       {state === "checking" && <p className="text-zinc-500">Checking this device...</p>}{/* While checking: says so. */}
@@ -230,57 +232,85 @@ export function PushSettings({ devices }: { devices: PushDevice[] }) { // Starts
   ); // End of what's shown.
 } // End of PushSettings.
 
-// The small dashboard note inviting the person to turn on pop-ups. It shows
-// only when this device could have pop-ups but does not yet, and the person
-// has not chosen "Not now" on this device.
+// The notifications question, asked in a pop-up box the first time someone
+// signs in on a device (Carla, 21 Dec 2026: "Default is notifications on,
+// asked when first logging in. When asking, say it is mainly for reminders
+// about sessions and for communication relating to services."). A phone or
+// browser only allows notifications after the person agrees, so the box
+// asks once, with "Turn on notifications" as the main button. It shows only
+// when this device could have notifications but does not yet, and the
+// person has not answered on this device. If another pop-up box (the app
+// tour or "What is new") is open, it waits until that box closes, so two
+// boxes never open at once.
 export function PushPrompt() { // Starts the steps.
+  const dialog = useRef<HTMLDialogElement>(null); // The pop-up box on the page.
   const [state, setState] = useState<DeviceState>("checking"); // What this device can do (checking to start).
-  const [hidden, setHidden] = useState(true); // Hidden until checked.
   const [busy, setBusy] = useState(false); // Whether the button is working.
   const [problem, setProblem] = useState<string | null>(null); // A problem to show, if any.
 
-  useEffect(() => { // After the dashboard first shows:
-    let dismissed = false; // Whether "Not now" was chosen before.
-    try { dismissed = window.localStorage.getItem(DISMISS_KEY) === "yes"; } catch { dismissed = false; } // Reads it (some private windows block this, which counts as not chosen).
-    if (dismissed || !PUBLIC_KEY) return; // Chosen before, or pop-ups are not set up yet: stays hidden.
+  useEffect(() => { // After the page first shows:
+    let answered = false; // Whether the person answered on this device before.
+    try { answered = window.localStorage.getItem(DISMISS_KEY) === "yes"; } catch { answered = false; } // Reads it (some private windows block this, which counts as not answered).
+    if (answered || !PUBLIC_KEY) return; // Answered before, or notifications are not set up yet: asks nothing.
+    let stopped = false; // Whether the page moved on before the check finished.
+    const openWhenFree = () => { // Opens the box once no other pop-up box is open:
+      if (stopped) return; // The page moved on: does nothing.
+      const box = dialog.current; // This box.
+      if (!box || box.open) return; // Not on the page, or already open: does nothing.
+      if (document.querySelector("dialog[open]")) return; // Another box is open: waits (the listener below tries again when it closes).
+      document.removeEventListener("close", onOtherClosed, true); // Stops waiting.
+      box.showModal(); // Opens the box in front of the page.
+    }; // End of openWhenFree.
+    const onOtherClosed = () => window.setTimeout(openWhenFree, 300); // When any box closes, tries again shortly after (so the boxes do not flash past each other).
     void readDevice().then((found) => { // Checks this device:
       setState(found.state); // remembers what it can do,
-      setHidden(!(found.state === "off" || found.state === "needs-install")); // and shows the note only if pop-ups could be turned on (or the iPhone needs adding to the home screen).
-    }).catch(() => setHidden(true)); // Any problem: stays hidden.
+      if (found.state !== "off" && found.state !== "needs-install") return; // asks only if notifications could be turned on (or an iPhone needs adding to the home screen first),
+      document.addEventListener("close", onOtherClosed, true); // listens for other boxes closing,
+      openWhenFree(); // and opens now if no other box is open.
+    }).catch(() => undefined); // Any problem: asks nothing.
+    return () => { stopped = true; document.removeEventListener("close", onOtherClosed, true); }; // Stops listening when the page goes.
   }, []); // (runs once)
 
-  // Hides the note on this device for good.
-  const notNow = () => { // Starts the steps.
-    try { window.localStorage.setItem(DISMISS_KEY, "yes"); } catch { /* cannot remember: the note may show again next time, which is fine */ } // Remembers the choice where possible.
-    setHidden(true); // Hides it now.
-  }; // End of notNow.
+  // Remembers on this device that the person answered, so the box is not
+  // shown again here. Runs whenever the box closes, however it was closed.
+  const remember = () => { // Starts the steps.
+    try { window.localStorage.setItem(DISMISS_KEY, "yes"); } catch { /* cannot remember: the box may show again next time, which is fine */ } // Remembers the answer where possible.
+  }; // End of remember.
 
-  // Turns pop-ups on from the note.
+  // Turns notifications on from the box.
   const onPress = async () => { // Starts the steps.
     setBusy(true); // Shows the spinner.
     setProblem(null); // Clears any old problem.
-    const result = await turnOn().catch((err: unknown) => browserProblem(err, "while turning on pop-ups")); // Turns them on (any problem becomes a plain message with the details).
+    const result = await turnOn().catch((err: unknown) => browserProblem(err, "while turning on notifications")); // Turns them on (any problem becomes a plain message with the details).
     setBusy(false); // The button is free again.
-    if (result) setProblem(result); // A problem: shows it.
-    else setHidden(true); // Worked: the note goes away.
+    if (result) setProblem(result); // A problem: shows it, and keeps the box open.
+    else dialog.current?.close(); // Worked: closes the box.
   }; // End of onPress.
 
-  if (hidden) return null; // Nothing to show.
   return ( // Shows:
-    <div className="mb-4 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-900">{/* a soft green note: */}
-      <p className="font-medium">Get pop-up notifications on this device</p>{/* its heading, */}
-      {state === "needs-install" ? ( // An iPhone or iPad not on the home screen:
-        <p className="mt-1">On an iPhone or iPad, add CLG to your home screen first, then open it from there to turn on pop-ups. <Link className="underline" href="/install">How to add CLG</Link></p> // explains the first step.
-      ) : ( // Otherwise:
-        <p className="mt-1">See reminders and new messages straight away, even when the app is closed or you have been signed out. Pop-ups never show names or details.</p> // explains what pop-ups give.
-      )}{/* End of the explanation. */}
-      {problem && <p role="alert" className="mt-2 text-red-800">{problem}</p>}{/* Any problem, in red. */}
-      <div className="mt-3 flex flex-wrap items-center gap-3">{/* the buttons: */}
-        {state === "off" && ( // Pop-ups could be turned on:
-          <Button type="button" busy={busy} disabled={busy} onClick={onPress}>Turn on pop-ups</Button> // the turn-on button.
+    <dialog // the browser's pop-up box (closed until opened above):
+      ref={dialog} // remembered so it can be opened,
+      onClose={remember} // remembering the answer when it closes,
+      aria-labelledby="push-ask-title" // named by its heading for screen readers,
+      className="m-auto w-[min(92vw,30rem)] rounded-2xl border border-zinc-200 bg-white p-6 text-sm text-charcoal shadow-xl backdrop:bg-charcoal/40" // centred, rounded, white, with the page dimmed behind.
+    >{/* (end of the box's settings) */}
+      <h2 id="push-ask-title" className="text-xl font-semibold tracking-tight">Turn on notifications</h2>{/* the heading, */}
+      <p className="mt-3">{/* what notifications are for: */}
+        CLG uses notifications mainly for reminders about your sessions and for messages about CLG&apos;s services, such as a session change or a reply from CLG.{/* (Carla's wording, 21 Dec 2026) */}
+      </p>{/* End of the line. */}
+      <p className="mt-2 text-zinc-600">{/* how private they are: */}
+        They only say what kind of notice it is, never names or details. Nothing arrives during CLG&apos;s quiet hours overnight. You can turn them off at any time in Sessions, under Notices.{/* (privacy, quiet hours, and how to stop) */}
+      </p>{/* End of the line. */}
+      {state === "needs-install" && ( // An iPhone or iPad not on the home screen:
+        <p className="mt-2">On an iPhone or iPad, add CLG to your home screen first, then open it from there to turn on notifications. <Link className="underline" href="/install" onClick={() => dialog.current?.close()}>How to add CLG</Link></p> // explains the first step.
+      )}{/* End of this part. */}
+      {problem && <p role="alert" className="mt-3 text-red-800">{problem}</p>}{/* Any problem, in red. */}
+      <div className="mt-5 flex flex-wrap items-center justify-end gap-3">{/* the buttons: */}
+        <button type="button" className="underline" onClick={() => dialog.current?.close()}>Not now</button>{/* "Not now" closes the box, */}
+        {state === "off" && ( // Notifications could be turned on:
+          <Button type="button" busy={busy} disabled={busy} onClick={onPress} autoFocus>Turn on notifications</Button> // the main button, with the keyboard focus.
         )}{/* End of this part. */}
-        <button type="button" className="underline" onClick={notNow}>Not now</button>{/* the "Not now" link. */}
       </div>{/* End of the buttons. */}
-    </div> // End of the note.
+    </dialog> // End of the box.
   ); // End of what's shown.
 } // End of PushPrompt.

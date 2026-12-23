@@ -100,7 +100,7 @@ Tip: **Where you stand** shows what is confirmed and when each check runs out. Y
 
 ### Say where you teach
 1. In **Sessions**, choose **Where you teach**.
-2. Tick how you teach (online, in person, or both), then save. If you set travel distances on your times, you do not need to tick libraries here.
+2. Tick how you teach (online, in-person, or both), then save. If you set travel distances on your times, you do not need to tick libraries here.
 3. Library not in the list? Add its name and suburb, and choose **Suggest library**. CLG checks it before families can book it.
 
 ### Confirm your availability for next term
@@ -200,7 +200,7 @@ In **Sessions**, choose **Notices**. Under a notice, choose **Mark as seen** onc
 
 ### Get pop-up notifications on your phone or computer
 Pop-ups tell you straight away about reminders, booking news, progress note reminders and help chat replies, even when the app is closed or you have been signed out. They never show a student's name or other details, so they are safe on a locked screen.
-1. On your phone or computer, choose **Turn on pop-ups** on the note at the top of your dashboard, or go to **Sessions**, choose **Notices**, and choose **Turn on pop-ups on this device** on the **Pop-up notifications** card.
+1. The first time you sign in on a phone or computer, a **Turn on notifications** box asks you. CLG uses notifications mainly for session reminders and messages about CLG's services. Choose **Turn on notifications**, then **Allow** when your phone or browser asks. If you chose **Not now**, go to **Sessions**, choose **Notices**, and choose **Turn on pop-ups on this device** on the **Pop-up notifications** card.
 2. When your browser asks, choose **Allow**.
 3. Choose **Send me a test** to check it works.
 

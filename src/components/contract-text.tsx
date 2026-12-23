@@ -6,7 +6,8 @@
 // only work for web addresses (https) and pages in this app. Links to pages
 // in this app (such as CLG's policies) show as buttons (Carla, 18 Nov 2026),
 // and old outside addresses of those documents can be swapped for their app
-// page with the "links" setting.
+// page with the "links" setting. Its text is justified, as in every
+// official document, except in tables (Carla, 21 Dec 2026).
 //
 import type { ReactNode } from "react"; // The type for "anything that can be shown".
 
@@ -103,5 +104,5 @@ export function ContractText({ text, links = {} }: { text: string; links?: LinkM
     while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|\s*\||\s*([-*+]|\d+\.)\s+|\s*>)/.test(lines[i])) para.push(lines[i++].trim()); // gathers lines until a blank line or another kind of part,
     blocks.push(<p key={key} className="my-2 text-sm leading-relaxed">{inline(para.join(" "), key, links)}</p>); // shown as one paragraph.
   } // End of the lines.
-  return <div className="max-w-none">{blocks}</div>; // Hands back every part, in order.
+  return <div className="official-doc max-w-none">{blocks}</div>; // Hands back every part, in order, with justified text (official documents, Carla 21 Dec 2026; tables stay left-aligned).
 } // End of ContractText.
