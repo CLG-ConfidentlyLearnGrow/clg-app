@@ -21,7 +21,7 @@ type Request = { id: string; requester_id: string; about: string; context: strin
 
 // Words for each choice.
 const URGENCY: Record<Request["urgency"], string> = { urgent: "Urgent", this_week: "This week", no_rush: "No rush" }; // urgency -> words.
-const HOW: Record<Request["how"], string> = { online: "online", phone: "by phone", in_person: "in person" }; // how -> words.
+const HOW: Record<Request["how"], string> = { online: "online", phone: "by phone", in_person: "in-person" }; // how -> words.
 const STATUS: Record<Request["status"], string> = { waiting: "Waiting for Carla", new_time: "Carla offered a different time", confirmed: "Confirmed", answered: "Answered without a meeting", cancelled: "Cancelled", held: "Held" }; // status -> words.
 
 // A moment as the "YYYY-MM-DDTHH:MM" Adelaide clock time a date and time box uses.

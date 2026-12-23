@@ -1117,14 +1117,14 @@ async function BookSection({ // Takes:
 } // End of BookSection.
 
 // ---------------------------------------------------------------------------
-// Tutors: online or in person, and which libraries
+// Tutors: online or in-person, and which libraries
 // ---------------------------------------------------------------------------
 async function PlacesSection({ viewerId }: { viewerId: string }) { // The "where you teach" section for a tutor.
   const supabase = await createClient(); // Connects to the database.
   const [librariesRes, placesRes, settingsRes] = await Promise.all([ // Reads three things at once:
     supabase.from("libraries").select("id, name, suburb, confirmed_at").eq("active", true).order("name"), // libraries in use, by name,
     supabase.from("tutor_places").select("library_id").eq("tutor_id", viewerId), // the libraries the tutor chose,
-    supabase.from("tutor_session_settings").select("online, in_person, learning_support").eq("tutor_id", viewerId).maybeSingle(), // and their online, in person and learning support settings.
+    supabase.from("tutor_session_settings").select("online, in_person, learning_support").eq("tutor_id", viewerId).maybeSingle(), // and their online, in-person and learning support settings.
   ]); // End of the reads.
   return ( // Shows:
     <Card // a card:
@@ -1972,7 +1972,7 @@ async function NoticesSection({ viewerId, unread, isAdmin }: { viewerId: string;
         )}{/* End of the done list. */}
       </Card>{/* End of the card. */}
       <Card title="Pop-up notifications">{/* the pop-up notifications card (Carla, 18 Nov 2026): */}
-        <PushSettings devices={(devicesRes.data ?? []) as PushDevice[]} />{/* turn pop-ups on or off for this device, see other devices, and send a test. */}
+        <PushSettings devices={(devicesRes.data ?? []) as PushDevice[]} quietWords={quietWords} />{/* turn pop-ups on or off for this device, see other devices, and send a test. */}
       </Card>{/* End of the card. */}
       <Card collapsible defaultOpen={false} title="Reminders">{/* the reminders fold-up card (Carla, 22 Nov 2026: 24 hours and 1 hour for everyone): */}
         <p className="text-sm text-zinc-600">{/* A note: */}

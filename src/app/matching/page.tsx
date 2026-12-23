@@ -39,7 +39,7 @@ type Shortlist = { // One tutor on the shortlist:
   sibling_names: string | null; // the siblings' names,
   times: number; // how many times suit,
   preferred_times: number; // how many of those are preferred,
-  in_person_times: number; // how many are in person,
+  in_person_times: number; // how many are in-person,
   best_weekday: number | null; // the best time's day,
   best_start: string | null; // start,
   best_end: string | null; // end,
@@ -491,7 +491,7 @@ async function StudentPanel({ studentId, subject, stage, nextHref }: { studentId
                       {t.preferred_times > 0 ? ` (${t.preferred_times} preferred)` : ""}{/* and how many are preferred. */}
                     </li> // End of the reason.
                   )}{/* End of this part. */}
-                  {t.in_person_times > 0 && <li>✓ In person available</li>}{/* in person (if so), */}
+                  {t.in_person_times > 0 && <li>✓ In-person available</li>}{/* in-person (if so), */}
                   {t.learning_support && <li>✓ Learning support experience</li>}{/* learning support experience (if so). */}
                 </ul>{/* End of the reasons. */}
                 {t.at_max && ( // If at their limit:
@@ -741,8 +741,8 @@ type FillRow = { // A row:
   best_weekday: number; // the best day (1 = Monday),
   best_start: string; // the best start time,
   best_end: string; // the best end time,
-  best_delivery: string | null; // online or in person,
-  best_library_name: string | null; // the library (if in person),
+  best_delivery: string | null; // online or in-person,
+  best_library_name: string | null; // the library (if in-person),
   teaches_sibling: boolean; // whether the tutor already teaches a sibling,
   at_max: boolean; // whether this would take the tutor past their weekly maximum.
 }; // End of FillRow.

@@ -80,11 +80,13 @@ Where: **Sessions**, then **Overview**.
 
 After each session, your tutor writes a short note with what went well, the next step, and one small thing to try at home. The **Progress** page also shows your child's goals, skills and roadmap.
 
+Each child also has their own item in the side menu, for example **John's learning**, with their updates, steps for this week, tutors and a link to their progress page.
+
 You can tell the tutor how it went, and share school reports or marked work.
 
 Why: Research shows parents help most by talking with their child about their learning and supporting good habits at home. The tip for home and the roadmap are made for exactly that.
 
-Where: **Your children**, then **Progress** next to your child.
+Where: your child's item in the side menu, for example **John's learning**, or **Your children**, then **Progress** next to your child.
 
 ## Billing
 

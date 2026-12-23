@@ -121,6 +121,7 @@ const PAGE_HELP: Record<string, HelpRef[]> = { // menu item id -> help:
   // Parent dashboard sections.
   children: [{ part: "your-children" }], // Your children: the whole part.
   add: [{ part: "your-children", tasks: ["add a child", "after you add"] }], // Add a child: adding one, and what happens next.
+  "child-learning": [{ part: "your-children", tasks: ["learning"] }], // A child's learning page ("John's learning", Carla 21 Dec 2026): the task about it.
 
   // Student dashboard section.
   learning: [{ part: "your-learning" }], // Your learning: the whole part.
@@ -143,7 +144,8 @@ export function helpParts(guide: Guide, menuItem: string): GuidePart[] { // Take
       const tasks = part.tasks.filter((t) => ref.tasks!.some((w) => t.title.toLowerCase().includes(w))); // only the tasks whose heading has one of the words,
       return tasks.length ? [{ ...part, blocks: [], tasks }] : []; // shown without the part's intro (which is about the whole part), or skipped if none match.
     }); // End of the pieces.
-  const found = pick(PAGE_HELP[menuItem] ?? []); // The help for this page.
+  const key = menuItem.startsWith("child-learning-") ? "child-learning" : menuItem; // A child's learning item carries the child's id, so it uses the shared "child-learning" help.
+  const found = pick(PAGE_HELP[key] ?? []); // The help for this page.
   return found.length ? found : pick(FALLBACK).slice(0, 1); // That help, or the guide's welcome part.
 } // End of helpParts.
 
