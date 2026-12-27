@@ -40,7 +40,7 @@ Where: **Home**, or **Overview** at the top of the side menu.
 
 ## Your child safety checks
 
-Add your Working with Children Check, RRHAN-EC training and first aid, with a copy of each card or certificate. CLG checks them and confirms them.
+Add your Working with Children Check, RRHAN-EC training (for South Australian students; Victorian students need Victoria's mandatory child safety training instead) and first aid, with a copy of each card or certificate. CLG checks them and confirms them.
 
 Why: The law requires a current check for the state each student lives in. CLG can only match you with students, and only shows you their sessions, while your checks are confirmed and in date. You will get reminders before one runs out.
 

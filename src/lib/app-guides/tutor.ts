@@ -78,8 +78,8 @@ CLG can only match you with students, and show you their sessions, while your ch
 
 ### Add or renew a child safety check
 1. In the side menu, choose **Child safety checks**.
-2. Under **Add or renew a check**, choose the check (for example Working with Children Check, RRHAN-EC training or first aid).
-3. Enter the card or certificate number (not needed for RRHAN-EC or first aid), the date it was done or issued, and the expiry date for a working with children card.
+2. Under **Add or renew a check**, choose the check (for example Working with Children Check, RRHAN-EC training, Victoria's mandatory child safety training or first aid). RRHAN-EC is needed for South Australian students, and Victoria's training for Victorian students.
+3. Enter the card or certificate number (not needed for training or first aid), the date it was done or issued, and the expiry date for a working with children card.
 4. Add a copy: a PDF or a clear photo of the whole card or certificate. Only you and CLG admins can open it.
 5. Choose **Send to CLG**. CLG checks it against the official record and confirms it.
 

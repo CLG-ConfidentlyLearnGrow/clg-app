@@ -122,7 +122,7 @@ export function ApplyForm({ started }: { started: string }) {
 
       <SubHeading>Child safety checks</SubHeading>{/* The checks part: */}
       <p className="text-sm text-zinc-600">{/* a note: */}
-        Everyone who tutors with CLG needs a current Working with Children Check and RRHAN-EC training before working with students. First aid is encouraged. If you do not have these yet, you can still apply: we will help you get them.{/* what's needed, and that they can still apply. */}
+        Everyone who tutors with CLG needs a current Working with Children Check before working with students. For South Australian students (all CLG students today), tutors also need RRHAN-EC training, and for Victorian students, Victoria&apos;s mandatory child safety training. First aid is encouraged. If you do not have these yet, you can still apply: we will help you get them.{/* what's needed, and that they can still apply. */}
       </p>{/* End of the note. */}
       <Select label="Working with Children Check" name="wwcc_status" required value={wwcc} onChange={(e) => setWwcc(e.target.value)}>{/* The check answer: */}
         {WWCC_STATUSES.map((s) => <option key={s} value={s}>{WWCC_STATUS_NAMES[s]}</option>)}{/* each choice. */}

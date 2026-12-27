@@ -30,6 +30,7 @@ export const CHECK_KINDS = [
   "ochre_card_nt", // NT Ochre Card.
   "rrhan_ec_fundamentals", // SA mandatory reporting training, part 1.
   "rrhan_ec_masterclass", // SA mandatory reporting training, part 2.
+  "vic_wwc_training", // VIC mandatory child safety training for Working with Children Check holders (since 19 Oct 2026).
   "police_check", // Optional national police check.
   "first_aid", // Optional first aid certificate.
 ] as const; // "as const" keeps the exact codes for type checking.
@@ -48,6 +49,7 @@ export const CHECK_NAMES: Record<CheckKind, string> = {
   ochre_card_nt: "NT Working with Children Clearance (Ochre Card)", // Shown name for ochre_card_nt.
   rrhan_ec_fundamentals: "RRHAN-EC Fundamentals", // Shown name for the Fundamentals course.
   rrhan_ec_masterclass: "RRHAN-EC Masterclass", // Shown name for the Masterclass course.
+  vic_wwc_training: "VIC mandatory child safety training (Working with Children Check)", // Shown name for Victoria's training.
   police_check: "National police check (optional, valid 5 years from issue)", // Shown name for the police check.
   first_aid: "First aid certificate (optional)", // Shown name for first aid.
 }; // End of the check names.
@@ -55,7 +57,7 @@ export const CHECK_NAMES: Record<CheckKind, string> = {
 // Screening checks carry a card or registration number; training and
 // first aid certificates do not need one.
 export const NEEDS_REFERENCE: ReadonlySet<CheckKind> = new Set(
-  CHECK_KINDS.filter((k) => !k.startsWith("rrhan") && k !== "first_aid"), // Every check except RRHAN-EC courses and first aid.
+  CHECK_KINDS.filter((k) => !k.startsWith("rrhan") && k !== "vic_wwc_training" && k !== "first_aid"), // Every check except training courses (RRHAN-EC, Victoria's training) and first aid.
 ); // End of the needs-a-number list.
 
 // Turns a check code into its shown name, or shows the code if unknown.

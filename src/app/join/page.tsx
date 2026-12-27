@@ -76,7 +76,7 @@ export default async function JoinPage({ searchParams }: PageProps<"/join">) {
           CLG has invited <strong>{invite.email}</strong> to join as {roleWords}. Enter your first and last name and choose a password to
           finish. Next, you will set up two-step login with an authenticator app.{/* who was invited, and what happens next, */}
           {invite.role === "tutor" && // for tutors:
-            " Then add your checks (Working with Children Check, RRHAN-EC and first aid) on your dashboard. CLG confirms them before you are matched with students."}{/* also about adding their checks. */}
+            " Then add your checks (Working with Children Check, RRHAN-EC training for South Australian students, and first aid) on your dashboard. CLG confirms them before you are matched with students."}{/* also about adding their checks. */}
         </p>{/* End of the line. */}
         <ActionForm action={joinAsStaff} submitLabel="Join CLG">{/* A form that creates the account: */}
           <input type="hidden" name="t" value={token} />{/* the link's code (hidden), */}

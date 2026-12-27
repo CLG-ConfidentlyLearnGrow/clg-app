@@ -11,6 +11,7 @@ const CHECK_LIFE_YEARS: Partial<Record<CheckKind, number>> = {
   rrhan_ec_fundamentals: 3, // RRHAN-EC Fundamentals lasts 3 years.
   rrhan_ec_masterclass: 3, // RRHAN-EC Masterclass lasts 3 years.
   first_aid: 3, // A first aid certificate lasts 3 years.
+  vic_wwc_training: 5, // Victoria's child safety training lasts until the card is renewed (5 years).
 }; // End of the list of check lives.
 
 // Works out a check's expiry and spots common mistakes, in plain words.

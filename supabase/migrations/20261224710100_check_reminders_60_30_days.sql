@@ -84,6 +84,7 @@ begin -- start of the job
       when 'ochre_card_nt' then 'NT Working with Children Clearance (Ochre Card)' -- the Northern Territory
       when 'rrhan_ec_fundamentals' then 'RRHAN-EC Fundamentals' -- RRHAN-EC Fundamentals
       when 'rrhan_ec_masterclass' then 'RRHAN-EC Masterclass' -- RRHAN-EC Masterclass
+      when 'vic_wwc_training' then 'VIC mandatory child safety training' -- Victoria's training (added 27 Dec 2026)
       when 'police_check' then 'police check' -- police check
       when 'first_aid' then 'first aid certificate' -- first aid
       else replace(r.kind::text, '_', ' ') -- any newer kind: its code with spaces

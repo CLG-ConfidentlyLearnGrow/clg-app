@@ -5,11 +5,19 @@
 
 select tests.claims(null); -- Signs out, so no one is signed in.
 
--- RRHAN-EC is needed in every state.
-select tests.eq((select count(distinct state) from public.check_requirements -- Checks RRHAN-EC Fundamentals is needed in all 8 states:
-  where kind = 'rrhan_ec_fundamentals' and basis = 'student_state'), 8, 'RRHAN-EC Fundamentals in all 8 states'); -- (counts the states that list it).
-select tests.eq((select count(distinct state) from public.check_requirements -- Checks RRHAN-EC Masterclass is needed in all 8 states:
-  where kind = 'rrhan_ec_masterclass' and basis = 'student_state'), 8, 'RRHAN-EC Masterclass in all 8 states'); -- (counts the states that list it).
+-- Training follows each state's own rules (27 Dec 2026): RRHAN-EC only for
+-- South Australian students, Victoria's training only for Victorian students.
+select tests.eq((select count(*)::int from public.check_requirements -- Checks the training is listed for its own state:
+  where kind = 'rrhan_ec_fundamentals' and basis = 'student_state' and state = 'SA'), 1, 'RRHAN-EC Fundamentals only for SA students'); -- (it is listed there).
+select tests.eq((select count(*)::int from public.check_requirements where kind = 'rrhan_ec_fundamentals' and basis = 'student_state' and state <> 'SA'), 0, 'rrhan_ec_fundamentals not needed in other states'); -- Checks no other state lists it.
+select tests.eq((select count(*)::int from public.check_requirements -- Checks the training is listed for its own state:
+  where kind = 'rrhan_ec_masterclass' and basis = 'student_state' and state = 'SA'), 1, 'RRHAN-EC Masterclass only for SA students'); -- (it is listed there).
+select tests.eq((select count(*)::int from public.check_requirements where kind = 'rrhan_ec_masterclass' and basis = 'student_state' and state <> 'SA'), 0, 'rrhan_ec_masterclass not needed in other states'); -- Checks no other state lists it.
+select tests.eq((select count(*)::int from public.check_requirements -- Checks the training is listed for its own state:
+  where kind = 'vic_wwc_training' and basis = 'student_state' and state = 'VIC'), 1, 'Victoria training only for VIC students'); -- (it is listed there).
+select tests.eq((select count(*)::int from public.check_requirements where kind = 'vic_wwc_training' and basis = 'student_state' and state <> 'VIC'), 0, 'vic_wwc_training not needed in other states'); -- Checks no other state lists it.
+select tests.eq((select count(*)::int from public.check_requirements -- Checks every state still needs its own working with children check:
+  where basis = 'student_state' and kind::text not in ('rrhan_ec_fundamentals', 'rrhan_ec_masterclass', 'vic_wwc_training')), 8, 'each state still needs its own card'); -- (one card per state).
 
 -- Expiry from the date done, for training with a set life.
 insert into public.tutor_checks (tutor_id, kind, completed_on) values -- Adds a first aid certificate for tutor T1:
@@ -20,6 +28,12 @@ select tests.eq((select (expires_on = (current_date - 10 + interval '3 years')::
 select tests.fails($$insert into public.tutor_checks (tutor_id, kind, reference, completed_on) values ('00000000-0000-0000-0000-000000000011', 'wwcc_sa', 'X1', current_date - 10)$$, 'a card needs its expiry date'); -- Checks this is refused: a card needs its expiry date.
 select tests.fails($$insert into public.tutor_checks (tutor_id, kind) values ('00000000-0000-0000-0000-000000000011', 'first_aid')$$, 'no dates at all'); -- Checks this is refused: no dates at all.
 delete from public.tutor_checks where id = :'fa'; -- Removes it.
+insert into public.tutor_checks (tutor_id, kind, completed_on) values -- Adds Victoria's child safety training for tutor T1:
+  ('00000000-0000-0000-0000-000000000011', 'vic_wwc_training', current_date - 10) -- (done 10 days ago, no expiry)
+-- and keeps its id as vt.
+returning id as vt \gset
+select tests.eq((select (expires_on = (current_date - 10 + interval '5 years')::date)::int from public.tutor_checks where id = :'vt'), 1, 'Victoria training: 5 years from the date done'); -- Checks: Victoria training lasts 5 years.
+delete from public.tutor_checks where id = :'vt'; -- Removes it.
 
 -- A verified check expiring in 50 days: one reminder now, another at 30 days.
 update public.tutor_profiles set active = true where account_id = '00000000-0000-0000-0000-000000000011'; -- Makes tutor T1 active.
