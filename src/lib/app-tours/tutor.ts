@@ -66,7 +66,7 @@ Where: **Sessions**, then **Overview**.
 
 From 30 minutes before, choose **Sign on**. For online sessions, choose **Join** to open Teams. Afterwards, mark each session **Done** or **No-show**.
 
-If a student has not arrived, wait 15 minutes after the start before choosing **No-show**.
+If a student has not arrived, wait 15 minutes after the start before choosing **No-show**. You must be signed on to record a no-show.
 
 Why: Signing on and marking sessions is what records that the session happened, which drives your pay and the family's invoice.
 

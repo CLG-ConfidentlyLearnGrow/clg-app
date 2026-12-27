@@ -309,6 +309,9 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
       r as { signed_on_at: string | null; tutor_end_at: string | null; times_confirmed_at: string | null }, // and its details.
     ]), // (end of the list)
   ); // End of signOf.
+  // The tutor's late-cancelled sessions they can sign on to now, to do set work for full pay (Carla, 27 Dec 2026).
+  const setWorkRes = isTutor ? await supabase.rpc("my_set_work_sign_ons") : null; // Asks the database (tutors only).
+  const setWorkSignOns = new Set(((setWorkRes?.data ?? []) as unknown[]).map(String)); // The session ids.
   // Who has approved each request (an offer from CLG needs the tutor and the family).
   const requestedIds = bookings.filter((b) => b.status === "requested").map((b) => b.id); // Bookings waiting for approval.
   const approvalsRes = requestedIds.length // If any, reads:
@@ -603,7 +606,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
                         · {s.student_name} · {s.subject}{/* the student and subject. */}
                       </span>{/* End of the grey part. */}
                     </span>{/* End of the group. */}
-                    <OutcomeForm id={s.id} />{/* the done or no-show form. */}
+                    <OutcomeForm id={s.id} signedOn={Boolean(signOf.get(s.id)?.signed_on_at)} />{/* the done or no-show form (no-show only once signed on). */}
                   </li> // End of the row.
                 ))}{/* End of the loop. */}
               </ul>{/* End of the list. */}
@@ -721,10 +724,21 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
                         )}{/* End of this part. */}
                       </span> // End of the actions.
                     ) : ( // otherwise:
-                      <span className="rounded-full bg-zinc-100 px-3 py-0.5 text-xs text-zinc-600">{/* a grey tag: */}
-                        {SESSION_STATUS_NAMES[s.status] ?? s.status}{/* its status, */}
-                        {s.cancelled_by_role && ` by ${s.cancelled_by_role === "admin" ? "CLG" : s.cancelled_by_role}`}{/* and who cancelled it (if anyone). */}
-                      </span> // End of the tag.
+                      <span className="flex flex-wrap items-center gap-3">{/* a row: */}
+                        <span className="rounded-full bg-zinc-100 px-3 py-0.5 text-xs text-zinc-600">{/* a grey tag: */}
+                          {SESSION_STATUS_NAMES[s.status] ?? s.status}{/* its status, */}
+                          {s.cancelled_by_role && ` by ${s.cancelled_by_role === "admin" ? "CLG" : s.cancelled_by_role}`}{/* and who cancelled it (if anyone). */}
+                        </span>{/* End of the tag. */}
+                        {isTutor && s.tutor_id === viewer.id && s.status === "cancelled" && signOf.get(s.id)?.signed_on_at && ( // the tutor signed on to this late cancel:
+                          <span className="rounded-full bg-teal-50 px-3 py-0.5 text-xs text-teal-900">Signed on for set work</span> // says so.
+                        )}{/* End of this part. */}
+                        {isTutor && setWorkSignOns.has(s.id) && ( // a late cancel the tutor can sign on to now (Carla, 27 Dec 2026):
+                          <span className="flex flex-wrap items-center gap-2">{/* a group: */}
+                            <span className="text-xs text-zinc-700">Cancelled under 2 hr: sign on and do set work for full pay, or leave it for 50%.</span>{/* the choice, */}
+                            <SignOnForm id={s.id} atLibrary={false} />{/* and the sign-on button (no location check: set work can be done anywhere). */}
+                          </span> // End of the group.
+                        )}{/* End of this part. */}
+                      </span> // End of the row.
                     )}{/* End of this part. */}
                   </li> // End of the row.
                 ))}{/* End of the loop. */}

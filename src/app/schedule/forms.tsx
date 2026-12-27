@@ -877,7 +877,7 @@ export function MoveWithdrawForm({ offerId }: { offerId: string }) { // (takes t
 } // End of MoveWithdrawForm.
 
 // The tutor records a session as done or a no-show.
-export function OutcomeForm({ id }: { id: string }) { // (takes the session)
+export function OutcomeForm({ id, signedOn }: { id: string; signedOn: boolean }) { // (takes the session, and whether the tutor signed on: a no-show needs sign-on, Carla 27 Dec 2026)
   return ( // Shows:
     <ButtonsForm action={recordOutcome}>{/* a form with its own buttons, sending to recordOutcome: */}
       {(pending) => ( // given whether it's sending:
@@ -886,9 +886,13 @@ export function OutcomeForm({ id }: { id: string }) { // (takes the session)
           <BusyButton type="submit" name="outcome" value="completed" disabled={pending} className={quietButton}>{/* a quiet "Done" button: */}
             Done{/* "Done". */}
           </BusyButton>{/* (end of the button) */}
-          <BusyButton type="submit" name="outcome" value="no_show" disabled={pending} className={quietButton}>{/* a quiet "No-show" button: */}
-            No-show{/* "No-show". */}
-          </BusyButton>{/* (end of the button) */}
+          {signedOn ? ( // signed on:
+            <BusyButton type="submit" name="outcome" value="no_show" disabled={pending} className={quietButton}>{/* a quiet "No-show" button: */}
+              No-show{/* "No-show". */}
+            </BusyButton> // (end of the button)
+          ) : ( // not signed on:
+            <span className="self-center text-xs text-zinc-600">To record a no-show, sign on first. If you could not, contact CLG.</span> // says how.
+          )}{/* End of the no-show part. */}
         </div> // End of the block.
       )}{/* End of this part. */}
     </ButtonsForm> // End of the form.
