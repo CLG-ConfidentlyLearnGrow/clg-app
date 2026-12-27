@@ -49,10 +49,15 @@ export async function DashboardFrame({
   items?: Section[]; // smaller sections are an optional list,
   children: ReactNode; // contents can be anything shown.
 }) { // End of the settings.
-  const menu = await getDashboardMenu(role, roles); // The dashboard's side menu.
+  // The side menu, the first-time tour and the admin level do not depend on
+  // each other, so all three are asked for at the same time (27 Dec 2026 clean-up).
+  const [menu, tour, level] = await Promise.all([ // Asks for three things at once:
+    getDashboardMenu(role, roles), // the dashboard's side menu,
+    firstTimeTour(role), // the first-time tour, if this dashboard's tour has not been seen yet (otherwise nothing),
+    role === "admin" ? getAdminLevel() : null, // and the admin's level (only the admin dashboard needs it).
+  ]); // End of the three.
   const sections = menu.map((s) => (s.id === current && items ? { ...s, items, countsInside: true } : s)); // The open item gets the page's own smaller sections, with their up-to-date numbers (which then carry all of its numbers).
-  const tour = await firstTimeTour(role); // The first-time tour, if this dashboard's tour hasn't been seen yet (otherwise nothing).
-  const guideId = ownGuide(role, role === "admin" ? await getAdminLevel() : null); // This dashboard's App guide (none for an admin without a level).
+  const guideId = ownGuide(role, level); // This dashboard's App guide (none for an admin without a level).
   const open = sections.find((s) => s.id === current); // The open menu item (for its name and the guide's address).
   const help = guideId && current !== "guide" ? pageHelp(guideId, current) : null; // The guide steps for this page (not on the App guide page itself, which already shows them all).
   const guideHref = sections.find((s) => s.id === "guide")?.href ?? `/guide?as=${role}`; // The address of the whole App guide for this dashboard.

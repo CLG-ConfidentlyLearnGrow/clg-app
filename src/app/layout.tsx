@@ -35,12 +35,14 @@ export const viewport: Viewport = { // Screen settings:
 }; // End of the screen settings.
 
 export default async function RootLayout({ children }: LayoutProps<"/">) { // The frame itself, wrapped around each page.
-  const viewer = await getViewer(); // The signed-in person (or nobody).
-  const counts = viewer ? await getToDoCounts(viewer.roles) : undefined; // The to-do numbers (for the Child safety button in the top bar).
+  // The signed-in person and the quote of the month do not depend on each
+  // other, so both are asked for at the same time (one less wait on every
+  // page; 27 Dec 2026 clean-up).
+  const [viewer, { month: monthQuote }] = await Promise.all([getViewer(), getTodayQuotes()]); // The signed-in person (or nobody), and the quote of the month for the loading screen (Carla, 22 Nov 2026).
+  const counts = viewer ? await getToDoCounts(viewer.roles) : undefined; // The to-do numbers (for the Child safety button in the top bar), which need the person's roles first.
   const newConcerns = counts?.get("safety", "concerns"); // New child safety concerns sent to this person (only the officer and deputy ever have any).
   const newFlags = counts?.get("safety", "word_flags"); // Flagged words not yet reviewed (only the officer and deputy ever have any).
   const helpUnread = counts?.get("help", "unread"); // The person's help chats with a reply they have not read yet.
-  const { month: monthQuote } = await getTodayQuotes(); // The quote of the month, for the loading screen (Carla, 22 Nov 2026).
   return ( // Shows:
     <html lang="en-AU" className={`${poppins.variable} h-full antialiased`}>{/* the whole page, in Australian English, with the font, */}
       <body className="flex min-h-full flex-col bg-cream font-sans text-charcoal">{/* the page body in the brand colours, */}
