@@ -110,6 +110,31 @@ iframe {
   }
 }
 
+/* File pickers look like buttons (Carla, 27 Dec 2026). Browsers show the
+   "Choose File" part of a file picker as plain grey text, so people could
+   not tell it was a button. This gives that part, on every file picker in
+   the app, the same outlined bronze look as CLG's other outlined buttons. */
+@layer base {
+  input[type="file"]::file-selector-button { /* The "Choose File" part of every file picker: */
+    margin-right: 0.75rem; /* a gap before the "No file chosen" words, */
+    border: 1px solid var(--color-teal-700); /* a bronze outline, like CLG's other outlined buttons, */
+    border-radius: 9999px; /* round ends, like every CLG button, */
+    background-color: #fff; /* a white inside, so it stands out on the cream page, */
+    padding: 0.5rem 1rem; /* room around the words, so it is easy to press, */
+    color: var(--color-teal-800); /* deep bronze words (passes the contrast minimum), */
+    font: inherit; /* the app's Poppins font at the field's size, */
+    font-weight: 500; /* slightly bold, like other button labels, */
+    cursor: pointer; /* a pointing hand on hover, so it reads as clickable, */
+    transition: background-color 150ms; /* and a quick, gentle colour change on hover. */
+  } /* End of the file picker button. */
+  input[type="file"]:not(:disabled)::file-selector-button:hover { /* While the mouse is over it: */
+    background-color: var(--color-teal-50); /* a pale bronze fill, like other outlined buttons. */
+  } /* End of the hover look. */
+  input[type="file"]:not(:disabled) { /* The whole file picker (button and file name): */
+    cursor: pointer; /* shows the pointing hand too, because clicking anywhere on it opens the picker. */
+  } /* End of the whole picker. */
+}
+
 /* Pressed look (Carla, 16 Nov 2026): every button, link, tab and "Show /
    Hide" title shows it has been pressed the moment it is clicked or tapped.
    It goes in slightly (shrinks a touch), darkens, and gets a soft bronze

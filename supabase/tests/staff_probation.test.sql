@@ -1,10 +1,11 @@
--- Summary: tests for staff probation tracking (Carla, 20 Nov 2026):
+-- Summary: tests for staff probation tracking (Carla, 20 Nov 2026; always
+-- 3 months from 27 Dec 2026):
 --   1. the daily run sets up probation records for new tutors and admin
 --      staff (never the owner);
---   2. a tutor is due at 30 completed sessions if that comes before 3 months,
---      and the owner is reminded once;
---   3. admin staff are due at 40 approved hours (one full-time work week);
---   4. anyone is due at 3 months if the target has not been reached;
+--   2. a tutor is NOT due early, however many sessions they complete; the
+--      sessions still show as progress;
+--   3. admin staff are NOT due early, however many hours they work;
+--   4. anyone is due at 3 months, and the owner is reminded once;
 --   5. the owner records passed, extended or ended, and an extension
 --      reminds again on the new date;
 --   6. only the owner can see or change probation records.
@@ -16,10 +17,8 @@
 \set QUIET on
 -- Starts a transaction so nothing here is kept.
 begin;
--- Runs the update again: it must be safe to run twice.
-\ir ../migrations/20261123400100_staff_probation.sql
--- (admin probation changed to 40 hours)
-\ir ../migrations/20261123700100_probation_admin_40_hours.sql
+-- Runs the latest probation update again: it must be safe to run twice.
+\ir ../migrations/20261227800100_probation_three_months_only.sql
 
 -- Keeps today and Cara's student id.
 select private.billing_today() as today, (select id from public.students where full_name = 'Cara One') as cara \gset
@@ -39,13 +38,7 @@ select tests.claims(null); -- clears who is signed in (acts as the daily run)
 select tests.eq(public.staff_probation_daily(), 0, 'nobody is due on the first run'); -- runs the daily step
 select tests.eq((select count(*) from public.staff_probations where account_id = '00000000-0000-0000-0000-000000000011' and kind = 'tutor'), 1::bigint, 'a new tutor gets a record'); -- T1
 select tests.eq((select count(*) from public.staff_probations where account_id = '00000000-0000-0000-0000-0000000000b0' and kind = 'admin'), 1::bigint, 'new admin staff get a record'); -- Sam
-select tests.eq((select target from public.staff_probations where account_id = '00000000-0000-0000-0000-0000000000b0' and kind = 'admin'), 40, 'admin staff need 40 hours (one full-time week)'); -- Sam's target
-select tests.eq((select target from public.staff_probations where account_id = '00000000-0000-0000-0000-000000000011' and kind = 'tutor'), 30, 'tutors still need 30 sessions'); -- T1's target
--- An admin record still at the old 30 hours moves to 40 when the change is run.
-update public.staff_probations set target = 30 where account_id = '00000000-0000-0000-0000-0000000000b0'; -- pretends Sam's record is from before the change
-\ir ../migrations/20261123700100_probation_admin_40_hours.sql
-select tests.eq((select target from public.staff_probations where account_id = '00000000-0000-0000-0000-0000000000b0'), 40, 'old admin records move to 40 hours'); -- moved
-select tests.eq((select target from public.staff_probations where account_id = '00000000-0000-0000-0000-000000000011'), 30, 'tutor records are not changed'); -- unchanged
+select tests.eq((select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'staff_probations' and column_name = 'target'), 0::bigint, 'records no longer hold a sessions or hours target'); -- the early-finish number is gone
 select tests.eq((select count(*) from public.staff_probations where account_id = '00000000-0000-0000-0000-000000000012'), 0::bigint, 'someone who started a year ago is not set up'); -- T2
 select tests.eq((select count(*) from public.staff_probations where account_id = '00000000-0000-0000-0000-0000000000a0'), 0::bigint, 'the owner is never set up'); -- the owner
 select public.staff_probation_daily() as again \gset
@@ -53,57 +46,43 @@ select public.staff_probation_daily() as again \gset
 select tests.eq((select count(*) from public.staff_probations), 2::bigint, 'running again adds no duplicates'); -- still two
 
 -- ---------------------------------------------------------------------------
--- 2. A tutor reaching 30 sessions before 3 months
+-- 2. A tutor with many sessions is not due early
 -- ---------------------------------------------------------------------------
--- 29 completed sessions, one a day from 35 days ago, plus one cancelled.
+-- 35 completed sessions, one a day from 36 days ago, plus one cancelled.
 insert into public.sessions (student_id, tutor_id, subject, level_kind, delivery, starts_at, ends_at, status) -- the sessions:
 select :'cara', '00000000-0000-0000-0000-000000000011', 'General Maths', 'school', 'online', -- T1 with Cara, online,
        ((:'today'::date - 36 + g) + time '10:00') at time zone 'Australia/Adelaide', -- 10am each day,
        ((:'today'::date - 36 + g) + time '11:00') at time zone 'Australia/Adelaide', -- to 11am,
        'completed' -- completed
-from generate_series(1, 29) g; -- 29 days in a row
+from generate_series(1, 35) g; -- 35 days in a row
 insert into public.sessions (student_id, tutor_id, subject, level_kind, delivery, starts_at, ends_at, status, cancelled_at) -- a cancelled session (does not count):
 values (:'cara', '00000000-0000-0000-0000-000000000011', 'General Maths', 'school', 'online', ((:'today'::date - 5) + time '15:00') at time zone 'Australia/Adelaide', ((:'today'::date - 5) + time '16:00') at time zone 'Australia/Adelaide', 'cancelled', now()); -- 5 days ago
 select tests.claims('00000000-0000-0000-0000-0000000000a0', 'aal2'); -- signs in as the owner
 set role authenticated; -- as a signed-in person, so the access rules apply
-select tests.eq((select done from public.staff_probation_list() where account_id = '00000000-0000-0000-0000-000000000011')::bigint, 29, 'counts completed sessions only'); -- 29 so far
-select tests.eq((select (state = 'on_track')::int from public.staff_probation_list() where account_id = '00000000-0000-0000-0000-000000000011'), 1, 'not due at 29 sessions and 40 days'); -- not yet
-reset role; -- back to the test runner
--- The 30th session, 3 days ago.
-insert into public.sessions (student_id, tutor_id, subject, level_kind, delivery, starts_at, ends_at, status) -- one more:
-values (:'cara', '00000000-0000-0000-0000-000000000011', 'General Maths', 'school', 'online', ((:'today'::date - 3) + time '15:00') at time zone 'Australia/Adelaide', ((:'today'::date - 3) + time '16:00') at time zone 'Australia/Adelaide', 'completed'); -- completed
-select tests.claims('00000000-0000-0000-0000-0000000000a0', 'aal2'); -- signs in as the owner
-set role authenticated; -- as a signed-in person
-select tests.eq((select (state = 'due')::int from public.staff_probation_list() where account_id = '00000000-0000-0000-0000-000000000011'), 1, 'due at 30 sessions'); -- due now
-select tests.eq((select due_on - :'today'::date from public.staff_probation_list() where account_id = '00000000-0000-0000-0000-000000000011'), -3, 'due on the day of the 30th session'); -- 3 days ago
-select tests.eq(public.staff_probation_due_count(), 1, 'one due for the side menu'); -- the menu number
+select tests.eq((select done from public.staff_probation_list() where account_id = '00000000-0000-0000-0000-000000000011')::bigint, 35, 'counts completed sessions only'); -- 35 so far
+select tests.eq((select (state = 'on_track')::int from public.staff_probation_list() where account_id = '00000000-0000-0000-0000-000000000011'), 1, 'not due after 35 sessions in 40 days'); -- not early
+select tests.eq((select (due_on = (:'today'::date - 40 + interval '3 months')::date)::int from public.staff_probation_list() where account_id = '00000000-0000-0000-0000-000000000011'), 1, 'due exactly 3 months after starting'); -- the 3-month date
+select tests.eq(public.staff_probation_due_count(), 0, 'nobody due for the side menu'); -- the menu number
 reset role; -- back to the test runner
 select tests.claims(null); -- acts as the daily run
-select tests.eq(public.staff_probation_daily(), 1, 'one reminder sent'); -- the daily step
-select tests.eq((select count(*) from public.session_notices where account_id = '00000000-0000-0000-0000-0000000000a0' and title = 'Probation review due: Tess Tutor' and body like '%reached 30 sessions%'), 1::bigint, 'the owner is told why'); -- the owner's notice
-select tests.eq((select count(*) from public.session_notices where account_id = '00000000-0000-0000-0000-0000000000b0' and title like 'Probation review due%'), 0::bigint, 'operations admins are not told'); -- not Sam
-select tests.eq(public.staff_probation_daily(), 0, 'running again sends nothing'); -- once only
-select tests.eq((select count(*) from public.session_notices where title = 'Probation review due: Tess Tutor'), 1::bigint, 'the owner is told only once'); -- no second notice
+select tests.eq(public.staff_probation_daily(), 0, 'no early reminder for sessions'); -- nothing sent
 
 -- ---------------------------------------------------------------------------
--- 3. Admin staff reaching 40 hours
+-- 3. Admin staff with many hours are not due early
 -- ---------------------------------------------------------------------------
--- 39 approved hours, plus 1 hour still waiting for approval (not counted).
+-- 50 approved hours, plus 1 hour still waiting for approval (not counted).
 insert into public.billing_hour_logs (account_id, work_date, minutes, note, status) values -- Sam's hours:
   ('00000000-0000-0000-0000-0000000000b0', :'today'::date - 15, 600, 'Office work', 'approved'), -- 10 hours
+  ('00000000-0000-0000-0000-0000000000b0', :'today'::date - 12, 600, 'Office work', 'approved'), -- 10 hours
   ('00000000-0000-0000-0000-0000000000b0', :'today'::date - 10, 600, 'Office work', 'approved'), -- 10 hours
   ('00000000-0000-0000-0000-0000000000b0', :'today'::date - 8, 600, 'Office work', 'approved'), -- 10 hours
-  ('00000000-0000-0000-0000-0000000000b0', :'today'::date - 6, 540, 'Office work', 'approved'), -- 9 hours
+  ('00000000-0000-0000-0000-0000000000b0', :'today'::date - 6, 600, 'Office work', 'approved'), -- 10 hours
   ('00000000-0000-0000-0000-0000000000b0', :'today'::date - 2, 60, 'Office work', 'submitted'); -- 1 hour, not approved yet
-select tests.claims(null); -- acts as the daily run
-select tests.eq(public.staff_probation_daily(), 0, 'not due at 39 approved hours'); -- nothing yet
-update public.billing_hour_logs set status = 'approved' where account_id = '00000000-0000-0000-0000-0000000000b0' and status = 'submitted'; -- the last hour is approved
-select tests.eq(public.staff_probation_daily(), 1, 'due once 40 hours are approved'); -- reminder sent
-select tests.eq((select count(*) from public.session_notices where title = 'Probation review due: Sam Staff' and body like '%(admin)%reached 40 hours on%'), 1::bigint, 'the admin reminder says 40 hours'); -- the notice
-select tests.eq((select (pr.reached_on - :'today'::date)::bigint from public.staff_probations p, private.staff_probation_progress(p.id) pr where p.account_id = '00000000-0000-0000-0000-0000000000b0'), -2, 'reached on the day the 40th hour was worked'); -- 2 days ago
+select tests.eq(public.staff_probation_daily(), 0, 'not due after 50 approved hours'); -- nothing sent
+select tests.eq((select private.staff_probation_progress(p.id) from public.staff_probations p where p.account_id = '00000000-0000-0000-0000-0000000000b0')::bigint, 50, 'counts approved hours only'); -- 50 so far
 
 -- ---------------------------------------------------------------------------
--- 4. Three months with fewer than 30 sessions
+-- 4. Due at 3 months
 -- ---------------------------------------------------------------------------
 select tests.claims('00000000-0000-0000-0000-0000000000a0', 'aal2'); -- signs in as the owner
 set role authenticated; -- as a signed-in person
@@ -115,7 +94,9 @@ select tests.fails($$select public.staff_probation_start('00000000-0000-0000-000
 reset role; -- back to the test runner
 select tests.claims(null); -- acts as the daily run
 select tests.eq(public.staff_probation_daily(), 1, 'the 3-month reminder is sent'); -- reminder
-select tests.eq((select count(*) from public.session_notices where title like 'Probation review due: %' and body like '%reached 3 months on%'), 1::bigint, 'the reminder says 3 months'); -- the notice
+select tests.eq((select count(*) from public.session_notices where account_id = '00000000-0000-0000-0000-0000000000a0' and title like 'Probation review due: %' and body like '%reached 3 months on%'), 1::bigint, 'the reminder says 3 months'); -- the notice
+select tests.eq((select count(*) from public.session_notices where account_id = '00000000-0000-0000-0000-0000000000b0' and title like 'Probation review due%'), 0::bigint, 'operations admins are not told'); -- not Sam
+select tests.eq(public.staff_probation_daily(), 0, 'running again sends nothing'); -- once only
 
 -- ---------------------------------------------------------------------------
 -- 5. Recording the review
@@ -128,14 +109,14 @@ select tests.eq((select (state = 'due_soon')::int from public.staff_probation_li
 select tests.eq((select (note = 'Needs more sessions first')::int from public.staff_probation_list() where id = :'t2'), 1, 'the note is kept'); -- the note
 select public.staff_probation_decide(id, 'passed') from public.staff_probations where account_id = '00000000-0000-0000-0000-000000000011'; -- T1 passes
 select tests.eq((select (state = 'passed' and decided_at is not null)::int from public.staff_probation_list() where account_id = '00000000-0000-0000-0000-000000000011'), 1, 'marked passed'); -- passed
-select tests.eq(public.staff_probation_due_count(), 1, 'only Sam is still due'); -- the menu number
+select tests.eq(public.staff_probation_due_count(), 0, 'nobody else is due'); -- the menu number (T2 extended, T1 passed, Sam not at 3 months)
 reset role; -- back to the test runner
 -- The extension date arrives: the owner is reminded again.
 update public.staff_probations set extended_to = :'today'::date - 1 where id = :'t2'; -- pretends the week has passed
 select tests.claims(null); -- acts as the daily run
 select tests.eq(public.staff_probation_daily(), 1, 'reminded again on the extended date'); -- reminder
 select tests.eq((select count(*) from public.session_notices where body like '%extended probation ends on%'), 1::bigint, 'the reminder mentions the extension'); -- the notice
-select tests.eq((select count(*) from public.session_notices where title like 'Probation review due: Tess Tutor%'), 1::bigint, 'nobody who passed is reminded again'); -- T1 not again
+select tests.eq((select count(*) from public.session_notices where title like 'Probation review due: Tess Tutor%'), 0::bigint, 'nobody who passed is reminded'); -- T1 not again
 
 -- ---------------------------------------------------------------------------
 -- 6. Only the owner

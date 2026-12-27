@@ -1,7 +1,7 @@
 // Summary: the Staff probation page, for the owner only (Carla, 20 Nov 2026).
-// Tutors finish probation at 3 months or 30 sessions, and admin staff at
-// 3 months or 40 hours (one full-time work week), whichever comes first
-// (Carla changed 30 hours to 40 hours on 22 Nov 2026). This page shows:
+// Probation is always 3 months for tutors and admin staff, however many
+// sessions or hours they work in that time (Carla, 27 Dec 2026). Sessions
+// or hours so far still show, as information for the review. This page shows:
 //   * probations due for review now, with a form to mark each passed,
 //     extended (with a new review date) or ended;
 //   * everyone still on probation, with their progress and due date;
@@ -29,10 +29,8 @@ type Probation = { // Its fields:
   kind: "tutor" | "admin"; // which role,
   started_on: string; // the start date,
   months: number; // how many months it lasts,
-  target: number; // how many sessions or hours end it early,
-  done: number; // sessions or hours so far,
+  done: number; // sessions or hours so far (information only),
   time_ends_on: string; // the day the months are up,
-  reached_on: string | null; // the day the target was reached (if it has been),
   extended_to: string | null; // an extended review date (if any),
   due_on: string; // the day it is due for review,
   state: "on_track" | "due_soon" | "due" | "passed" | "ended"; // where it is up to,
@@ -52,17 +50,16 @@ const STATE_WORDS: Record<Probation["state"], string> = { // state -> words:
   ended: "Ended", // ended.
 }; // End of the words.
 
-// "12 of 30 sessions" or "12.5 of 40 hours".
+// "12 sessions so far" or "12.5 hours so far" (information for the review only).
 function progress(p: Probation): string { // Takes the probation.
   const unit = p.kind === "tutor" ? "sessions" : "hours"; // Sessions for tutors, hours for admin staff.
-  return `${Number(p.done)} of ${p.target} ${unit}`; // The count and the target.
+  return `${Number(p.done)} ${unit} so far`; // The count, with its unit.
 } // End of progress.
 
 // Why it is due (or when it will be), in words.
 function dueWhy(p: Probation): string { // Takes the probation.
   if (p.extended_to) return `Extended to ${shortDate(p.extended_to)}`; // An extension.
-  if (p.reached_on && p.reached_on <= p.time_ends_on) return `Reached ${p.target} ${p.kind === "tutor" ? "sessions" : "hours"} on ${shortDate(p.reached_on)}`; // The target came first.
-  return `${p.months} months on ${shortDate(p.time_ends_on)}`; // The months come first.
+  return `${p.months} months on ${shortDate(p.time_ends_on)}`; // Otherwise the end of the months.
 } // End of dueWhy.
 
 // Shows the page (owner only).
@@ -109,7 +106,7 @@ export default async function ProbationPage() { // The page itself.
   return ( // Shows:
     <DashboardFrame role="admin" roles={viewer.roles} current="probation">{/* the dashboard frame, */}
       <div className="space-y-6">{/* the page's parts, with space between: */}
-        <Card title="Staff probation" description="Tutors finish probation at 3 months or 30 completed sessions, and admin staff at 3 months or 40 approved hours (one full-time work week), whichever comes first. You get an app notice when someone is due for review.">{/* an explanation card: */}
+        <Card title="Staff probation" description="Probation is always 3 months for tutors and admin staff, however many sessions or hours they work in that time. Their sessions or hours so far show as information for the review. You get an app notice when someone is due for review.">{/* an explanation card: */}
           <p className="text-sm">The app sets up a probation by itself for new tutors and admin staff, from the start date on their pay details. Someone who is both a tutor and an admin has a probation for each role.</p>{/* how records are set up, */}
           <p className="mt-2 text-sm">Only you (the owner) can see this page.</p>{/* and who sees it. */}
         </Card>{/* End of the explanation. */}
@@ -153,8 +150,8 @@ export default async function ProbationPage() { // The page itself.
               {staff.map((s) => <option key={s.account_id} value={s.account_id}>{s.full_name}</option>)}{/* then each staff member. */}
             </Select>{/* End of who. */}
             <Select label="Role" name="kind" defaultValue="tutor">{/* which role: */}
-              <option value="tutor">Tutor (3 months or 30 sessions)</option>{/* tutor, */}
-              <option value="admin">Admin (3 months or 40 hours)</option>{/* or admin. */}
+              <option value="tutor">Tutor (3 months)</option>{/* tutor, */}
+              <option value="admin">Admin (3 months)</option>{/* or admin. */}
             </Select>{/* End of the role. */}
             <Field label="Start date" name="started_on" type="date" hint="Leave blank to use the start date on their pay details, or today if there is none." />{/* the start date, */}
             <TextArea label="Private note (optional)" name="note" maxLength={1000} rows={2} />{/* and a note. */}
