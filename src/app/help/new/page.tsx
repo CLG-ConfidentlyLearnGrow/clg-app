@@ -4,6 +4,10 @@
 // matching page's "Ask the family" notice links here as
 // /help/new?student=<id>&item=<missing detail>, which fills in the topic,
 // the child and the title, so the family only has to write their question.
+// The child's details form links here as /help/new?student=<id>&about=moving
+// when a family is moving to another state or territory (Carla's notes,
+// 21 Dec 2026), so CLG can change the child's state and the right child
+// safety rules and tutor checks apply.
 // Only children the person is connected to are offered; the database checks
 // that again when the chat is saved.
 //
@@ -35,8 +39,9 @@ export default async function NewHelpChatPage({ searchParams }: PageProps<"/help
   const item = one(sp.item); // The missing detail from the address, if any.
   const knownItem = student && isMissingItem(item) ? item : undefined; // Used only when it is known and the student is theirs.
   const askedTopic = one(sp.topic); // A topic from the address, if any.
-  const topic = knownItem ? "missing_info" : askedTopic && askedTopic in HELP_TOPICS ? askedTopic : ""; // The topic to start on.
-  const subject = knownItem ? `Question about: ${MISSING_ITEMS[knownItem]}` : ""; // The title to start with.
+  const moving = !knownItem && one(sp.about) === "moving"; // True when the family came from "Moving to another state or territory?".
+  const topic = knownItem ? "missing_info" : moving ? "other" : askedTopic && askedTopic in HELP_TOPICS ? askedTopic : ""; // The topic to start on.
+  const subject = knownItem ? `Question about: ${MISSING_ITEMS[knownItem]}` : moving ? "Moving to another state or territory" : ""; // The title to start with.
 
   return ( // Shows:
     <Page title="Ask CLG a question" intro="Tell us what you need help with. CLG will reply in the app and send you an email when there is a reply.">{/* the page and its explanation: */}
@@ -61,7 +66,7 @@ export default async function NewHelpChatPage({ searchParams }: PageProps<"/help
           )}{/* End of the student part. */}
 
           <Field label="Short title" name="subject" required minLength={3} maxLength={120} defaultValue={subject} hint="For example: Changing session time, or Question about: School." />{/* the title box, */}
-          <TextArea label="Your message" name="body" required maxLength={4000} rows={5} hint={knownItem ? `Ask anything about the ${MISSING_ITEMS[knownItem].toLowerCase()} CLG needs, for example where to add it in the app or why CLG needs it.` : "Write as much as you like. Please do not include medical details here; CLG will ask privately if needed."} />{/* the message box, with help that fits. */}
+          <TextArea label="Your message" name="body" required maxLength={4000} rows={5} hint={knownItem ? `Ask anything about the ${MISSING_ITEMS[knownItem].toLowerCase()} CLG needs, for example where to add it in the app or why CLG needs it.` : moving ? "Tell CLG which state or territory you are moving to, the date of the move, and whether sessions will be in-person or online after it. CLG updates the state in the app, so the right child safety rules and tutor checks apply." : "Write as much as you like. Please do not include medical details here; CLG will ask privately if needed."} />{/* the message box, with help that fits. */}
         </ActionForm>{/* End of the form. */}
       </Card>{/* End of the card. */}
     </Page> // End of the page.

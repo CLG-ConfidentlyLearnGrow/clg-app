@@ -76,7 +76,7 @@ export function CheckForm({ tutors }: { tutors: Option[] }) {
           </option> // (end of the option)
         ))}{/* End of the loop. */}
       </Select>{/* End of the drop-down. */}
-      <Field label="Card, registration or certificate number (not needed for RRHAN-EC)" name="reference" maxLength={100} />{/* The card or certificate number, */}
+      <Field label="Card, registration or certificate number (not needed for training such as RRHAN-EC)" name="reference" maxLength={100} />{/* The card or certificate number, */}
       <Field // the date done:
         label="Completed or issued on" // its label,
         name="completed_on" // its field name,

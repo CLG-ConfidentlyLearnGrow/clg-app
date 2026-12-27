@@ -52,3 +52,23 @@ Anyone using the app (tutors, admins, parents, students 16+) needs one obvious p
 2. Confirm the 45-year keep period for concern records.
 3. Should parents and students see the same wording about mandatory reporting, or a simpler version?
 4. Anonymous concerns are not offered (the policy draft lists this as open).
+
+## Changes from Carla's notes (21 Dec 2026)
+
+What changed:
+
+- **"Is this about someone who works for CLG?" is now a required Yes or No.** Yes opens a search box and a list of CLG workers (tutors and office staff), and up to five can be ticked. "Which child is it about?" is a search box too, and the name and state boxes for a child who is not listed only appear after "Someone not listed" is chosen. The server action checks the answers again (Yes needs at least one person; No must not name anyone).
+- **South Australia is no longer labelled "all CLG students"** in step 2, ready for students in other states.
+- **The CLG Child Safe Policy and the CLG Staff Code of Conduct open as PDFs.** The PDF is made from the wording saved in the app each time (`src/app/policies/[key]/pdf/route.ts`, `src/lib/policy-pdf.ts`), so the final wording from the policy work drops in as soon as the owner saves and approves it. Links in the PDF stay clickable; paragraphs are justified and tables are not (Carla's style rule for official documents).
+- **Deputy Child Safety Officer:** Emma Niven-Aitken. The owner chooses her in "Who receives concerns" on the Child safety page; no code change is needed.
+
+Research behind it:
+
+- Forced-choice questions (a required Yes or No) reduce missed answers compared with optional tick lists, and showing follow-up questions only when they apply ("branching") cuts errors and time on forms (Dillman, Smyth and Christian, *Internet, Phone, Mail and Mixed-Mode Surveys*, 4th ed., 2014). A required answer also means CLG always knows whether a concern is about a worker, which decides who handles it.
+- National Principle 6 (complaint processes are child focused) asks for processes that are easy to use and understood by children, families and staff. A searchable list is quicker than a long tick list once CLG has 20 or more tutors.
+- Keeping one version of each policy (the app's wording) and making the PDF from it avoids old copies being passed around, in line with National Principle 10 (policies and procedures document how the organisation is child safe).
+
+Legal notes:
+
+- **Named, not anonymous (Carla, 21 Dec 2026).** Concerns, feedback and flags from students and families are always under their own name. No Australian law found requires a family-facing anonymous option: National Principle 6 asks for accessible processes, not anonymity, and the Corporations Act whistleblower rules apply to companies and their workers, not to a sole trader's clients. Anyone can still report anonymously to the state child protection line, which the page lists first. The lawyer should confirm this when the policy is reviewed.
+- **Privacy.** No new personal information is collected. The PDF is made for the signed-in person only and is marked "no-store", so shared caches never keep a copy.

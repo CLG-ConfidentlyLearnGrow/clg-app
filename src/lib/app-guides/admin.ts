@@ -339,7 +339,10 @@ const SAFETY = `
 ### Raise a concern
 1. If a child is in danger now, call 000.
 2. Choose **Child safety** (in red, top of every page). Report to the child protection line for the child's state, then tell CLG with the form.
-3. Concerns are confidential. If a concern is about someone at CLG, they never see it.
+3. In the form, answer **Is this about someone who works for CLG?** (Yes or No). If Yes, type a name in the search box and tick each person it is about (up to five).
+4. Under **Which child is it about?**, type a name to search and choose the child. If they are not listed, choose **Someone not listed**, then give their name and state.
+5. Concerns are confidential. If a concern is about someone at CLG, they never see it.
+6. **Policies and the law** on that page opens the CLG Child Safe Policy and the CLG Staff Code of Conduct as PDFs.
 
 ### If you are the Child Safety Officer or deputy
 The **Child safety** button shows a number when something is waiting for you.
@@ -723,7 +726,7 @@ In **Privacy and records**:
 2. To update a contract, open the version **In use** and paste the new wording: in the contract's Claude Doc, choose Export, then Markdown, then paste everything into **Wording**. Put gaps in square brackets, for example [Start date]. **Gaps found** shows which fill in by themselves and which an admin types.
 3. Choose **Save as a new draft version**, check the **Preview**, then tick the box and choose **Publish this version**. Contracts already sent keep their own wording.
 4. Under **Documents staff acknowledge**, each document shows **Link set** when it has a link, and **Open link** lets you check it opens the right document. Change the name or **Link (Australia)**, add any **Links for other countries** (one per line, for example NZ then the link), then choose **Save name and links**.
-5. The Child Safe Policy and the Staff Code of Conduct are kept in the app, so contracts show them as buttons that open a page in the app. Paste each one's wording into **Wording** (from its Claude Doc: Export, then Markdown), choose **Save wording**, and tick **Approved** once the wording is final. Until then, staff see a draft label on the page.
+5. The Child Safe Policy and the Staff Code of Conduct are kept in the app, so contracts show them as buttons that open a page in the app. Paste each one's wording into **Wording** (from its Claude Doc: Export, then Markdown), choose **Save wording**, and tick **Approved** once the wording is final. Until then, staff see a draft label on the page. Each document page has an **Open as PDF** button, and the Child safety page opens both as PDFs. The PDF is made from the saved wording each time, so it always matches the page.
 6. When a document changes in a way staff need to know about, save it as a new version. For a document kept in the app, tick **This is a new version** (it must also be approved) and add **What changed**, then choose **Save wording**. For a document kept elsewhere (such as a Fair Work statement), tick the box and choose **Ask staff to read the new version**. Every staff member whose contract includes it is asked to read and tick it again, and each tick is kept. Leave the box unticked for small fixes such as spelling.
 
 ### Staff leaving CLG

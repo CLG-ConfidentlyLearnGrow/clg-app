@@ -141,14 +141,14 @@ export function MyCheckForm() { // The "send in a check" form.
         label="Card, registration or certificate number" // its label,
         name="reference" // its name for the action,
         maxLength={100} // up to 100 letters,
-        hint="Not needed for RRHAN-EC training or first aid." // a help hint.
+        hint="Not needed for training (RRHAN-EC or Victoria's child safety training) or first aid." // a help hint.
       />{/* End of the box. */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{/* two columns on wider screens: */}
         <Field // the date done box:
           label="Date done or issued" // its label,
           name="completed_on" // its name for the action,
           type="date" // a date,
-          hint="Enough on its own for RRHAN-EC and first aid (3 years) or a police check (5 years)." // a help hint.
+          hint="Enough on its own for RRHAN-EC and first aid (3 years), or Victoria's child safety training and a police check (5 years)." // a help hint.
         />{/* End of the box. */}
         <Field // the expiry date box:
           label="Expires or due again on" // its label,

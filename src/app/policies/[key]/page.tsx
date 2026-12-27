@@ -3,6 +3,7 @@
 // acknowledgement steps link here as buttons, instead of out to Claude. The
 // owner pastes the wording on the Contract templates page; until they tick
 // "Approved", the page shows a draft label. Anyone signed in can read it.
+// The "Open as PDF" button gives the same wording as a PDF (pdf/route.ts).
 // See docs/features/employment-contracts.md.
 //
 import { notFound } from "next/navigation"; // Shows the "page not found" screen.
@@ -22,6 +23,9 @@ export default async function PolicyPage({ params }: PageProps<"/policies/[key]"
   return ( // Shows:
     <Page title={data.title as string}>{/* the page frame, with the document's name as the heading: */}
       <Card>{/* a card: */}
+        <p className="mb-4">{/* a line with the PDF button (Carla, 21 Dec 2026): */}
+          <a href={`/policies/${key}/pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center rounded-lg border border-brand bg-brand px-3 py-1.5 text-sm font-medium text-white hover:opacity-90">Open as PDF</a>{/* opens the same wording as a PDF in a new tab, to save or print. */}
+        </p>{/* End of the line. */}
         {!data.approved_at && <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">Draft: CLG is still finalising this document. The final version will replace this one.</p>}{/* a draft label until approved, */}
         {(data.body as string).trim() ? <ContractText text={data.body as string} /> : <p className="text-sm text-zinc-600">CLG is finalising this document. Please check back soon, or ask CLG in the Help chat.</p>}{/* the wording, or a note if there is none yet, */}
         <p className="mt-6 text-xs text-zinc-500">Last updated {new Date(data.updated_at as string).toLocaleDateString("en-AU", { timeZone: "Australia/Adelaide", dateStyle: "long" })}.</p>{/* and when it was last changed. */}

@@ -38,8 +38,15 @@ export function EditChildForm({ child, subjects }: { child: ChildDetails; subjec
       <SubjectPicker chosen={subjects} program={child.program ?? ""} />{/* subjects, */}
       <GoalFields goals={child.goals ?? ""} extraInfo={child.extra_info ?? ""} learningNeeds={child.learning_needs ?? ""} />{/* goals, extra information and learning needs. */}
       {child.date_of_birth && child.state && ( // If date of birth and state are both set:
-        <p className="text-xs text-zinc-500">To change the date of birth or state, please contact CLG.</p> // a note to contact CLG to change them.
+        <p className="text-xs text-zinc-500">To correct the date of birth, please contact CLG.</p> // a note to contact CLG to correct it.
       )}{/* End of the note. */}
+      {child.state && ( // If the state is set (Carla's notes, 21 Dec 2026: families must tell CLG when they move):
+        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950">{/* a highlighted note: */}
+          <strong>Moving to another state or territory?</strong> Please tell CLG before you move. Each state has its own
+          child safety rules and checks for tutors, and CLG must follow the rules for the state {child.full_name} lives in.{" "}{/* why it matters, */}
+          <a href={`/help/new?student=${child.id}&about=moving`} className="font-medium underline underline-offset-4">Tell CLG about a move</a>{/* and a link that starts a help chat about the move. */}
+        </p> // End of the note.
+      )}{/* End of the moving note. */}
     </ActionForm> // End of the form.
   ); // End of what's shown.
 } // End of EditChildForm.

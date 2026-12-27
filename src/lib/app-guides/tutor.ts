@@ -78,12 +78,12 @@ CLG can only match you with students, and show you their sessions, while your ch
 
 ### Add or renew a child safety check
 1. In the side menu, choose **Child safety checks**.
-2. Under **Add or renew a check**, choose the check (for example Working with Children Check, RRHAN-EC training or first aid).
-3. Enter the card or certificate number (not needed for RRHAN-EC or first aid), the date it was done or issued, and the expiry date for a working with children card.
+2. Under **Add or renew a check**, choose the check (for example Working with Children Check, RRHAN-EC training, Victoria's mandatory child safety training or first aid). RRHAN-EC is needed for South Australian students, and Victoria's training for Victorian students.
+3. Enter the card or certificate number (not needed for training or first aid), the date it was done or issued, and the expiry date for a working with children card.
 4. Add a copy: a PDF or a clear photo of the whole card or certificate. Only you and CLG admins can open it.
 5. Choose **Send to CLG**. CLG checks it against the official record and confirms it.
 
-Tip: **Where you stand** shows what is confirmed and when each check runs out. You get reminders before a check expires. If a check lapses, your sessions are hidden until it is renewed.
+Tip: **Where you stand** shows what is confirmed and when each check runs out. You get a reminder 60 days and again 30 days before a check expires (CLG's admins are told at 30 days too). If a check lapses, your sessions are hidden until it is renewed.
 
 ### Say what you teach
 1. In the side menu, choose **What you teach**.
@@ -308,7 +308,10 @@ Students in the Student Success Program get drafting feedback time each year (Ye
 ### If you are worried about a child
 1. If a child is in danger now, call 000.
 2. Choose **Child safety** (in red, top of every page). Report to the child protection line for the child's state, then tell CLG with the form.
-3. Concerns are confidential. If your concern is about someone at CLG, they never see it.
+3. In the form, answer **Is this about someone who works for CLG?** (Yes or No). If Yes, type a name in the search box and tick each person it is about (up to five).
+4. Under **Which child is it about?**, type a name to search and choose the child. If they are not listed, choose **Someone not listed**, then give their name and state.
+5. Concerns are confidential. If your concern is about someone at CLG, they never see it.
+6. **Policies and the law** on that page opens the CLG Child Safe Policy and the CLG Staff Code of Conduct as PDFs.
 
 ### Ask CLG a question (Help chat)
 1. Choose **Help chat** at the top of any page (on a phone, tap **Menu** first), then **Ask CLG a question**.

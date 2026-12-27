@@ -254,9 +254,8 @@ select tests.fails($$insert into public.tutor_assignments (tutor_id, student_id,
 insert into public.tutor_checks (tutor_id, kind, reference, completed_on, expires_on) values -- Adds tutor T2's checks:
   ('00000000-0000-0000-0000-000000000012', 'wwc_vic', 'VIC-9', null, current_date + 365), -- Victorian WWC,
   ('00000000-0000-0000-0000-000000000012', 'police_check', 'NPC-3', current_date - 30, null), -- a police check,
-  -- RRHAN-EC is needed for students in every state (2 Nov 2026).
-  ('00000000-0000-0000-0000-000000000012', 'rrhan_ec_fundamentals', null, current_date - 30, null), -- RRHAN-EC Fundamentals,
-  ('00000000-0000-0000-0000-000000000012', 'rrhan_ec_masterclass', null, current_date - 30, null); -- and Masterclass.
+  -- Victorian students need Victoria's mandatory child safety training, not RRHAN-EC (27 Dec 2026).
+  ('00000000-0000-0000-0000-000000000012', 'vic_wwc_training', null, current_date - 30, null); -- Victoria's child safety training.
 insert into public.tutor_assignments (tutor_id, student_id, subject) -- Assigns tutor T2 to Vic:
   select '00000000-0000-0000-0000-000000000012', id, 'Science' from public.students where full_name = 'Vic Two'; -- (Science).
 select tests.fails($$insert into public.tutor_assignments (tutor_id, student_id, subject) -- Checks a Victoria-only tutor can't teach an SA student:

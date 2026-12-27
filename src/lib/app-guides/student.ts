@@ -198,7 +198,7 @@ Tip: Only the person or people paying see Billing. If your parent or someone els
 ### If you do not feel safe
 1. If you are in danger now, call 000.
 2. You can talk to someone any time, for free: Kids Helpline 1800 55 1800 (ages 5 to 25) or Lifeline 13 11 14.
-3. You can also tell an adult you trust, or choose **Child safety** at the top of any page and use the form to tell CLG. It is kept confidential.
+3. You can also tell an adult you trust, or choose **Child safety** at the top of any page and use the form to tell CLG. It is kept confidential and sent under your name, so CLG can help you. The form asks whether it is about someone who works for CLG; if it is, search for their name and tick them. They never see what you wrote.
 
 ### Ask CLG a question (Help chat)
 1. Choose **Help chat** at the top of any page (on a phone, tap **Menu** first), then **Ask CLG a question**.
