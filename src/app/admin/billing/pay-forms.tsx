@@ -195,7 +195,7 @@ export function SendTimesheetsForm({ periodStart }: { periodStart: string }) {
 } // End of SendTimesheetsForm.
 
 // The form for the pay period settings.
-export function PayPeriodForm({ days, anchor, casualMin }: { days: number; anchor: string; casualMin: boolean }) {
+export function PayPeriodForm({ days, anchor, casualMin, gapMinutes }: { days: number; anchor: string; casualMin: boolean; gapMinutes: number }) { // Takes the period, start day, casual minimum and longest gap.
   return ( // Shows:
     <ActionForm action={savePayPeriod} submitLabel="Save pay period">{/* a form that saves them: */}
       <div className="grid gap-3 sm:grid-cols-2">{/* two columns on wider screens: */}
@@ -208,8 +208,9 @@ export function PayPeriodForm({ days, anchor, casualMin }: { days: number; ancho
       <p className="text-xs text-zinc-500">This must match the pay calendar set up in Xero Payroll.</p>{/* A note that it must match Xero. */}
       <label className="flex items-start gap-2 text-sm">{/* A line holding: */}
         <input type="checkbox" name="casual_min_enabled" defaultChecked={casualMin} className="mt-1" />{/* a tick box for the casual minimum, */}
-        <span>Top up casual staff to the 2 hr minimum on each day they work (award rule; off for now)</span>{/* and its words. */}
+        <span>Top up casual staff to the 2 hr minimum each time they attend work (award rule)</span>{/* and its words. */}
       </label>{/* End of the line. */}
+      <Field label="Longest gap within one attendance (minutes)" name="casual_min_gap_minutes" type="number" min={0} max={240} step={5} defaultValue={gapMinutes} required hint="Sessions on the same day with a gap this long or shorter count as one attendance. A longer gap starts a new attendance, with its own 2 hr minimum. Admin hours count towards the day's first attendance." />{/* the longest gap (Carla to decide, 27 Dec 2026). */}
     </ActionForm> // End of the form.
   ); // End of what's shown.
 } // End of PayPeriodForm.

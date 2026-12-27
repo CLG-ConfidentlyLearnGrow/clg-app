@@ -219,16 +219,17 @@ export async function sendTimesheetsNow(_prev: FormState, formData: FormData): P
 export async function savePayPeriod(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireAdminLevel(PAY); // Only owner and finance admins.
   const parsed = z // Checks the form has:
-    .object({ pay_period_days: z.enum(["7", "14"]), pay_period_anchor: day, casual_min_enabled: z.string().optional() }) // weekly or fortnightly, a start day, and the casual minimum tick box,
+    .object({ pay_period_days: z.enum(["7", "14"]), pay_period_anchor: day, casual_min_enabled: z.string().optional(), casual_min_gap_minutes: z.coerce.number().int().min(0).max(240) }) // weekly or fortnightly, a start day, the casual minimum tick box, and the longest gap in one attendance (0 to 240 minutes),
     .safeParse(Object.fromEntries(formData)); // (from the form's fields).
-  if (!parsed.success) return { error: "Choose weekly or fortnightly, and a day a pay period starts." }; // Problem: asks for them.
+  if (!parsed.success) return { error: "Choose weekly or fortnightly, a day a pay period starts, and a longest gap of 0 to 240 minutes." }; // Problem: asks for them.
   const supabase = await createClient(); // Connects to the database as the signed-in person.
   const { data, error } = await supabase // Saves:
     .from("billing_settings") // in the billing settings table,
     .update({ // the changes:
       pay_period_days: Number(parsed.data.pay_period_days), // days per period,
       pay_period_anchor: parsed.data.pay_period_anchor, // a day a period starts,
-      casual_min_enabled: parsed.data.casual_min_enabled === "on", // whether the casual 2-hr minimum applies.
+      casual_min_enabled: parsed.data.casual_min_enabled === "on", // whether the casual 2-hr minimum applies,
+      casual_min_gap_minutes: parsed.data.casual_min_gap_minutes, // and the longest gap within one attendance.
     }) // End of the changes.
     .eq("id", true) // (there's only one settings row)
     .select("id"); // and reports which row changed.

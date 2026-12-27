@@ -77,7 +77,7 @@ export async function PaySection({
     supabase.from("billing_staff_pay").select("*"), // everyone's pay details,
     supabase.from("billing_pay_lines").select("*").gte("work_date", start).lte("work_date", end).order("work_date"), // the pay lines in this period, by day,
     supabase.from("billing_pay_problems").select("*").gte("work_date", start).lte("work_date", end), // sessions waiting on a pay rate,
-    supabase.from("billing_settings").select("pay_period_days, pay_period_anchor, casual_min_enabled").maybeSingle(), // the pay period settings,
+    supabase.from("billing_settings").select("pay_period_days, pay_period_anchor, casual_min_enabled, casual_min_gap_minutes").maybeSingle(), // the pay period settings,
     supabase.from("account_private").select("account_id, email"), // everyone's email,
     supabase.from("billing_hour_logs").select("id, account_id, work_date, minutes, note, logged_late, work_type, source, work_category, achieved").eq("status", "submitted").order("work_date"), // hours waiting for approval, by day,
     supabase // work outside sessions from the last 8 weeks, to check what was achieved (Carla, 18 Nov 2026):
@@ -209,8 +209,8 @@ export async function PaySection({
         </p>{/* End of the line. */}
         {settings.data && !settings.data.casual_min_enabled && ( // If the casual minimum is off:
           <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">{/* an amber note: */}
-            The 2 hr minimum top-up for casual staff is switched off for now, so short days are paid only for the time
-            worked. The awards require at least 2 hr pay for each day a casual attends work, so check this with your
+            The 2 hr minimum top-up for casual staff is switched off for now, so short attendances are paid only for the
+            time worked. The awards require at least 2 hr pay each time a casual attends work, so check this with your
             employment adviser. {isOwner ? "You can turn it back on under Pay period below." : ""}{/* what the awards say, and for the owner where to turn it on. */}
           </p> // End of the note.
         )}{/* End of that part. */}
@@ -422,7 +422,8 @@ export async function PaySection({
           <PayPeriodForm // the pay period form:
             days={settings.data.pay_period_days} // weekly or fortnightly,
             anchor={settings.data.pay_period_anchor} // a day a period starts,
-            casualMin={settings.data.casual_min_enabled} // and the casual minimum.
+            casualMin={settings.data.casual_min_enabled} // the casual minimum,
+            gapMinutes={settings.data.casual_min_gap_minutes ?? 60} // and the longest gap within one attendance.
           />{/* (end of the form) */}
         </Card> // End of the card.
       )}{/* End of that part. */}
