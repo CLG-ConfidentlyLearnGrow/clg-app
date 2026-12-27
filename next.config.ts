@@ -54,6 +54,9 @@ const securityHeaders = [ // The headers:
 
 const nextConfig: NextConfig = { // The Next.js settings:
   poweredByHeader: false, // don't say the app runs on Next.js,
+  outputFileTracingIncludes: { // extra files some server routes read from disk:
+    "/policies/[key]/pdf": ["./src/assets/fonts/**/*"], // the Poppins font files the policy PDFs are written in (Carla, 27 Dec 2026).
+  }, // (end of the extra files)
   experimental: { // early features:
     serverActions: { // server actions:
       // Curriculum loads (about 1MB) and certificate copies (up to 3.5MB). Vercel caps requests at 4.5MB.
