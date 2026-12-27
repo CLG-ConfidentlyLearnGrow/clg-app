@@ -160,11 +160,11 @@ select tests.fails($$insert into public.bookings (student_id, tutor_id, subject,
 select public.request_booking(:'sam', 'General Maths', '00000000-0000-0000-0000-000000000013', 1::smallint, '16:00', 60, 'library', :'lib_a', :'first_day'::date, :'first_day'::date + 28, 'Prefers a quiet room') as booking_1 \gset
 select tests.eq((select extract(isodow from first_date)::int from public.bookings where id = :'booking_1'), 1, 'first session moved to a Monday'); -- Checks: first session moved to a Monday.
 select tests.eq((select count(*) from public.list_bookings() where id = :'booking_1' and tutor_name = 'Tara Three'), 1, 'family sees the tutor''s name on the request'); -- Checks: family sees the tutor's name on the request.
--- The time is now held. T3 is busy 4pm to 5pm, plus 15 min after it for the
--- session summary (Carla, 12 Nov 2026), and Sam can't be in two places.
--- Left: 5:15pm to 6pm starts (4).
-select tests.eq((select count(*) from public.find_session_times(:'sam', 'General Maths', 60, true, '{}')), 4, 'held time no longer offered'); -- Checks: held time no longer offered.
-select tests.eq((select count(*) from public.find_session_times(:'sam', 'General Maths', 60, true, '{}') where joins_other_sessions), 1, 'the time straight after the booking''s summary time is marked'); -- Checks: times next to the booking are marked.
+-- The time is now held. T3 is busy 4pm to 5pm (no gap after it for the
+-- session summary since 27 Dec 2026), and Sam cannot be in two places.
+-- Left: 3pm, and 5pm to 6pm starts (6).
+select tests.eq((select count(*) from public.find_session_times(:'sam', 'General Maths', 60, true, '{}')), 6, 'held time no longer offered'); -- Checks: held time no longer offered.
+select tests.eq((select count(*) from public.find_session_times(:'sam', 'General Maths', 60, true, '{}') where joins_other_sessions), 2, 'the times straight before and after the booking are marked'); -- Checks: times next to the booking are marked.
 select tests.eq((select count(*) from (select joins_other_sessions from public.find_session_times(:'sam', 'General Maths', 60, true, '{}') limit 1) x where joins_other_sessions), 1, 'and listed first'); -- Checks: and listed first.
 select tests.fails(format($$select public.request_booking(%L, 'General Maths', '00000000-0000-0000-0000-000000000013', 1::smallint, '16:30', 60, 'online', null, %L::date, %L::date + 28)$$, :'sam', :'first_day', :'first_day'), 'clashing time'); -- Checks this is refused: clashing time.
 reset role; -- Goes back to the all-powerful test user (access rules off).

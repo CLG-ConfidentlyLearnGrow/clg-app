@@ -2,8 +2,8 @@
 // overdue notes, students to check, and recent notes to spot-check.
 //
 import { Button, Card, Empty, Field, SubHeading, Table, TextLink } from "@/components/ui"; // The button, card, "nothing yet" note, input box, small heading, table and link style.
-import { NOTE_DUE_HOURS, NOTE_OVERDUE_HOURS, STALLED_AFTER_SESSIONS, hoursAgo, minutesAndSeconds } from "@/lib/progress"; // Progress settings and helpers: due and overdue hours, stalled sessions, "hours ago" and minutes in words.
-import { addDays, localToday, sessionWhen, shortDate } from "@/lib/scheduling"; // Date helpers.
+import { NOTE_DUE_WORDS, STALLED_AFTER_SESSIONS, hoursAgo, minutesAndSeconds } from "@/lib/progress"; // Progress settings and helpers: when notes are due (in words), stalled sessions, "hours ago" and minutes in words.
+import { addDays, currentTime, localToday, sessionWhen, shortDate } from "@/lib/scheduling"; // Date helpers (and the time now).
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { TermReviewOfferForm } from "@/app/students/[id]/progress/forms"; // The form for answering an offer.
 import { dollars } from "@/lib/billing/money"; // Shows cents as dollars.
@@ -32,7 +32,7 @@ type Measure = {
   tutor_name: string | null; // their name (if still with CLG),
   sessions_held: number; // sessions held,
   sessions_noted: number; // sessions with a note,
-  noted_within_24_hr: number; // notes written on time (within 6 hr since 16 Nov 2026; the name is kept from before),
+  noted_within_24_hr: number; // notes written on time (by the due time since 27 Dec 2026; the name is kept from before),
   notes: number; // notes in all,
   notes_with_reflection: number; // notes with a student reflection,
   median_writing_seconds: number | null; // the middle writing time (if timed),
@@ -81,9 +81,10 @@ export async function ProgressSection({ from: fromParam, to: toParam }: { from: 
   const from = isDate(fromParam) ? fromParam : addDays(to, -27); // The first day: the one asked for, or 4 weeks before.
 
   const supabase = await createClient(); // Connects to the database.
-  const [measuresRes, dueRes, checkRes, recentRes, reviewsRes, offersRes] = await Promise.all([ // Reads six things at once:
+  const [measuresRes, dueRes, dueAtRes, checkRes, recentRes, reviewsRes, offersRes] = await Promise.all([ // Reads seven things at once:
     supabase.rpc("progress_measures", { p_from: from, p_to: to }), // each tutor's measures for these dates,
     supabase.rpc("list_notes_due"), // notes still due,
+    supabase.rpc("list_notes_due_at"), // when each of those is due,
     supabase.rpc("progress_students_to_check"), // students to check,
     supabase // the latest notes:
       .from("session_notes") // (from the session notes table)
@@ -111,7 +112,11 @@ export async function ProgressSection({ from: fromParam, to: toParam }: { from: 
   const toCheckReviews = reviews.filter((r) => r.status === "submitted"); // Reviews waiting to be checked.
   const replies = reviews.filter((r) => r.family_replied_at); // Reviews the family replied to.
   const measures = (measuresRes.data ?? []) as Measure[]; // The measures.
-  const overdue = ((dueRes.data ?? []) as DueNote[]).filter((d) => d.hours_since_end >= NOTE_OVERDUE_HOURS); // Notes overdue.
+  const dueAt = new Map(((dueAtRes.data ?? []) as { session_id: string; due_at: string }[]).map((d) => [d.session_id, d.due_at])); // When each note is due, by session.
+  const now = currentTime(); // The time now.
+  const overdue = ((dueRes.data ?? []) as DueNote[]).filter( // Notes overdue:
+    (d) => dueAt.has(d.session_id) && new Date(dueAt.get(d.session_id) as string).getTime() <= now, // their due time has passed.
+  ); // (end of the filter)
   const toCheck = ((checkRes.data ?? []) as ToCheck[]).filter( // Students to check:
     (s) => s.active_goals === 0 || s.notes_since_movement >= STALLED_AFTER_SESSIONS, // no goals, or no skill moved for a while.
   ); // (end of the filter)
@@ -133,7 +138,7 @@ export async function ProgressSection({ from: fromParam, to: toParam }: { from: 
     <>{/* (a group:) */}
       <Card // a card:
         title="How progress tracking is going" // titled "How progress tracking is going",
-        description={`The measures from the research brief. The pilot aims for every session to have a note within ${NOTE_DUE_HOURS} hr, written in under 3 minutes.`} // with the pilot's aims.
+        description={`The measures from the research brief. The pilot aims for every session to have a note ${NOTE_DUE_WORDS}, written in under 3 minutes.`} // with the pilot's aims.
       >{/* (end of the card's settings) */}
         <form method="get" className="mb-5 flex flex-wrap items-end gap-3">{/* A date form (sends the dates in the address): */}
           <input type="hidden" name="section" value="progress" />{/* stays on the progress section, */}
@@ -151,11 +156,11 @@ export async function ProgressSection({ from: fromParam, to: toParam }: { from: 
           <>{/* (a group:) */}
             <ul className="mb-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">{/* a grid of figures: */}
               <Stat label="Sessions with a note" value={share(total.noted, total.held)} />{/* sessions with a note, */}
-              <Stat label={`Noted within ${NOTE_DUE_HOURS} hr`} value={share(total.onTime, total.held)} />{/* noted on time, */}
+              <Stat label="Noted on time" value={share(total.onTime, total.held)} />{/* noted on time, */}
               <Stat label="Notes with a reflection" value={share(total.reflected, total.notes)} />{/* notes with a reflection, */}
               <Stat label="Skills moved up" value={String(total.movedUp)} />{/* skills moved up. */}
             </ul>{/* End of the grid. */}
-            <Table headings={["Tutor", "Sessions", "With note", `Within ${NOTE_DUE_HOURS} hr`, "Reflections", "Time to write", "Skills up"]}>{/* A table with these headings: */}
+            <Table headings={["Tutor", "Sessions", "With note", "On time", "Reflections", "Time to write", "Skills up"]}>{/* A table with these headings: */}
               {measures.map((m) => ( // for each tutor:
                 <tr key={m.tutor_id}>{/* a row: */}
                   <td className="font-medium">{m.tutor_name ?? "Former tutor"}</td>{/* their name, */}
@@ -234,7 +239,7 @@ export async function ProgressSection({ from: fromParam, to: toParam }: { from: 
         </Card> // End of the card.
       )}{/* End of that part. */}
 
-      <Card title={`Notes overdue (${NOTE_OVERDUE_HOURS} hr or more)`}>{/* A card of overdue notes: */}
+      <Card title="Notes overdue (past their due time)">{/* A card of overdue notes: */}
         {overdue.length === 0 ? ( // if none:
           <Empty>None. Every recent session has its note.</Empty> // says so.
         ) : ( // Otherwise:

@@ -489,8 +489,8 @@ Open **Progress** in the side menu.
 5. **Sent back, waiting for the tutor** lists reviews you sent back, with what you asked them to change.
 
 ### Keep notes on track
-- **Notes overdue** lists sessions still without a note 12 hr after they ended. The tutor was already reminded at 6 hr, when the note was due, so follow up with the tutor. Families are promised the note within 48 hr.
-- **Plan for the next session missing**: you get this notice when a summary is in but its plan is still missing 12 hr after the session, the student came, and a next session with that tutor is booked. The tutor was reminded at 6 hr. No plan is needed when there is no next session.
+- **Notes overdue** lists sessions still without a note after its due time: before the next session with that student, or 24 hr after the session, whichever is first. The tutor was already reminded before the due time, so follow up with the tutor. Families are promised the note within 48 hr.
+- **Plan for the next session missing**: you get this notice when a summary is in but its plan is still missing 12 hr after the session, the student came, and a next session with that tutor is booked. The tutor was reminded earlier. No plan is needed when there is no next session.
 - **Students to check** lists students with no goals, or whose skills have not moved for a while.
 - **Recent notes to spot-check**: is the next step specific, and the tip for home a small habit?
 - **How progress tracking is going** shows the measures for any dates you choose.
@@ -743,7 +743,7 @@ If an Operations admin asks for emergency owner access, you are emailed at once 
 
 ### Quiet hours and summary time
 - **Sessions**, **Notices**: **Quiet hours (all of CLG)** sets when nothing is sent (9pm to 5am now). Anything done in quiet hours counts as done at the end of them: a cancel saved at 11pm counts from 5am for family credit and tutor late-cancel pay. The real time is still shown.
-- **Sessions**, **Book a session**: **Time to write session summaries** sets the paid minutes after each session.
+- **Sessions**, **Book a session**: **Time to write session summaries** sets the paid minutes after each session. It does not block bookings: a tutor can be booked straight after a session and write the summary later, by its due time.
 ` + SAFETY + YOUR_OWN + HELP, // its parts,
   }, // End of the owner's guide.
   operations: { // The operations guide:
