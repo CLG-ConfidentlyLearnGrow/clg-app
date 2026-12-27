@@ -23,6 +23,10 @@ select id as s_a from public.sessions where starts_at = ((:'mon'::date + 1) + ti
 -- Keeps the Wednesday session's id as s_b.
 select id as s_b from public.sessions where starts_at = ((:'mon'::date + 2) + time '07:15') at time zone 'Australia/Adelaide' \gset
 
+-- Tutor T3 is available every day from 6am to 10pm for these tests, because make-up times the family or CLG offer must be inside the tutor's availability (Carla, 27 Dec 2026).
+insert into public.tutor_availability (tutor_id, weekday, starts_at, ends_at) -- Adds an available time:
+select '00000000-0000-0000-0000-000000000013', d, '06:00', '22:00' from generate_series(1, 7) d; -- for tutor T3, each day of the week, 6am to 10pm.
+
 -- ---------------------------------------------------------------------------
 -- A tutor offering times themselves: one pick books it (no extra step)
 -- ---------------------------------------------------------------------------
@@ -112,6 +116,8 @@ select tests.eq((select count(*) from public.session_makeup_offers where id = :'
 -- Leave the extra sessions out of the later tests.
 delete from public.sessions where makeup_for in (:'s_a', :'s_b'); -- Removes the make-up sessions.
 delete from public.sessions where id in (:'s_a', :'s_b'); -- Removes the test sessions (their offers go with them).
+
+delete from public.tutor_availability where tutor_id = '00000000-0000-0000-0000-000000000013' and starts_at = '06:00' and ends_at = '22:00'; -- Removes the every-day test times for tutor T3.
 
 -- Prints that every check in this file passed.
 \echo '  make-up times need everyone to agree: all checks passed'

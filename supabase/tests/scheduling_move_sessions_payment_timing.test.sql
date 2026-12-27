@@ -26,6 +26,8 @@ begin;
 -- Runs the change again (and twice), to check it is safe to run more than once.
 \ir ../migrations/20261203500100_move_sessions_payment_timing.sql
 \ir ../migrations/20261203500100_move_sessions_payment_timing.sql
+-- Runs the 27 Dec 2026 rules again on top (a make-up is moved only once; families cancel instead of moving).
+\ir ../migrations/20261227300100_cancel_move_no_show_rules.sql
 
 -- A test helper: checks a statement is refused with a message holding certain words.
 create or replace function tests.refused_with(p_sql text, p_words text, p_label text) returns void -- takes the statement, the words and a label
@@ -107,22 +109,28 @@ select tests.eq((select count(*) from public.session_move_offers where id = :'of
 select tests.eq((select count(*) from public.session_notices where session_id = :'s_a' and title = 'Session moved' -- the tutor is told,
   and account_id = '00000000-0000-0000-0000-000000000013'), 1::bigint, 'the tutor is told it moved'); -- one notice
 
--- The family offers one time; the tutor says neither works.
+-- A family cannot offer a move: asking to move gives up the booked time, so they cancel and offer make-up times instead (Carla, 27 Dec 2026).
 select tests.claims('00000000-0000-0000-0000-000000000003'); -- signs in as parent P3
+set local role authenticated; -- acts as a signed-in user
+select tests.refused_with(format($$select public.offer_session_move(%L, %L, '08:00')$$, :'s_c', :'mon'::date + 4), 'cancel the session', 'a family offers a move'); -- refused, with what to do instead
+reset role; -- back to the test user
+
+-- The tutor offers one time; the family says it does not work.
+select tests.claims('00000000-0000-0000-0000-000000000013', 'aal2'); -- signs in as tutor T3
 set local role authenticated; -- acts as a signed-in user
 select public.offer_session_move(:'s_c', :'mon'::date + 4, '08:00') as offer_c \gset
 reset role; -- back to the test user
-select tests.claims('00000000-0000-0000-0000-000000000013', 'aal2'); -- signs in as tutor T3
+select tests.claims('00000000-0000-0000-0000-000000000003'); -- signs in as parent P3
 set local role authenticated; -- acts as a signed-in user
 select tests.refused_with(format($$select public.answer_session_move(%L, 2)$$, :'offer_c'), 'pick one of the times', 'picking a second time that was not offered'); -- refused
 select public.answer_session_move(:'offer_c', 0, 'I teach at another school then'); -- neither works
 reset role; -- back to the test user
 select tests.eq((select count(*) from public.sessions where id = :'s_c' and starts_at = (:'mon'::date + 4 + time '06:45') at time zone 'Australia/Adelaide'), 1::bigint, 'the session stays where it was'); -- unchanged
-select tests.eq((select count(*) from public.session_notices where session_id = :'s_c' and title = 'Session not moved' -- the parent is told,
-  and account_id = '00000000-0000-0000-0000-000000000003' and body like '%I teach at another school then%'), 1::bigint, 'the family is told why'); -- with the reason
+select tests.eq((select count(*) from public.session_notices where session_id = :'s_c' and title = 'Session not moved' -- the tutor is told,
+  and account_id = '00000000-0000-0000-0000-000000000013' and body like '%I teach at another school then%'), 1::bigint, 'the tutor is told why'); -- with the reason
 
 -- Reminders, the final reminder and closing.
-select tests.claims('00000000-0000-0000-0000-000000000003'); -- signs in as parent P3
+select tests.claims('00000000-0000-0000-0000-000000000013', 'aal2'); -- signs in as tutor T3
 set local role authenticated; -- acts as a signed-in user
 select public.offer_session_move(:'s_d', :'mon'::date + 5, '08:00') as offer_d \gset
 reset role; -- back to the test user
@@ -133,8 +141,8 @@ select tests.eq((select reminders_sent from public.session_move_offers where id 
 update public.session_move_offers set created_at = now() - interval '7 hours' where id = :'offer_d'; -- (test only) as if offered 7 hours ago
 select private.run_session_moves(); -- runs the job
 select private.run_session_moves(); -- and again
-select tests.eq((select count(*) from public.session_notices where session_id = :'s_d' and title = 'Reminder: move a session?' -- the tutor is reminded,
-  and account_id = '00000000-0000-0000-0000-000000000013'), 1::bigint, 'one reminder after 6 hours, not two'); -- once
+select tests.eq((select count(*) from public.session_notices where session_id = :'s_d' and title = 'Reminder: move a session?' -- the parent is reminded,
+  and account_id = '00000000-0000-0000-0000-000000000003'), 1::bigint, 'one reminder after 6 hours, not two'); -- once
 update public.session_move_offers set expires_at = now() + interval '30 minutes' where id = :'offer_d'; -- (test only) it closes in 30 minutes
 select private.run_session_moves(); -- runs the job
 select private.run_session_moves(); -- and again

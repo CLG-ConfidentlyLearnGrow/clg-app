@@ -134,7 +134,7 @@ Tip: When CLG offers a time to both you and the family, you see **Approve** and 
 Choose **Join** next to the session on the Overview, or on your **Weekly calendar**. It opens Microsoft Teams.
 
 ### Mark whether a session happened
-After a session, **Did these sessions happen?** shows on the Overview. Choose **Done** or **No-show** for each one. If the student has not arrived, wait 15 minutes after the start, then log off or leave and choose **No-show**. The app will not take a no-show before then.
+After a session, **Did these sessions happen?** shows on the Overview. Choose **Done** or **No-show** for each one. If the student has not arrived, wait 15 minutes after the start, then choose **No-show**. The app will not take a no-show before then. You are paid for the full session, so keep working on your set training, preparation or tutor admin until the booked finish time, and record it on **My pay**.
 
 ### Record a different finish time
 1. On the Overview, open **Your recent sessions**.
@@ -148,16 +148,18 @@ If one of your sessions needs to move and it is more than 24 hr away, you can as
 1. On the Overview, find the session and choose **Move**.
 2. Choose a new day and start time within 7 days (and a second choice if you like), then choose **Send the new times**. The family picks one, and the session moves (same length and place).
 
-Tip: The family has 48 hr to answer (or until 24 hr before the session), with a reminder every 6 hr. If nobody answers, the session stays where it is. A session can be moved once. If a family asks to move a session, an **Answer a request to move a session** card shows on the Overview: choose a **Move to** time, or **Keep the current time** and say why.
+Tip: The family has 48 hr to answer (or until 24 hr before the session), with a reminder every 6 hr. If nobody answers, the session stays where it is. A session can be moved once, and a make-up session cannot be moved. Families do not move sessions: asking for another time gives up their booked time, so they cancel and pick up to three of your free times instead.
 
 ### Cancel a session
 1. On the Overview, find the session and choose **Cancel**.
 2. Choose a reason (please do not include health details).
-3. Offer two other times that week. The family picks one. If no time works, tick that box and CLG will help.
+3. Offer up to three other times within 7 days after the session. The family picks one. If no time works, tick that box and CLG will help.
 4. Choose **Cancel this session**.
 
 ### Pick or confirm a make-up time
-If a family cancels and offers two times, **Pick a make-up time** shows on the Overview. Pick one to book it, or choose **Neither works** and say why. If CLG offered the times and the family picked one, confirm it under **Confirm a make-up time**.
+If a family cancels 24 to 2 hr before a session, they pick up to three of your free times, and **Pick a make-up time** shows on the Overview. Accept one by 2 hr before the original session to book it, or choose **None of these work** and say why. If you do not accept one in time, it is a late cancellation: you are paid 50% of the session (up to 1 hr). If you accept one, you are paid for the new session only. If the family found no free time, **Can you offer a make-up time?** shows instead: offer up to three extra times if you can (this is not required). If CLG offered the times and the family picked one, confirm it under **Confirm a make-up time**.
+
+If a family cancels with less than 2 hr notice, or the student does not come, you are paid for the full session. Work on your set training, preparation or tutor admin until the booked finish time, and record it on **My pay**.
 
 ### Confirm a change of tutor or time
 If CLG wants to move a student's sessions to you (or change the day and time), a **Please confirm a change** card shows on the Overview. Choose **Confirm**, or **Decline** and say why. Nothing changes until everyone has confirmed. If the change is still waiting 24 hr before a session, that session is cancelled. The current tutor is told not to go. As the new tutor, a **Session cancelled: please choose what happens** card shows: choose **Confirm the change** (the session comes back with you if everyone confirms in time), **Offer other times**, or **Keep it cancelled**. A session less than 2 hr away when the change is sent stays booked, and it is not a no-show for you or the family: if you choose **No-show**, CLG is told, follows up and rebooks it, and there is no no-show pay for it.

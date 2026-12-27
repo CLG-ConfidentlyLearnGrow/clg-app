@@ -28,6 +28,10 @@ select id as s_tue from public.sessions where starts_at = ((:'mon'::date + 1) + 
 -- Keeps the Friday session's id as s_fri.
 select id as s_fri from public.sessions where starts_at = ((:'mon'::date + 4) + time '08:00') at time zone 'Australia/Adelaide' \gset
 
+-- Tutor T3 is available every day from 6am to 10pm for these tests, because make-up times the family or CLG offer must be inside the tutor's availability (Carla, 27 Dec 2026).
+insert into public.tutor_availability (tutor_id, weekday, starts_at, ends_at) -- Adds an available time:
+select '00000000-0000-0000-0000-000000000013', d, '06:00', '22:00' from generate_series(1, 7) d; -- for tutor T3, each day of the week, 6am to 10pm.
+
 -- ---------------------------------------------------------------------------
 -- The tutor cancels Wednesday and offers two times; the family picks one
 -- ---------------------------------------------------------------------------
@@ -36,10 +40,11 @@ set role authenticated; -- Acts as a signed-in user, so the access rules apply.
 select tests.fails_with(format($$select public.cancel_session(%L)$$, :'s_wed'), 'reason', 'plain cancel with no reason'); -- Checks: a plain cancel with no reason is refused.
 select tests.fails_with(format($$select public.cancel_session_with_times(%L, null, null, %L, '11:00', %L, '13:30')$$, :'s_wed', :'mon'::date + 3, :'mon'::date + 4), 'reason', 'no reason picked'); -- Checks: no reason picked is refused.
 select tests.fails_with(format($$select public.cancel_session_with_times(%L, 'other', '  ', %L, '11:00', %L, '13:30')$$, :'s_wed', :'mon'::date + 3, :'mon'::date + 4), 'say why', '"Other" with no words'); -- Checks: "Other" needs a few words.
-select tests.fails_with(format($$select public.cancel_session_with_times(%L, 'sick', null, %L, '11:00')$$, :'s_wed', :'mon'::date + 3), 'two other times', 'only one time given'); -- Checks: both times are needed (or the "no other time" box).
+select tests.fails_with(format($$select public.cancel_session_with_times(%L, 'sick', null, p_no_times => false)$$, :'s_wed'), 'at least one other time', 'no time given'); -- Checks: at least one time is needed (or the "no other time" box).
+select tests.fails_with(format($$select public.cancel_session_with_times(%L, 'sick', null, %L, '11:00', p_date_3 => %L, p_time_3 => '13:30')$$, :'s_wed', :'mon'::date + 3, :'mon'::date + 4), 'second time before the third', 'a third time with no second'); -- Checks: times are filled in order (27 Dec 2026).
 select tests.fails_with(format($$select public.cancel_session_with_times(%L, 'sick', null, %L, '11:00', %L, '11:00')$$, :'s_wed', :'mon'::date + 3, :'mon'::date + 3), 'different', 'the same time twice'); -- Checks: the two times must differ.
 select tests.fails_with(format($$select public.cancel_session_with_times(%L, 'sick', null, %L, '11:00', %L, '11:10')$$, :'s_wed', :'mon'::date + 3, :'mon'::date + 4), '15, 30 or 45', 'not on a quarter hour'); -- Checks: times start on a quarter hour.
-select tests.fails_with(format($$select public.cancel_session_with_times(%L, 'sick', null, %L, '11:00', %L, '13:30')$$, :'s_wed', :'mon'::date + 3, :'mon'::date + 8), 'same week', 'a time in the next week'); -- Checks: both times must be in the same week.
+select tests.fails_with(format($$select public.cancel_session_with_times(%L, 'sick', null, %L, '11:00', %L, '13:30')$$, :'s_wed', :'mon'::date + 3, :'mon'::date + 10), 'within 7 days', 'a time more than 7 days after'); -- Checks: times must be within 7 days after the cancelled session (27 Dec 2026).
 select tests.fails_with(format($$select public.cancel_session_with_times(%L, 'sick', null, %L, '11:00', %L, '08:30')$$, :'s_wed', :'mon'::date + 3, :'mon'::date + 4), 'already a session', 'clashes with the Friday session'); -- Checks: a time that clashes with another session is refused.
 select tests.eq((select count(*) from public.sessions where id = :'s_wed' and status = 'scheduled'), 1, 'refused cancels leave the session on'); -- Checks: nothing was cancelled by the refused tries.
 -- The tutor cancels, sick, offering Thursday 11am or Friday 1:30pm; keeps the offer's id as offer_wed.
@@ -134,7 +139,7 @@ select public.cancel_session_with_times(:'s_fri', 'away', null, p_no_times => tr
 reset role; -- Goes back to the all-powerful test user (access rules off).
 select tests.eq((select count(*) from public.session_makeup_offers where id = :'offer_fri' and status = 'none_offered' and option_1 is null), 1, 'no times offered'); -- Checks: saved with no times.
 select tests.eq((select count(*) from public.session_notices where account_id = '00000000-0000-0000-0000-0000000000a0' -- Checks CLG is asked to arrange it:
-  and kind = 'staff_alert' and body like '%No other time works this week%'), 1, 'CLG asked to arrange a make-up'); -- (no times offered).
+  and kind = 'staff_alert' and body like '%asked whether they can offer extra times%'), 1, 'CLG told the tutor is asked for extra times'); -- (no free times found, 27 Dec 2026).
 select tests.claims('00000000-0000-0000-0000-000000000013', 'aal2'); -- Signs in as tutor T3.
 set role authenticated; -- Acts as a signed-in user, so the access rules apply.
 select tests.fails(format($$select public.answer_makeup_times(%L, 1)$$, :'offer_fri'), 'nothing to pick'); -- Checks: there's nothing to pick.
@@ -165,6 +170,8 @@ reset role; -- Goes back to the all-powerful test user (access rules off).
 -- Leave the extra sessions out of the later tests.
 delete from public.sessions where makeup_for in (:'s_wed', :'s_tue', :'s_fri'); -- Removes the make-up sessions.
 delete from public.sessions where id in (:'s_wed', :'s_tue', :'s_fri'); -- Removes the test sessions (their offers go with them).
+
+delete from public.tutor_availability where tutor_id = '00000000-0000-0000-0000-000000000013' and starts_at = '06:00' and ends_at = '22:00'; -- Removes the every-day test times for tutor T3.
 
 -- Prints that every check in this file passed.
 \echo '  cancel reasons and make-up times: all checks passed'

@@ -1,5 +1,7 @@
 # Cancel reasons and make-up times
 
+> **Updated 27 Dec 2026:** up to three times within 7 days after the session, the tutor's free times for families, a 2-hour answer deadline, no moves under 2 hours, and new pay rules. See [cancel-move-no-show-rules.md](cancel-move-no-show-rules.md). Where the two differ, that file is current.
+
 Asked for by Carla, 16 Nov 2026: "When tutors and clients cancel a tutor
 session, there needs to be a space for a reason (maybe a drop down of sick,
 away, ... etc). This also needs to give a space to give two alternative

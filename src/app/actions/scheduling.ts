@@ -182,9 +182,12 @@ const cancelSchema = z.object({
   on_behalf: z.enum(["", "family", "tutor", "admin"]).optional(), // who it's cancelled for (optional, admins only).
 }); // End of the rules.
 
-// The rules for cancelling one session (Carla, 16 Nov 2026): a reason from
-// the list, a few words (needed for "Other"), and two other times that week
-// (a day and a start time each), unless "no other time works" is ticked.
+// The rules for cancelling one session (Carla, 16 Nov 2026; 27 Dec 2026): a
+// reason from the list, a few words (needed for "Other"), and up to three
+// other times. Tutors and CLG give a day and a start time; families pick from
+// their tutor's free times ("YYYY-MM-DD|HH:MM"). Times are left out when
+// "no other time works" is ticked, or when the session cannot be moved.
+const slotText = z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}\|\d{2}:\d{2}$/), z.literal("")]).optional(); // One free time picked by a family (a day and a start time), or nothing.
 const sessionCancelSchema = z.object({
   id: z.uuid(), // the session,
   reason: z.enum(["sick", "away", "school_event", "family", "clash", "other"], "Please choose a reason for cancelling."), // the reason from the list,
@@ -193,51 +196,120 @@ const sessionCancelSchema = z.object({
   time_1: z.union([z.iso.time(), z.literal("")]).optional(), // the first new start time,
   date_2: z.union([z.iso.date(), z.literal("")]).optional(), // the second new day,
   time_2: z.union([z.iso.time(), z.literal("")]).optional(), // the second new start time,
-  no_times: z.literal("on").optional(), // ticked when no other time works this week,
+  date_3: z.union([z.iso.date(), z.literal("")]).optional(), // the third new day,
+  time_3: z.union([z.iso.time(), z.literal("")]).optional(), // the third new start time,
+  slot_1: slotText, // the first free time picked by a family,
+  slot_2: slotText, // the second,
+  slot_3: slotText, // the third,
+  no_times: z.literal("on").optional(), // ticked when no other time works,
+  side: z.enum(["family", "tutor", "admin"]).optional(), // who is cancelling (only to choose the message shown),
   on_behalf: z.enum(["", "family", "tutor", "admin"]).optional(), // who it's cancelled for (optional, admins only).
 }); // End of the rules.
 
-// Cancels one session, with a reason and two make-up times for the other side to pick from.
+// One new time from the form: a family's picked free time, or a day and start time.
+function pickedTime(slot: string | undefined, date: string | undefined, time: string | undefined): [string | null, string | null] {
+  if (slot) { // A free time was picked from the list:
+    const [d, t] = slot.split("|"); // splits it into the day and the start time,
+    return [d, t]; // and hands both back.
+  } // End of the free-time case.
+  return [date || null, time || null]; // Otherwise the day and start time chosen (or none).
+} // End of pickedTime.
+
+// Cancels one session, with a reason and up to three make-up times for the other side to pick from.
 export async function cancelSession(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireViewer(); // Makes sure someone is signed in.
   const parsed = sessionCancelSchema.safeParse(Object.fromEntries(formData)); // Checks the form against the rules.
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Could not read that request." }; // Problem: the first plain message.
   const v = parsed.data; // The checked answers.
   const noTimes = v.no_times === "on"; // Whether "no other time works" was ticked.
+  const [d1, t1] = noTimes ? [null, null] : pickedTime(v.slot_1, v.date_1, v.time_1); // The first new time (none if no times).
+  const [d2, t2] = noTimes ? [null, null] : pickedTime(v.slot_2, v.date_2, v.time_2); // The second.
+  const [d3, t3] = noTimes ? [null, null] : pickedTime(v.slot_3, v.date_3, v.time_3); // The third.
+  const anyTime = Boolean(d1 || d2 || d3); // Whether any time was given.
 
   const supabase = await createClient(); // Connects to the database.
-  const { error } = await supabase.rpc("cancel_session_with_times", { // Asks the database to cancel it and save the times:
+  const { data, error } = await supabase.rpc("cancel_session_with_times", { // Asks the database to cancel it and save the times:
     p_session: v.id, // which session,
     p_reason: v.reason, // the reason,
     p_note: v.note || null, // the few words (or none),
-    p_date_1: noTimes ? null : v.date_1 || null, // the first new day (none if no times),
-    p_time_1: noTimes ? null : v.time_1 || null, // the first new start time,
-    p_date_2: noTimes ? null : v.date_2 || null, // the second new day,
-    p_time_2: noTimes ? null : v.time_2 || null, // the second new start time,
-    p_no_times: noTimes, // whether no other time works,
+    p_date_1: d1, // the first new day,
+    p_time_1: t1, // the first new start time,
+    p_date_2: d2, // the second new day,
+    p_time_2: t2, // the second new start time,
+    p_date_3: d3, // the third new day,
+    p_time_3: t3, // the third new start time,
+    p_no_times: noTimes, // whether "no other time works" was ticked,
     p_for: v.on_behalf || null, // who it's for (or none).
   }); // End of the request.
-  if (error) return { error: plainError(error, "Could not cancel the session.") }; // Failed: plain message (the database explains what's wrong with a time).
-  return done( // Refreshes, updates Teams, and confirms it:
-    noTimes // if no times were offered:
-      ? "Session cancelled. CLG will help arrange a make-up session." // says CLG will help,
-      : "Session cancelled. The two times you offered have been sent to choose from.", // otherwise says the times were sent.
-  ); // (end of the message)
+  if (error) return { error: plainError(error, "Could not cancel the session.") }; // Failed: plain message (the database explains what is wrong with a time).
+  if (!data) { // No make-up offer was saved (under 2 hours' notice, or already moved once):
+    return done("Session cancelled. It cannot be moved, so it is charged in full."); // says so.
+  } // End of the case.
+  if (!anyTime) { // No times offered:
+    return done( // says what happens next:
+      v.side === "family" // the family cancelled:
+        ? "Session cancelled. Your tutor has been asked whether they can offer an extra time. This is not guaranteed." // the tutor is asked,
+        : "Session cancelled. CLG will help arrange a make-up session.", // otherwise CLG will help.
+    ); // (end of the message)
+  } // End of the case.
+  return done("Session cancelled. The times you offered have been sent to choose from."); // Times were sent.
 } // End of cancelSession.
 
-// The rules for answering make-up times: the offer, which time (1 or 2, or
-// 0 for neither), and a note (needed for neither).
-const makeupAnswerSchema = z.object({
+// A tutor's free times for a family's make-up form (Carla, 27 Dec 2026): each
+// start time from about 2 hours from now until 7 days after the session.
+export async function makeupFreeTimes(sessionId: string): Promise<string[]> {
+  await requireViewer(); // Makes sure someone is signed in.
+  if (!z.uuid().safeParse(sessionId).success) return []; // Not a session id: nothing.
+  const supabase = await createClient(); // Connects to the database.
+  const { data } = await supabase.rpc("makeup_free_times", { p_session: sessionId }); // Asks the database (it checks who may ask).
+  return ((data ?? []) as unknown[]).map(String); // Hands back the times as text.
+} // End of makeupFreeTimes.
+
+// The rules for a tutor offering extra make-up times when the family found
+// none: the offer, one day and time (needed), and two more (optional).
+const extraTimesSchema = z.object({
   offer_id: z.uuid(), // the offer,
-  choice: z.enum(["0", "1", "2"]), // the first time, the second time, or neither,
-  note: z.string().trim().max(500).optional(), // why neither works (optional otherwise).
+  date_1: z.iso.date("Please choose a day."), // the first day,
+  time_1: z.iso.time("Please choose a start time."), // the first start time,
+  date_2: z.union([z.iso.date(), z.literal("")]).optional(), // the second day (optional),
+  time_2: z.union([z.iso.time(), z.literal("")]).optional(), // the second start time (optional),
+  date_3: z.union([z.iso.date(), z.literal("")]).optional(), // the third day (optional),
+  time_3: z.union([z.iso.time(), z.literal("")]).optional(), // the third start time (optional).
 }); // End of the rules.
 
-// The other side picks one of the two make-up times, or says neither works.
+// The tutor offers up to three extra times; the family picks one (Carla, 27 Dec 2026).
+export async function offerExtraMakeupTimes(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireViewer(); // Makes sure someone is signed in.
+  const parsed = extraTimesSchema.safeParse(Object.fromEntries(formData)); // Checks the form against the rules.
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Could not read those times." }; // Problem: the first plain message.
+  const v = parsed.data; // The checked answers.
+  const supabase = await createClient(); // Connects to the database.
+  const { error } = await supabase.rpc("offer_makeup_times_instead", { // Asks the database to save the times:
+    p_offer: v.offer_id, // which offer,
+    p_date_1: v.date_1, // the first day,
+    p_time_1: v.time_1, // the first start time,
+    p_date_2: v.date_2 || null, // the second day (or none),
+    p_time_2: v.time_2 || null, // the second start time,
+    p_date_3: v.date_3 || null, // the third day (or none),
+    p_time_3: v.time_3 || null, // the third start time.
+  }); // End of the request.
+  if (error) return { error: plainError(error, "Could not offer those times.") }; // Failed: plain message.
+  return done("Thanks. The family has been asked to pick one of your times."); // Refreshes and confirms it.
+} // End of offerExtraMakeupTimes.
+
+// The rules for answering make-up times: the offer, which time (1, 2 or 3,
+// or 0 for none), and a note (needed for none).
+const makeupAnswerSchema = z.object({
+  offer_id: z.uuid(), // the offer,
+  choice: z.enum(["0", "1", "2", "3"]), // the first, second or third time, or none,
+  note: z.string().trim().max(500).optional(), // why none work (optional otherwise).
+}); // End of the rules.
+
+// The other side picks one of the make-up times, or says none work.
 export async function answerMakeup(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireViewer(); // Makes sure someone is signed in.
   const parsed = makeupAnswerSchema.safeParse(Object.fromEntries(formData)); // Checks the form against the rules.
-  if (!parsed.success) return { error: "Please pick one of the two times, or say neither works." }; // Problem: plain message.
+  if (!parsed.success) return { error: "Please pick one of the times, or say none work." }; // Problem: plain message.
 
   const supabase = await createClient(); // Connects to the database.
   const { error } = await supabase.rpc("answer_makeup_times", { // Asks the database to record the answer:

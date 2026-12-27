@@ -19,6 +19,8 @@ import { // The server actions these forms send to:
   offerMove, // offer new times to move a session,
   withdrawMove, // take back an offer to move a session,
   confirmMakeup, // confirm a picked make-up time,
+  makeupFreeTimes, // the tutor's free times for a family's make-up form,
+  offerExtraMakeupTimes, // the tutor offers extra make-up times,
   approveBooking, // the family approves a booking,
   cancelSession, // cancel one session,
   confirmAvailability, // confirm availability for next term,
@@ -39,7 +41,7 @@ import { ActionForm } from "@/components/action-form"; // The form wrapper that 
 import { Button, Field, FormMessage, Select, TextArea } from "@/components/ui"; // Shared form parts: button, text box, form message, drop-down and big text box.
 import { initialFormState, type FormState } from "@/lib/forms"; // A form's starting state, and the type for a form's reply.
 import { BusyButton } from "@/components/busy-button"; // A button that shows it's busy while it sends.
-import { CANCEL_REASONS, HOME_MIN_MINUTES, QUARTER_HOURS, SESSION_LENGTHS, WEEKDAY_NAMES, clockTime, dayLabel, moveDates, placeLabel, sessionWhen, weekDates } from "@/lib/scheduling"; // Scheduling helpers: cancel reasons, the shortest home session, quarter-hour times, session lengths, weekday names, a time in words, a day in words, the days a session can move to, a place in words, a session time in words, and a session's week.
+import { CANCEL_REASONS, HOME_MIN_MINUTES, QUARTER_HOURS, SESSION_LENGTHS, WEEKDAY_NAMES, clockTime, dayLabel, localClock, localDate, makeupDates, moveDates, placeLabel, sessionWhen } from "@/lib/scheduling"; // Scheduling helpers: cancel reasons, the shortest home session, quarter-hour times, session lengths, weekday names, a time in words, a day in words, a moment's local time and date, the days a make-up can be on, the days a session can move to, a place in words, and a session time in words.
 
 type Action = (prev: FormState, formData: FormData) => Promise<FormState>; // The shape of a server action that a form sends to.
 
@@ -517,30 +519,46 @@ export function AnswerForm({ bookingId }: { bookingId: string }) { // (takes the
 } // End of AnswerForm.
 
 // Cancel one session, or stop a whole booking. Admins say who asked, which
-// decides credits and pay. Cancelling one session (Carla, 16 Nov 2026) needs
-// a reason from a list and two other times in the same week, for the other
-// side to pick from (or a tick when no other time works that week).
+// decides credits and pay. Cancelling one session (Carla, 16 Nov 2026; 27 Dec
+// 2026) needs a reason from a list and up to three other times within 7 days
+// after the session, for the other side to pick from. Families pick from
+// their tutor's free times. With less than 2 hours to go, or for a session
+// already moved once, a family's or CLG's cancel cannot be moved.
 export function CancelForm({ // Its settings:
   id, // the session or booking id,
   kind, // which one it is,
   isAdmin, // whether the person is CLG staff,
-  startsAt, // when the session starts (for a session: picks its week),
+  startsAt, // when the session starts (for a session: sets the days that can be offered),
   today, // today's local date (so past days aren't offered),
-  isTutor = false, // whether the tutor is cancelling (changes the help text).
+  isTutor = false, // whether the tutor is cancelling (changes the help text),
+  movedOnce = false, // whether the session is already a make-up (moved once).
 }: { // The settings' types:
   id: string; // id is text,
   kind: "session" | "booking"; // session or booking,
   isAdmin: boolean; // yes or no,
   startsAt?: string; // a moment as text (sessions only),
   today?: string; // a date as text,
-  isTutor?: boolean; // yes or no.
+  isTutor?: boolean; // yes or no,
+  movedOnce?: boolean; // yes or no.
 }) { // End of the settings.
   const [open, setOpen] = useState(false); // Whether the form is open.
   const [reason, setReason] = useState(""); // The reason picked (so "Other" can ask for words).
-  const [noTimes, setNoTimes] = useState(false); // Whether "no other time works this week" is ticked.
+  const [noTimes, setNoTimes] = useState(false); // Whether "no other time works" is ticked.
+  const [freeTimes, setFreeTimes] = useState<string[] | null>(null); // The tutor's free times, for families (none until loaded).
+  const [openedAt, setOpenedAt] = useState(0); // When the form was opened (to work out the notice given).
+  const isFamily = !isAdmin && !isTutor; // Whether a family member is cancelling.
+  const openForm = () => { // Opens the form:
+    setOpen(true); // shows it,
+    setOpenedAt(Date.now()); // notes the time (for the 2-hour rule),
+    if (kind === "session" && isFamily && freeTimes === null) { // for a family cancelling a session, the first time:
+      startTransition(async () => { // in the background:
+        setFreeTimes(await makeupFreeTimes(id)); // loads the tutor's free times.
+      }); // (end of the background step)
+    } // End of the family case.
+  }; // End of openForm.
   if (!open) { // If it's closed:
     return ( // shows:
-      <button type="button" className="text-xs text-red-700 underline" onClick={() => setOpen(true)}>{/* a small red link-style button that opens it: */}
+      <button type="button" className="text-xs text-red-700 underline" onClick={openForm}>{/* a small red link-style button that opens it: */}
         {kind === "session" ? "Cancel" : "Stop booking"}{/* "Cancel" or "Stop booking". */}
       </button> // (end of the button)
     ); // (end of what's shown)
@@ -556,22 +574,25 @@ export function CancelForm({ // Its settings:
       </div> // End of the block.
     ); // End of what's shown.
   } // End of the booking case.
-  // The days that can be offered: the session's week, from today on.
-  const days = startsAt ? weekDates(startsAt).filter((d) => !today || d >= today) : []; // Monday to Sunday of its week, without past days.
-  const timePicker = (n: 1 | 2) => ( // One make-up time: a day and a start time.
+  // Whether it can still be moved: the tutor can always offer times; the family or CLG need 2 hours' notice and a session not moved before.
+  const underTwoHours = Boolean(startsAt) && new Date(startsAt as string).getTime() - openedAt < 2 * 3600 * 1000; // Less than 2 hours to go.
+  const cannotMove = !isTutor && (underTwoHours || movedOnce); // The family or CLG, under 2 hours or moved once already.
+  // The days that can be offered: from today until 7 days after the session.
+  const days = startsAt ? makeupDates(startsAt, today ?? "") : []; // Today to 7 days after.
+  const timePicker = (n: 1 | 2 | 3) => ( // One make-up time picked by day and start time (tutors and CLG):
     <div className="grid grid-cols-2 gap-3">{/* two boxes side by side: */}
-      <Select label={`Time ${n}: day`} name={`date_${n}`} required={!noTimes} disabled={noTimes} defaultValue="">{/* the day (needed unless no times): */}
-        <option value="" disabled>{/* a prompt: */}
-          Choose a day{/* "Choose a day". */}
+      <Select label={`Time ${n}: day${n > 1 ? " (optional)" : ""}`} name={`date_${n}`} required={n === 1 && !noTimes} disabled={noTimes} defaultValue="">{/* the day (the first is needed unless no times): */}
+        <option value="">{/* a prompt (or none, for the optional ones): */}
+          {n === 1 ? "Choose a day" : "No time"}{/* "Choose a day", or "No time". */}
         </option>{/* (end of the prompt) */}
-        {days.map((d) => ( // for each day of the week:
+        {days.map((d) => ( // for each day that can be offered:
           <option key={d} value={d}>{/* a choice: */}
             {dayLabel(d)}{/* e.g. "Thu 20 Nov". */}
           </option> // (end of the choice)
         ))}{/* End of the days. */}
       </Select>{/* End of the day. */}
-      <Select label={`Time ${n}: start`} name={`time_${n}`} required={!noTimes} disabled={noTimes} defaultValue="">{/* the start time (needed unless no times): */}
-        <option value="" disabled>{/* a prompt: */}
+      <Select label={`Time ${n}: start`} name={`time_${n}`} required={n === 1 && !noTimes} disabled={noTimes} defaultValue="">{/* the start time: */}
+        <option value="">{/* a prompt: */}
           Choose a time{/* "Choose a time". */}
         </option>{/* (end of the prompt) */}
         {QUARTER_HOURS.map((t) => ( // for each quarter hour:
@@ -582,10 +603,23 @@ export function CancelForm({ // Its settings:
       </Select>{/* End of the start time. */}
     </div> // End of the two boxes.
   ); // End of timePicker.
+  const freePicker = (n: 1 | 2 | 3) => ( // One make-up time picked from the tutor's free times (families):
+    <Select label={`Time ${n}${n > 1 ? " (optional)" : ""}`} name={`slot_${n}`} required={n === 1 && !noTimes} disabled={noTimes} defaultValue="">{/* the time (the first is needed unless no times): */}
+      <option value="">{/* a prompt: */}
+        {n === 1 ? "Choose one of your tutor's free times" : "No time"}{/* the prompt words. */}
+      </option>{/* (end of the prompt) */}
+      {(freeTimes ?? []).map((t) => ( // for each free time:
+        <option key={t} value={`${localDate(t)}|${localClock(t)}`}>{/* a choice (its day and start time): */}
+          {sessionWhen(t)}{/* e.g. "Thu 20 Nov, 4:00pm". */}
+        </option> // (end of the choice)
+      ))}{/* End of the free times. */}
+    </Select> // End of the drop-down.
+  ); // End of freePicker.
   return ( // Shows:
     <div className="mt-2 w-full rounded-xl bg-zinc-50 p-4">{/* a shaded block: */}
       <ActionForm action={cancelSession} submitLabel="Cancel this session">{/* the form, sending to cancelSession: */}
         <input type="hidden" name="id" value={id} />{/* the session (hidden), */}
+        <input type="hidden" name="side" value={isAdmin ? "admin" : isTutor ? "tutor" : "family"} />{/* who is cancelling (hidden; for the message shown afterwards), */}
         <Select label="Reason" name="reason" required value={reason} onChange={(e) => setReason(e.target.value)}>{/* the reason drop-down (needed): */}
           <option value="" disabled>{/* a prompt: */}
             Choose a reason{/* "Choose a reason". */}
@@ -603,25 +637,44 @@ export function CancelForm({ // Its settings:
           required={reason === "other"} // needed for "Other",
           hint="Shared with the tutor, the family and CLG. Please do not include health details." // a privacy reminder.
         />{/* (end of the box) */}
-        <fieldset className="space-y-3">{/* the make-up times: */}
-          <legend className="text-sm font-medium text-zinc-800">Two other times this week</legend>{/* the heading, */}
-          <p className="text-xs text-zinc-600">{/* a small note: */}
-            Same length and place, in the same week (Monday to Sunday), at least 2 hr from now.{" "}{/* the rules, */}
-            {isTutor ? "The family picks one" : isAdmin ? "The tutor or family picks one and the other confirms it" : "Your tutor picks one"}, and CLG is told.{/* who picks (when CLG offers the times, both sides must agree). */}
-          </p>{/* End of the note. */}
-          {timePicker(1)}{/* the first time, */}
-          {timePicker(2)}{/* the second time, */}
-          <label className="flex items-center gap-2 text-sm">{/* a tick box: */}
-            <input type="checkbox" name="no_times" checked={noTimes} onChange={(e) => setNoTimes(e.target.checked)} />{/* ticked when no other time works, */}
-            No other time works this week (CLG will help arrange a make-up){/* its words. */}
-          </label>{/* End of the tick box. */}
-        </fieldset>{/* End of the make-up times. */}
+        {cannotMove ? ( // If it cannot be moved:
+          <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{/* an amber note: */}
+            {underTwoHours // why:
+              ? "This session starts in less than 2 hours, so it cannot be moved. It is charged in full, and the tutor is paid to do other set work in that time." // under 2 hours,
+              : "This session has already been moved once, so it cannot be moved again."}{/* or moved once already. */}
+          </p> // End of the note.
+        ) : ( // Otherwise, the make-up times:
+          <fieldset className="space-y-3">{/* the make-up times: */}
+            <legend className="text-sm font-medium text-zinc-800">Up to three other times</legend>{/* the heading, */}
+            <p className="text-xs text-zinc-600">{/* a small note: */}
+              Same length and place, within 7 days after the cancelled session, at least 2 hr from now.{" "}{/* the rules, */}
+              {isTutor ? "The family picks one" : isAdmin ? "The tutor or family picks one and the other confirms it" : "Your tutor accepts one by 2 hours before the session"}, and CLG is told.{/* who picks. */}
+            </p>{/* End of the note. */}
+            {isFamily && freeTimes === null && <p className="text-xs text-zinc-600">Finding your tutor&apos;s free times…</p>}{/* While the free times load. */}
+            {isFamily && freeTimes !== null && freeTimes.length === 0 && ( // No free times found:
+              <>{/* (a group) */}
+                <input type="hidden" name="no_times" value="on" />{/* no times can be offered (hidden), */}
+                <p className="text-xs text-zinc-600">Your tutor has no free time in the next 7 days. When you cancel, your tutor will be asked whether they can offer an extra time. This is not guaranteed.</p>{/* says what happens. */}
+              </> // End of the group.
+            )}{/* End of this part. */}
+            {isFamily // families pick from the tutor's free times; others choose a day and time:
+              ? (freeTimes?.length ?? 0) > 0 && <>{freePicker(1)}{freePicker(2)}{freePicker(3)}</> // three free-time drop-downs (when there are free times),
+              : <>{timePicker(1)}{timePicker(2)}{timePicker(3)}</>}{/* or three day-and-time pickers. */}
+            {!(isFamily && freeTimes?.length === 0) && <label className="flex items-center gap-2 text-sm">{/* a tick box (not needed when a family has no free times to choose from): */}
+              <input type="checkbox" name="no_times" checked={noTimes} onChange={(e) => setNoTimes(e.target.checked)} />{/* ticked when no other time works, */}
+              {isFamily // its words:
+                ? "None of these times work (your tutor will be asked whether they can offer an extra time; this is not guaranteed)" // for families,
+                : "No other time works (CLG will help arrange a make-up)"}{/* for tutors and CLG. */}
+            </label>}{/* End of the tick box. */}
+          </fieldset> // End of the make-up times.
+        )}{/* End of this part. */}
         {isAdmin && <WhoAsked />}{/* For admins, who asked. */}
-        {!isAdmin && !isTutor && ( // For families:
+        {isFamily && ( // For families:
           <p className="text-xs text-zinc-600">{/* a small note: */}
-            If a make-up session is booked, you pay only for the make-up, or half the cancelled session as well if
-            you cancel under 2 hr before. With no make-up: more than 24 hr before gets a full credit, 24 to 2 hr
-            before a 50% credit, and under 2 hr no credit. Notice counts from when you send this.{/* (the credit rules, Carla 16 Nov 2026) */}
+            Asking for another time gives up the booked time, and a new time is not guaranteed. More than 24 hr before: a full
+            credit. 24 to 2 hr before: if your tutor accepts one of your times by 2 hr before, you pay only for the new session;
+            otherwise you get a 50% credit. Under 2 hr before: no credit, and it cannot be moved. Notice counts from when you
+            send this.{/* (the credit rules, Carla 27 Dec 2026) */}
           </p> // End of the paragraph.
         )}{/* End of this part. */}
       </ActionForm>{/* End of the form. */}
@@ -640,31 +693,69 @@ function WhoAsked() {
   ); // End of what's shown.
 } // End of WhoAsked.
 
-// The other side picks one of the two make-up times, or says neither works
-// (with a reason). Picking books the make-up session straight away.
-export function MakeupAnswerForm({ offerId, option1, option2 }: { offerId: string; option1: string; option2: string }) { // (takes the offer and its two times)
+// The other side picks one of the make-up times (up to three), or says none
+// work (with a reason). Picking books the make-up session straight away. When
+// the family or CLG cancelled, the tutor must answer by the deadline (2 hours
+// before the original start), or it becomes a late cancellation.
+export function MakeupAnswerForm({ offerId, options, deadline }: { offerId: string; options: string[]; deadline: string | null }) { // (takes the offer, its times and the deadline)
   return ( // Shows:
     <ButtonsForm action={answerMakeup}>{/* a form with its own buttons, sending to answerMakeup: */}
       {(pending) => ( // given whether it's sending:
         <>{/* (a group) */}
           <input type="hidden" name="offer_id" value={offerId} />{/* the offer (hidden), */}
+          {deadline && <p className="text-xs text-zinc-600">Please answer by {sessionWhen(deadline)}. After that it becomes a late cancellation.</p>}{/* the deadline (if any), */}
           <div className="flex flex-wrap gap-2">{/* a row of buttons: */}
-            <Button type="submit" name="choice" value="1" disabled={pending}>{/* the first time: */}
-              {sessionWhen(option1)}{/* e.g. "Thu 20 Nov, 4:00pm". */}
-            </Button>{/* (end of the button) */}
-            <Button type="submit" name="choice" value="2" disabled={pending}>{/* the second time: */}
-              {sessionWhen(option2)}{/* e.g. "Fri 21 Nov, 5:30pm". */}
-            </Button>{/* (end of the button) */}
+            {options.map((t, i) => ( // for each time:
+              <Button key={t} type="submit" name="choice" value={String(i + 1)} disabled={pending}>{/* a button for it: */}
+                {sessionWhen(t)}{/* e.g. "Thu 20 Nov, 4:00pm". */}
+              </Button> // (end of the button)
+            ))}{/* End of the times. */}
           </div>{/* End of the row. */}
-          <TextArea label="If neither works, please say why" name="note" maxLength={500} rows={2} />{/* why neither works, */}
-          <BusyButton type="submit" name="choice" value="0" disabled={pending} className={quietButton}>{/* a quiet "neither" button: */}
-            Neither works{/* "Neither works". */}
+          <TextArea label="If none of these work, please say why" name="note" maxLength={500} rows={2} />{/* why none work, */}
+          <BusyButton type="submit" name="choice" value="0" disabled={pending} className={quietButton}>{/* a quiet "none" button: */}
+            None of these work{/* "None of these work". */}
           </BusyButton>{/* (end of the button) */}
         </> // End of the group.
       )}{/* End of this part. */}
     </ButtonsForm> // End of the form.
   ); // End of what's shown.
 } // End of MakeupAnswerForm.
+
+// The tutor offers up to three extra make-up times when the family found no
+// free time (Carla, 27 Dec 2026). This is up to the tutor; the family then
+// picks one. Days run from today until 7 days after the cancelled session.
+export function ExtraTimesForm({ offerId, cancelledAt, today, deadline }: { offerId: string; cancelledAt: string; today: string; deadline: string | null }) { // (takes the offer, the cancelled session's time, today and the deadline)
+  const days = makeupDates(cancelledAt, today); // The days that can be offered.
+  const picker = (n: 1 | 2 | 3) => ( // One time: a day and a start time.
+    <div className="grid grid-cols-2 gap-3">{/* two boxes side by side: */}
+      <Select label={`Time ${n}: day${n > 1 ? " (optional)" : ""}`} name={`date_${n}`} required={n === 1} defaultValue="">{/* the day (the first is needed): */}
+        <option value="">{n === 1 ? "Choose a day" : "No time"}</option>{/* a prompt, */}
+        {days.map((d) => ( // for each day:
+          <option key={d} value={d}>{/* a choice: */}
+            {dayLabel(d)}{/* e.g. "Thu 20 Nov". */}
+          </option> // (end of the choice)
+        ))}{/* End of the days. */}
+      </Select>{/* End of the day. */}
+      <Select label={`Time ${n}: start`} name={`time_${n}`} required={n === 1} defaultValue="">{/* the start time: */}
+        <option value="">Choose a time</option>{/* a prompt, */}
+        {QUARTER_HOURS.map((t) => ( // for each quarter hour:
+          <option key={t} value={t}>{/* a choice: */}
+            {clockTime(t)}{/* e.g. "4:15pm". */}
+          </option> // (end of the choice)
+        ))}{/* End of the times. */}
+      </Select>{/* End of the start time. */}
+    </div> // End of the two boxes.
+  ); // End of picker.
+  return ( // Shows:
+    <ActionForm action={offerExtraMakeupTimes} submitLabel="Offer these times">{/* the form, sending to offerExtraMakeupTimes: */}
+      <input type="hidden" name="offer_id" value={offerId} />{/* the offer (hidden), */}
+      <p className="text-xs text-zinc-600">{/* a small note: */}
+        This is not required. If you can do an extra time, offer up to three{deadline ? ` by ${sessionWhen(deadline)}` : ""}. The family picks one.{/* what it is and by when. */}
+      </p>{/* End of the note. */}
+      {picker(1)}{picker(2)}{picker(3)}{/* the three times. */}
+    </ActionForm> // End of the form.
+  ); // End of what's shown.
+} // End of ExtraTimesForm.
 
 // When CLG offered the times: the side that didn't pick confirms the picked
 // time, or says it doesn't work (with a reason). Confirming books it.

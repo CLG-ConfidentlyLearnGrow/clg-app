@@ -168,30 +168,23 @@ Tip: One parent (or a child 16+ with their own login) can answer for the family.
 
 Tip: Calendar apps can take a few hours to update, and online session links stay in the app. Check the app for last-minute changes.
 
-### Move one session
-If a session needs to move to another day or time, and it is more than 24 hr away, you can ask your tutor to move it instead of cancelling.
-1. In **Sessions**, choose **Overview**, find the session and choose **Move**.
-2. Choose a new day and start time within 7 days of the session (and a second choice if you like). Add a few words if you like.
-3. Choose **Send the new times**. Your tutor picks one, and the session moves. Nothing is charged for a move.
-
-Tip: Your tutor has 48 hr to answer (or until 24 hr before the session, if that comes first), with a reminder every 6 hr. If nobody answers, or none of the times work, the session stays where it is and you are told. A session can be moved once. You can choose **Take back this offer** while it is open. Under 24 hr before the session, cancel it instead (the usual credit rules apply).
-
-If your tutor asks to move a session, an **Answer a request to move a session** card shows on the **Overview**. Choose a **Move to** time, or **Keep the current time** and say why.
+### Ask for another time
+Asking for another time gives up the booked time, and a new time is not guaranteed. To ask, cancel the session and pick up to three of your tutor's free times (see **Cancel one session**). If your tutor asks to move a session, an **Answer a request to move a session** card shows on the **Overview**. Choose a **Move to** time, or **Keep the current time** and say why.
 
 ### Cancel one session
 1. In **Sessions**, choose **Overview** and find the session.
 2. Choose **Cancel**.
 3. Choose a reason (please do not include health details).
-4. Offer two other times that week for a make-up session. Your tutor picks one. If no other time works, tick that box and CLG will help.
+4. Pick up to three of your tutor's free times within 7 days after the session. Your tutor accepts one by 2 hr before the session. If none of the times suit, tick that box: your tutor is asked whether they can offer an extra time, but this is not guaranteed.
 5. Choose **Cancel this session**.
 
-Credit for a session you cancel with no make-up: more than 24 hr before gets full credit, 24 to 2 hr before gets half credit, and under 2 hr (or a missed session) gets none. If a make-up is booked, there is nothing extra to pay with 2 hr notice or more, or half the cancelled session with less. Notice counts from when you save the cancel in the app. A cancel saved in quiet hours (9pm to 5am Adelaide time) counts from 5am. If CLG or the tutor cancels, you get full credit.
+What you pay: more than 24 hr before gets full credit. 24 to 2 hr before: if your tutor accepts one of your times by 2 hr before the session, you pay only for the new session; if not, you get half credit. Under 2 hr before (or a missed session) gets no credit, and the session cannot be moved. A session can only be moved once. Notice counts from when you save the cancel in the app. A cancel saved in quiet hours (9pm to 5am Adelaide time) counts from 5am. If CLG or the tutor cancels, you get full credit.
 
 Tip: If your child is suddenly unwell or there is a family emergency, contact CLG (not your tutor). CLG can waive the late-cancel rule once a year for each child; after that, CLG needs to see proof.
 
 ### Pick or confirm a make-up time
 If your tutor or CLG cancels a session, a **Pick a make-up time** card shows on the **Overview**.
-1. Choose one of the two times to book it, or choose **Neither works** and say why.
+1. Choose one of the times to book it, or choose **None of these work** and say why. If your tutor offers extra times after you cancelled, you pick one here too.
 2. If CLG offered the times and the tutor picked one, you see **Confirm a make-up time** instead. Confirm it, or say it does not work.
 
 ### Confirm a change of tutor or time
