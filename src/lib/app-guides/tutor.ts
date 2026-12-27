@@ -276,6 +276,12 @@ When a family uploads a school report, a school learning plan or marked work, it
    - If you teach a student whose family pays for study plans, the study plan module is added to your To do list, due before your next session with them, and you are told. It is paid for its set time.
 3. When you finish, download your certificate from the module. Compulsory safety modules must be done before new students are matched with you.
 
+### Do your set work
+CLG may set you tutoring admin work, such as making resources. It shows under **Set work from CLG** on your **Training** page, with about how long it takes and any due date.
+1. Do it when a student does not come, or a family cancels with under 2 hours' notice. You are paid for that session time, so use it for set work and training still to do. A training module you finish in that time is not paid again for the part already paid as session time.
+2. Do it by the due date if it has one.
+3. When it is finished, write a line under **What you did** (for example, where you saved it) and choose **Mark done**.
+
 ### Use the handbook
 In the side menu, choose **Handbooks**. Search for a word (for example late, concern, sick or privacy). **Something has happened** is pinned at the top in red.
 
