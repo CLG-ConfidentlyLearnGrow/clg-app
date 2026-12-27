@@ -21,6 +21,7 @@ export type Viewer = {
   fullName: string; // Their full name.
   roles: Role[]; // Every role they hold.
   aal: "aal1" | "aal2"; // aal2 means they've done two-step login this time; aal1 means password only.
+  twoStepWaiting: boolean; // True when they have two-step sign-in turned on but have not entered their code yet.
 }; // End of the person shape.
 
 // The signed-in person, read once per request. Identity comes from the
@@ -41,14 +42,21 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     email: String(claims.email ?? ""), // email from the token (blank if none),
     fullName: account.data?.full_name ?? "", // name from their account (blank if none),
     roles: (roles.data ?? []) as Role[], // their roles (none if the lookup failed),
-    aal: claims.aal === "aal2" ? "aal2" : "aal1", // and whether two-step login was done.
+    aal: claims.aal === "aal2" ? "aal2" : "aal1", // whether two-step login was done,
+    twoStepWaiting: roles.error?.hint === "two_step_needed", // and whether the database is waiting for their code (it answers nothing until then).
   }; // End of the details.
 }); // End of getViewer.
 
 // The signed-in person, or a trip to the login page if nobody is signed in.
-export async function requireViewer(): Promise<Viewer> {
+// Someone with two-step sign-in turned on who has only entered their
+// password goes to the code page first, because the database answers
+// nothing for them until then. The code page itself (and choosing a new
+// password, which asks for the code on the same page) passes
+// { twoStepPage: true } so it can open.
+export async function requireViewer(options: { twoStepPage?: boolean } = {}): Promise<Viewer> {
   const viewer = await getViewer(); // Looks up who's signed in.
   if (!viewer) redirect("/login"); // Nobody: go and sign in.
+  if (viewer.twoStepWaiting && !options.twoStepPage) redirect("/mfa"); // Code not entered yet: go and enter it.
   return viewer; // Hands back the person.
 } // End of requireViewer.
 
