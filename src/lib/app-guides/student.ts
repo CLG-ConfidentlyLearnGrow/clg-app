@@ -111,19 +111,15 @@ When CLG offers a time, you see a notice and a number on **Sessions**.
 
 Tip: You or your parent can answer. The first answer counts.
 
-### Move a session
-If a session is more than 24 hr away, you can ask your tutor to move it instead of cancelling.
-1. In **Sessions**, choose **Overview**, find the session and choose **Move**.
-2. Choose a new day and start time within 7 days (and a second choice if you like), then choose **Send the new times**. Your tutor picks one, and the session moves.
-
-Tip: Your tutor has 48 hr to answer (or until 24 hr before the session), with a reminder every 6 hr. If nobody answers, the session stays where it is. A session can be moved once. If your tutor asks to move a session, an **Answer a request to move a session** card shows on the **Overview**: choose a **Move to** time, or **Keep the current time** and say why. You or your parent can answer.
+### Ask for another time
+Asking for another time gives up the booked time, and a new time is not guaranteed. To ask, cancel the session and pick up to three of your tutor's free times (see **Cancel a session**). If your tutor asks to move a session, an **Answer a request to move a session** card shows on the **Overview**: choose a **Move to** time, or **Keep the current time** and say why. You or your parent can answer.
 
 ### Cancel a session
 1. In **Sessions**, choose **Overview**, find the session and choose **Cancel**.
-2. Choose a reason, and offer two other times that week for a make-up. Your tutor picks one. If no time works, tick that box and CLG will help.
+2. Choose a reason, and pick up to three of your tutor's free times within 7 days after the session. Your tutor accepts one by 2 hr before the session. If none suit, tick that box: your tutor is asked whether they can offer an extra time (not guaranteed).
 3. Choose **Cancel this session**.
 
-Credit: more than 24 hr before gets full credit, 24 to 2 hr before gets half, under 2 hr gets none. A cancel saved in quiet hours (9pm to 5am Adelaide time) counts from 5am.
+Credit: more than 24 hr before gets full credit. 24 to 2 hr before: nothing extra to pay if your tutor accepts a new time in time, otherwise half credit. Under 2 hr gets none, and the session cannot be moved. A cancel saved in quiet hours (9pm to 5am Adelaide time) counts from 5am.
 
 ### Pick or confirm a make-up time, or a change
 If your tutor or CLG cancels a session, or CLG needs to change your tutor or time, a card shows at the top of the **Overview** (**Pick a make-up time**, **Confirm a make-up time** or **Please confirm a change**). Choose an answer, or say why it does not work. If the change is still waiting 24 hr before a session, that session is cancelled, with no charge, and a **Session cancelled: please choose what happens** card shows. Choose **Confirm the change**, **Offer other times** or **Keep it cancelled**. You or your parent can answer. The first answer counts.

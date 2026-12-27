@@ -94,12 +94,12 @@ Home and school sessions are only arranged by CLG. Home sessions are booked for 
 Tip: **Times to check** does not list home or school sessions for a missing location, because there is no place to check against. A missing sign-on or a different finish time is still listed.
 
 ### See session moves
-Tutors and families move sessions between themselves: one side chooses **Move** and offers new times within 7 days, the other side picks one. Moves need more than 24 hr notice, and each session can be moved once. Offers stay open 48 hr (or until 24 hr before the session), with reminders every 6 hr; if nobody answers, the session stays where it is. CLG staff cannot move a session for someone (cancel it with make-up times instead). **Session moves** on the **Overview** lists every move in the last 30 days, with who asked and where it is up to.
+Tutors move sessions with the family: the tutor chooses **Move** and offers new times within 7 days, and the family picks one. Families do not move sessions: asking for another time gives up the booked time, so they cancel and pick up to three of the tutor's free times (Carla, 27 Dec 2026). Moves need more than 24 hr notice, and each session can be moved once. Offers stay open 48 hr (or until 24 hr before the session), with reminders every 6 hr; if nobody answers, the session stays where it is. CLG staff cannot move a session for someone (cancel it with make-up times instead). **Session moves** on the **Overview** lists every move in the last 30 days, with who asked and where it is up to.
 
 ### Cancel a session for someone
 1. In **Sessions**, choose **Overview**, find the session and choose **Cancel**.
 2. Choose a reason and who asked (the family, the tutor or CLG).
-3. Offer two other times that week. When CLG offers the times, one side picks and the other confirms before it is booked.
+3. Offer up to three other times within 7 days after the session. When CLG offers the times, one side picks and the other confirms before it is booked. For a family or CLG cancel, times must be in the tutor's availability and be accepted by 2 hr before the session, or it becomes a late cancellation. Under 2 hr before, it cannot be moved: the family pays in full and the tutor is paid in full for set work.
 4. Choose **Cancel this session**.
 
 ### Stop a booking

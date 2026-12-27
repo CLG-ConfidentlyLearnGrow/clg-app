@@ -56,6 +56,7 @@ import { // The scheduling forms:
   BookForm, // book a session,
   CancelForm, // cancel,
   MakeupAnswerForm, // pick a make-up time,
+  ExtraTimesForm, // the tutor offers extra make-up times,
   MakeupConfirmForm, // confirm a picked make-up time,
   MoveAnswerForm, // pick a new time for a session someone asked to move,
   MoveForm, // offer new times to move a session,
@@ -119,7 +120,7 @@ type Session = { // One session as listed:
   meeting_url: string | null; // and its online meeting link (if any).
 }; // End of Session.
 
-type MakeupOffer = { // Two make-up times offered after a cancel (Carla, 16 Nov 2026):
+type MakeupOffer = { // Up to three make-up times offered after a cancel (Carla, 16 Nov 2026; 27 Dec 2026):
   id: string; // the offer's id,
   session_id: string; // the cancelled session,
   student_id: string; // the student,
@@ -133,9 +134,12 @@ type MakeupOffer = { // Two make-up times offered after a cancel (Carla, 16 Nov 
   answer_by: string; // who picks: family or tutor,
   option_1: string | null; // the first time offered,
   option_2: string | null; // the second time offered,
+  option_3: string | null; // the third time offered,
   status: string; // where it's up to,
   picked_at: string | null; // the time picked (if any),
-  answer_note: string | null; // why neither works (if said).
+  answer_note: string | null; // why none work (if said),
+  answer_deadline: string | null; // when the answer must be in (family and CLG cancels),
+  makeup_session_id: string | null; // the make-up session booked (if any).
 }; // End of MakeupOffer.
 
 type MoveOffer = { // New times offered to move a session (Carla, 3 Dec 2026):
@@ -278,13 +282,17 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
   // Make-up times waiting for this person to pick: the tutor's when the family
   // cancelled, the family's when the tutor (or CLG) cancelled.
   const makeupsToPick = makeups.filter( // Offers to pick from here:
-    (o) => o.status === "waiting" && o.option_1 !== null && o.option_2 !== null && mySide(o.answer_by), // still waiting, with two times, and this side picks.
+    (o) => o.status === "waiting" && o.option_1 !== null && mySide(o.answer_by), // still waiting, with times, and this side picks.
   ); // End of the filter.
   // Picked times waiting for this side to confirm (when CLG offered the times).
   const makeupsToConfirm = makeups.filter( // Offers to confirm here:
     (o) => o.status === "confirming" && o.picked_at !== null && mySide(o.answer_by === "tutor" ? "family" : "tutor"), // picked by the other side, waiting for this one.
   ); // End of the filter.
-  const otherMakeups = makeups.filter((o) => !makeupsToPick.includes(o) && !makeupsToConfirm.includes(o)); // The rest, to show where they're up to.
+  const makeupsToOffer = makeups.filter( // Offers where the tutor is asked for extra times (Carla, 27 Dec 2026):
+    (o) => isTutor && o.status === "none_offered" && o.answer_by === "tutor" && o.tutor_id === viewer.id, // no free time found, the tutor would answer, in their own dashboard.
+  ); // (still open: list_makeup_offers shows it as expired once the deadline passes)
+  const otherMakeups = makeups.filter((o) => !makeupsToPick.includes(o) && !makeupsToConfirm.includes(o) && !makeupsToOffer.includes(o)); // The rest, to show where they're up to.
+  const movedOnceIds = new Set(makeups.map((o) => o.makeup_session_id).filter(Boolean)); // Make-up sessions: already moved once (Carla, 27 Dec 2026).
   const moves = ((moveRes.data ?? []) as MoveOffer[]).filter((o) => ours(o.tutor_id, o.student_id)); // The move offers for this dashboard.
   const movesToAnswer = moves.filter((o) => o.status === "waiting" && mySide(o.answer_by)); // Offers waiting for this side to answer.
   const movesIOffered = moves.filter((o) => o.status === "waiting" && mySide(o.offered_by_role)); // Offers this side made that are still open (they can take them back).
@@ -483,7 +491,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
           {makeupsToPick.length > 0 && ( // If there are make-up times to pick:
             <Card // a card:
               title="Pick a make-up time" // its title,
-              description="A session was cancelled and two other times were offered in the same week. Pick one to book it, or say neither works." // its help text.
+              description="A session was cancelled and other times were offered. Pick one to book it, or say none work." // its help text.
             >{/* (end of the card's settings) */}
               <ul className="divide-y divide-zinc-100 text-sm">{/* a list: */}
                 {makeupsToPick.map((o) => ( // for each offer:
@@ -496,7 +504,33 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
                         {o.reason && ` · ${o.reason}`}{/* and the reason (if any). */}
                       </span>{/* End of the grey part. */}
                     </p>{/* End of the line. */}
-                    <MakeupAnswerForm offerId={o.id} option1={o.option_1 as string} option2={o.option_2 as string} />{/* the pick form. */}
+                    <MakeupAnswerForm // the pick form:
+                      offerId={o.id} // the offer,
+                      options={[o.option_1, o.option_2, o.option_3].filter((t): t is string => Boolean(t))} // its times (one to three),
+                      deadline={o.answer_by === "tutor" ? o.answer_deadline : null} // and the deadline (when the tutor answers).
+                    />{/* End of the pick form. */}
+                  </li> // End of the row.
+                ))}{/* End of the loop. */}
+              </ul>{/* End of the list. */}
+            </Card> // End of the card.
+          )}{/* End of this part. */}
+          {makeupsToOffer.length > 0 && ( // If the tutor is asked for extra make-up times:
+            <Card // a card:
+              title="Can you offer a make-up time?" // its title,
+              description="The family cancelled and found no free time in your availability. If you can do an extra time, offer up to three. This is not required." // its help text.
+            >{/* (end of the card's settings) */}
+              <ul className="divide-y divide-zinc-100 text-sm">{/* a list: */}
+                {makeupsToOffer.map((o) => ( // for each offer:
+                  <li key={o.id} className="space-y-3 py-4 first:pt-0">{/* a row: */}
+                    <p>{/* what was cancelled: */}
+                      <span className="font-medium">{o.student_name}</span>{/* the student, */}
+                      <span className="text-zinc-600">{/* in grey: */}
+                        {" "}{/* a space, */}
+                        · {o.subject} · was {sessionWhen(o.cancelled_starts_at)}{/* the subject and cancelled time, */}
+                        {o.reason && ` · ${o.reason}`}{/* and the reason (if any). */}
+                      </span>{/* End of the grey part. */}
+                    </p>{/* End of the line. */}
+                    <ExtraTimesForm offerId={o.id} cancelledAt={o.cancelled_starts_at} today={localToday()} deadline={o.answer_deadline} />{/* the form to offer times. */}
                   </li> // End of the row.
                 ))}{/* End of the loop. */}
               </ul>{/* End of the list. */}
@@ -540,8 +574,9 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
                         {" "}{/* a space, */}
                         · {o.subject} with {o.tutor_name} · was {sessionWhen(o.cancelled_starts_at)}{/* the subject, tutor and cancelled time, */}
                         {(o.status === "picked" || o.status === "confirming") && o.picked_at && ` · ${o.status === "picked" ? "now" : "picked"} ${sessionWhen(o.picked_at)}`}{/* the new time, if one was picked, */}
-                        {o.status === "waiting" && o.option_1 && o.option_2 && ` · offered ${sessionWhen(o.option_1)} or ${sessionWhen(o.option_2)}`}{/* the two times, while waiting, */}
-                        {o.status === "declined" && o.answer_note && ` · "${o.answer_note}"`}{/* why neither works, if said. */}
+                        {o.status === "waiting" && o.option_1 && ` · offered ${[o.option_1, o.option_2, o.option_3].filter((t): t is string => Boolean(t)).map(sessionWhen).join(", ")}`}{/* the times, while waiting, */}
+                        {o.status === "waiting" && o.answer_deadline && ` · answer by ${sessionWhen(o.answer_deadline)}`}{/* the deadline, while waiting, */}
+                        {o.status === "declined" && o.answer_note && ` · "${o.answer_note}"`}{/* why none work, if said. */}
                       </span>{/* End of the grey part. */}
                     </span>{/* End of the group. */}
                     <span className="rounded-full bg-zinc-100 px-3 py-0.5 text-xs text-zinc-600">{/* a grey tag: */}
@@ -675,13 +710,14 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
                           new Date(s.starts_at).getTime() + 30 * 60 * 1000 >= now && ( // until 30 minutes after:
                             <RunningLateForm id={s.id} /> // the running late form (Carla, 18 Nov 2026).
                           )}{/* End of this part. */}
-                        {(isTutor ? s.tutor_id === viewer.id : isFamily) && // for the tutor's own session, or in a family dashboard (CLG staff do not move sessions),
+                        {isTutor && s.tutor_id === viewer.id && // for the tutor's own session (families cancel and pick new times instead, as asking for another time gives up the booked time: Carla, 27 Dec 2026; CLG staff do not move sessions),
+                          !movedOnceIds.has(s.id) && // not a make-up session (moved only once),
                           !movedSessions.has(s.id) && // not already offered a move (a session can be moved once),
                           new Date(s.starts_at).getTime() - 24 * 3600 * 1000 > now && ( // with more than 24 hours to go:
                             <MoveForm id={s.id} startsAt={s.starts_at} today={localToday()} isTutor={isTutor} /> // the move form (Carla, 3 Dec 2026).
                           )}{/* End of this part. */}
                         {new Date(s.starts_at).getTime() > now && ( // if it hasn't started:
-                          <CancelForm id={s.id} kind="session" isAdmin={isDesk} isTutor={isTutor} startsAt={s.starts_at} today={localToday()} /> // the cancel form (reason and two make-up times in the session's week).
+                          <CancelForm id={s.id} kind="session" isAdmin={isDesk} isTutor={isTutor} startsAt={s.starts_at} today={localToday()} movedOnce={movedOnceIds.has(s.id)} /> // the cancel form (reason and up to three make-up times within 7 days after).
                         )}{/* End of this part. */}
                       </span> // End of the actions.
                     ) : ( // otherwise:
