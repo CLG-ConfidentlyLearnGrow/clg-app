@@ -307,6 +307,7 @@ async function buildDashboardMenu(role: Role, roles: Role[]): Promise<Section[]>
     if (isFull) items.push({ id: "lateness", label: "Tutor lateness", href: "/admin/lateness", count: latenessCount }); // late starts by tutors to review (full admins, Carla 18 Nov 2026), with open ones counted,
     if (level === "owner") items.push({ id: "probation", label: "Staff probation", href: "/admin/probation", count: probationCount }); // staff probation reviews (owner only, Carla 20 Nov 2026), with ones due for review counted,
     if (level === "owner") items.push({ id: "quotes", label: "Quotes", href: "/admin/quotes" }); // the quote of the day and quote of the month (owner only, Carla 22 Nov 2026),
+    if (level === "owner") items.push({ id: "preview", label: "Profile previews", href: "/preview?as=parent" }); // a view-only look at the Family and Student dashboards with made-up example information (owner only, Carla 27 Dec 2026),
     if (isFull) items.push({ id: "feedback", label: "Feedback", href: "/admin/feedback" }); // the feedback overview, grouped by area (full admins),
     if (isFull) items.push({ id: "whats-new", label: "What is new", href: "/admin/whats-new" }); // writing the "What's new" pop-ups for each dashboard (full admins, Carla 15 Nov 2026),
     if (isFull) items.push({ id: "announcements", label: "Announcements", href: "/admin/announcements" }); // sending an email and app notice to every family, and downloading the family contact list (full admins, Carla 30 Nov 2026),

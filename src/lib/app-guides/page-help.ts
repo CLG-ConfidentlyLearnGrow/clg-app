@@ -74,6 +74,7 @@ const PAGE_HELP: Record<string, HelpRef[]> = { // menu item id -> help:
     { part: "billing-if-you-pay-for-yourself" }, // or the student's.
   ], // End of Billing.
   quotes: [{ part: "owner-only", tasks: ["quotes"] }], // Quotes (owner): the quote of the day and of the month.
+  preview: [{ part: "owner-only", tasks: ["preview"] }], // Profile previews (owner): the Family and Student dashboards with example information.
   help: [{ part: "help", tasks: ["help chats", "start a chat", "keep a chat"] }], // Help chats (admin): answering and keeping chats.
   meetings: [ // Meetings with Carla (Carla, 22 Nov 2026):
     { part: "help", tasks: ["meeting"] }, // booking or answering, for admins,
