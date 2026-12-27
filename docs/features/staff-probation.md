@@ -5,14 +5,18 @@ review: track probation in the app and remind her when someone is due.
 
 ## 1. What it is for
 
-- **Tutors** finish probation at **3 months or 30 completed sessions**,
-  whichever comes first.
-- **Admin staff** (for example the new admin role) finish probation at
-  **3 months or 40 approved hours** (one full-time work week, 8 hours x
-  5 days), whichever comes first. Carla changed this from 30 hours on
-  22 Nov 2026 (migration `20261123700100_probation_admin_40_hours.sql`).
+- **Everyone** (tutors and admin staff) finishes probation at **3 months**,
+  however many sessions or hours they work in that time. Carla decided
+  this on 27 Dec 2026 (migration
+  `20261227800100_probation_three_months_only.sql`). Before that, tutors
+  finished early at 30 completed sessions and admin staff at 40 approved
+  hours.
+- Sessions (tutors) and approved hours (admin staff) so far still show on
+  the page, as information for the review.
 - The app **reminds Carla** (the owner) when a probation review is due, so
   no review is missed while she is busy tutoring and running the business.
+- The tutor contracts' clause 1.5 (introductory period) says the same, from
+  `20261227800200_contract_introductory_three_months.sql`.
 
 ## 2. What the evidence says
 
@@ -27,11 +31,12 @@ review: track probation in the app and remind her when someone is due.
   helps new educators settle, improves their teaching practice and helps
   keep them. Probation in CLG works alongside the training modules and the
   match check-ins, not instead of them.
-- **Experience, not only time.** A tutor who teaches many sessions in a
-  short time has given CLG enough to review sooner. Counting sessions (or
-  hours for admin staff) alongside months makes the review happen when
-  there is enough to look at, which is why Carla chose "whichever comes
-  first".
+- **Time to see a full picture.** A fixed 3 months means every new staff
+  member is reviewed after the same length of time, across several weeks
+  of school term, different students and different kinds of sessions,
+  rather than early because they happened to work many hours. It also
+  treats casual and full-time staff the same way. The number of sessions
+  or hours still shows, so the review can take it into account.
 
 ## 3. How it works
 
@@ -42,18 +47,17 @@ review: track probation in the app and remind her when someone is due.
     count);
   - admin staff: approved admin hours from My pay (hours still waiting for
     approval do not count yet).
-- **Due date**: the earlier of 3 months after the start and the day the
-  30th session (tutors) or 40th hour (admin staff) was reached. If the owner extends a probation, it is
-  due on the new date instead.
+- **Due date**: 3 months after the start. If the owner extends a
+  probation, it is due on the new date instead.
 - **Daily run** (`/api/probation/cron`, about 7:30am Adelaide time):
   - sets up a probation for any tutor or admin (never the owner) whose pay
     details have a start date in the last 3 months and who has no record
     for that role yet;
   - sends the owner one app notice when a probation becomes due, saying why
-    (3 months, 30 sessions, 40 hours, or the extended date).
+    (3 months, or the extended date).
 - **Staff probation page** (`/admin/probation`, owner only): due reviews
   with a form to mark each **passed**, **extended** (new date) or
-  **ended**; everyone still on probation with progress; a form to set up a
+  **ended**; everyone still on probation with sessions or hours so far; a form to set up a
   probation by hand; and finished probations. The side menu shows how many
   are due.
 
