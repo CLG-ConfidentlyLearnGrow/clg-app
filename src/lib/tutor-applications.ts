@@ -4,6 +4,8 @@
 // by the public "Apply to tutor" form and the admin queue. See
 // docs/features/tutor-applications.md.
 
+import type { AuState } from "@/lib/checks"; // The state codes, for type checking.
+
 // Where an application is up to, in the order the admin queue shows them.
 export const APPLICATION_STATUSES = ["new", "shortlisted", "approved", "declined", "withdrawn"] as const; // The fixed list (matches the database).
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number]; // One of those (for type checking).
@@ -47,6 +49,23 @@ export const WWCC_STATUS_NAMES: Record<(typeof WWCC_STATUSES)[number], string> =
   applied: "I have applied", // waiting for it,
   not_yet: "Not yet", // hasn't applied.
 }; // End of the check answer names.
+
+// Each state's own working with children check (Carla, 27 Dec 2026): the
+// check has a different name in each state, so the form lists them all and
+// the applicant answers for each one. The codes match the staff checks list.
+export const CHILD_CHECK_KINDS = ["wwcc_sa", "wwcc_nsw", "wwc_vic", "blue_card_qld", "wwc_wa", "rwvp_tas", "wwvp_act", "ochre_card_nt"] as const; // One per state, SA first (where CLG is based).
+// The state each check belongs to (for the older single "state" answer).
+export const CHILD_CHECK_STATE: Record<(typeof CHILD_CHECK_KINDS)[number], AuState> = { // check -> state:
+  wwcc_sa: "SA", wwcc_nsw: "NSW", wwc_vic: "VIC", blue_card_qld: "QLD", wwc_wa: "WA", rwvp_tas: "TAS", wwvp_act: "ACT", ochre_card_nt: "NT", // each check's state.
+}; // End of the states.
+// The answers for each check: holds it, or has applied or is applying for it.
+export const CHILD_CHECK_ANSWERS = ["held", "applying"] as const; // The fixed list (matches the database).
+export const CHILD_CHECK_ANSWER_NAMES: Record<(typeof CHILD_CHECK_ANSWERS)[number], string> = { // answer -> words:
+  held: "I have this", // already holds it,
+  applying: "I have applied or am applying for this", // waiting for it, or about to apply.
+}; // End of the answer names.
+// One check answer as saved with an application.
+export type ChildCheckAnswer = { kind: (typeof CHILD_CHECK_KINDS)[number]; answer: (typeof CHILD_CHECK_ANSWERS)[number]; number: string; expiry: string }; // the check, the answer, its number and expiry (blank if not given).
 
 // RRHAN-EC training answers.
 export const RRHAN_STATUSES = ["done", "not_yet"] as const; // The fixed list (matches the database).
