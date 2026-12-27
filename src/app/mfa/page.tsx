@@ -10,7 +10,7 @@ import { EnrollTwoStep } from "./enroll"; // The set-up steps for a new authenti
 
 // Shows the code box, or the set-up steps if they have no app yet.
 export default async function TwoStepPage() {
-  const viewer = await requireViewer(); // Makes sure someone is signed in, and gets who they are.
+  const viewer = await requireViewer({ twoStepPage: true }); // Makes sure someone is signed in, and gets who they are (this page opens before the code is entered).
   if (viewer.aal === "aal2") redirect("/dashboard"); // Already done two-step login: goes to the dashboard.
 
   const supabase = await createClient(); // Connects to the database.

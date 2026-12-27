@@ -12,7 +12,7 @@ export type Enrollment = { factorId: string; qrCode: string; secret: string } | 
 
 // Starts setting up an authenticator app. Clears any half-finished setup first.
 export async function startEnrollment(): Promise<Enrollment> {
-  await requireViewer(); // Makes sure someone is signed in.
+  await requireViewer({ twoStepPage: true }); // Makes sure someone is signed in (this works before the code is entered).
   const supabase = await createClient(); // Connects to the database as the signed-in person.
 
   const factors = await supabase.auth.mfa.listFactors(); // Lists this person's two-step login methods.
@@ -38,7 +38,7 @@ const verifySchema = z.object({
 
 // Checks the 6-digit code to finish two-step login.
 export async function verifyTwoStep(_prev: FormState, formData: FormData): Promise<FormState> {
-  await requireViewer(); // Makes sure someone is signed in.
+  await requireViewer({ twoStepPage: true }); // Makes sure someone is signed in (this works before the code is entered).
   const parsed = verifySchema.safeParse(Object.fromEntries(formData)); // Checks the form against the rules.
   if (!parsed.success) return { error: parsed.error.issues[0].message }; // Shows the first rule that failed.
 
@@ -51,3 +51,23 @@ export async function verifyTwoStep(_prev: FormState, formData: FormData): Promi
 
   redirect("/dashboard"); // Worked: goes to the dashboard.
 } // End of verifyTwoStep.
+
+// Turns two-step login off for a family member or student who turned it on
+// themselves (it is optional for them). CLG staff must keep it on, so they
+// are refused. Supabase also needs the code to have been entered this time.
+export async function turnOffTwoStep(): Promise<FormState> { // Needs nothing from the form (the button is the whole form).
+  const viewer = await requireViewer(); // Makes sure someone is signed in, and gets who they are.
+  if (viewer.roles.includes("admin") || viewer.roles.includes("tutor")) { // CLG staff:
+    return { error: "CLG staff must keep two-step login turned on." }; // refused, in plain words.
+  } // End of the staff case.
+  if (viewer.aal !== "aal2") return { error: "Please sign in with your code first, then try again." }; // Code not entered this time: asks for it.
+
+  const supabase = await createClient(); // Connects as the signed-in person.
+  const factors = await supabase.auth.mfa.listFactors(); // Lists their authenticator apps.
+  const apps = factors.data?.totp ?? []; // The authenticator apps (finished or not).
+  for (const app of apps) { // For each one:
+    const { error } = await supabase.auth.mfa.unenroll({ factorId: app.id }); // removes it.
+    if (error) return { error: "We could not turn two-step login off. Please try again." }; // Failed: plain message.
+  } // End of the loop.
+  return { message: "Two-step login is off. You now sign in with your password only." }; // Worked: says so.
+} // End of turnOffTwoStep.

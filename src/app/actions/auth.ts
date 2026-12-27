@@ -287,7 +287,7 @@ const setPasswordSchema = z
 
 // Saves a new password (after a reset link, or when signed in).
 export async function setNewPassword(_prev: FormState, formData: FormData): Promise<FormState> {
-  const viewer = await requireViewer(); // Makes sure someone is signed in, and gets who they are.
+  const viewer = await requireViewer({ twoStepPage: true }); // Makes sure someone is signed in (the code, if they use one, is asked on this same page).
   const parsed = setPasswordSchema.safeParse(Object.fromEntries(formData)); // Checks the form against the rules.
   if (!parsed.success) return { error: parsed.error.issues[0].message }; // Shows the first rule that failed.
 
@@ -323,6 +323,7 @@ export async function setNewPassword(_prev: FormState, formData: FormData): Prom
     return { error: "We could not update your password. Please request a new link and try again." }; // Anything else: plain message.
   } // End of the failure case.
 
+  await supabase.auth.signOut({ scope: "others" }); // Signs the account out everywhere else, so anyone else using it is shut out (this device stays signed in).
   await createAdminClient().rpc("clear_login_lock", { p_email: viewer.email }); // Unlocks the account in case it was locked.
   redirect("/dashboard"); // Goes to the dashboard.
 } // End of setNewPassword.

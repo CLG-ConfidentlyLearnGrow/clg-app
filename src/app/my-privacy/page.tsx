@@ -1,6 +1,7 @@
 // Summary: the "Your privacy" page: download your information, make requests, emails, and agreements.
 //
 import { makePrivacyRequest, setMarketingEmail } from "@/app/actions/privacy"; // The server actions for privacy requests and marketing emails.
+import { turnOffTwoStep } from "@/app/actions/mfa"; // The server action that turns optional two-step login off.
 import { setQuotePermission } from "@/app/actions/help-chat"; // The server action for agreeing to be quoted without a name (Carla, 16 Nov 2026).
 import { ActionForm } from "@/components/action-form"; // The form that sends to a server action and shows its reply.
 import { Card, Empty, Page, Select, Table, TextArea, TextLink } from "@/components/ui"; // The card, "nothing yet" note, page frame, drop-down, table, text box and link style.
@@ -58,6 +59,9 @@ export default async function MyPrivacyPage() {
     supabase.from("parent_student_links").select("student:students(id, full_name)").eq("parent_id", viewer.id).eq("can_manage", true), // the children they manage,
     supabase.from("students").select("id, full_name").eq("account_id", viewer.id), // and their own student profile (if any).
   ]);
+  const factors = await supabase.auth.mfa.listFactors(); // Their authenticator apps (from the sign-in service, not the database).
+  const twoStepOn = (factors.data?.totp ?? []).some((f) => f.status === "verified"); // Whether two-step login is turned on.
+  const isStaff = viewer.roles.includes("admin") || viewer.roles.includes("tutor"); // CLG staff must always use it.
   const quoteRow = ((quote.data ?? []) as { agreed: boolean; can_choose: boolean }[])[0]; // Their quote choice, and whether they can make it. // End of the reads.
   const requestRows = (requests.data ?? []) as unknown as Request[]; // The requests.
   const consentRows = (consents.data ?? []) as unknown as Consent[]; // The agreements.
@@ -147,6 +151,32 @@ export default async function MyPrivacyPage() {
               </li> // End of the list item.
             ))}{/* End of the loop. */}
           </ul> // End of the list.
+        )}{/* End of the choice. */}
+      </Card>{/* End of the card. */}
+
+      <Card title="Two-step login" description="An extra check when you sign in: after your password, you enter a 6-digit code from an app on your phone. Someone who learns your password still cannot get in.">{/* A card for two-step login: */}
+        {twoStepOn ? ( // if it is on:
+          <div className="space-y-3">{/* a block with space between parts: */}
+            <p className="text-sm">Two-step login is on.</p>{/* says it is on, */}
+            {isStaff ? ( // for CLG staff:
+              <p className="text-xs text-zinc-500">CLG staff must keep two-step login turned on.</p> // explains it stays on,
+            ) : ( // for families and students:
+              <ActionForm action={turnOffTwoStep} submitLabel="Turn off two-step login">{/* a button that turns it off: */}
+                <p className="text-xs text-zinc-500">{/* a small grey note: */}
+                  If you turn it off, you sign in with your password only.{/* what turning it off means. */}
+                </p>{/* End of the note. */}
+              </ActionForm> // End of the form.
+            )}{/* End of the choice. */}
+          </div> // End of the block.
+        ) : ( // if it is off:
+          <div className="space-y-3">{/* a block with space between parts: */}
+            <p className="text-sm">Two-step login is off. We recommend turning it on. (Optional.)</p>{/* says it is off and recommended, */}
+            <TextLink href="/mfa">Turn on two-step login</TextLink>{/* a link to set it up, */}
+            <p className="text-xs text-zinc-500">{/* a small grey note: */}
+              You will need an authenticator app on your phone, such as Microsoft Authenticator or Google Authenticator. If you
+              ever lose your phone, contact CLG and we will turn it off for you after checking it is you.{/* what is needed, and what to do if the phone is lost. */}
+            </p>{/* End of the note. */}
+          </div> // End of the block.
         )}{/* End of the choice. */}
       </Card>{/* End of the card. */}
 

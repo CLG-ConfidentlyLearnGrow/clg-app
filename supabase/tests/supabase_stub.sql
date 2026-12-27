@@ -17,7 +17,16 @@ create table auth.users ( -- A stand-in for Supabase's users table:
   invited_at timestamptz, -- when they were invited,
   email_confirmed_at timestamptz, -- when they confirmed their email,
   last_sign_in_at timestamptz, -- when they last signed in,
+  encrypted_password text, -- their scrambled password (changes when they choose a new one),
   created_at timestamptz not null default now() -- and when the account was made.
+); -- End of the table.
+
+create table auth.mfa_factors ( -- A stand-in for Supabase's two-step sign-in factors (authenticator apps):
+  id uuid primary key default gen_random_uuid(), -- each factor's id,
+  user_id uuid not null references auth.users (id) on delete cascade, -- whose it is,
+  factor_type text not null default 'totp', -- the kind (an authenticator app),
+  status text not null default 'unverified', -- "verified" once set up, "unverified" while half-finished,
+  created_at timestamptz not null default now() -- and when it was added.
 ); -- End of the table.
 
 create function auth.jwt() returns jsonb language sql stable as $$ -- A stand-in for Supabase's "who is signed in" details:

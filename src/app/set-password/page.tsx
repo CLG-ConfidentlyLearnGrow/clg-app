@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server"; // Connects to the databas
 
 // Reached from a password reset or invitation link.
 export default async function SetPasswordPage() {
-  const viewer = await requireViewer(); // Makes sure someone is signed in, and gets who they are.
+  const viewer = await requireViewer({ twoStepPage: true }); // Makes sure someone is signed in, and gets who they are (this page opens before the code is entered).
 
   // People who use two-step login must enter their code before Supabase
   // lets them change their password. A reset link only signs them in with

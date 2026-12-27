@@ -396,6 +396,14 @@ Tip: Billing details should only go to the person who pays. Messages are checked
 - **Feedback** (top of the page, or under **Menu** on a phone): praise, ideas or worries.
 - **Report app issue**: something in the app is not working. Add a screenshot if you can.
 
+### When a family loses their two-step login app (Owner)
+Families and students can turn on two-step login from their **Your privacy** page. If they lose their phone, they cannot sign in until it is turned off.
+1. Check it is really them: call them on the phone number CLG already holds (never a number given in the request) and ask something only they would know.
+2. In Supabase, open **Authentication**, then **Users**, find their email, and remove their authenticator app under **Multi-Factor Authentication**.
+3. Tell them they can now sign in with their password and set two-step login up again from **Your privacy**.
+
+Tip: Never turn two-step login off because of an email or chat message alone. Someone trying to get into the account may send one.
+
 ### Your privacy and name
 Choose **Your privacy** to download your information or ask CLG about it. Tap your name under **Signed in as** to change it (on a phone, tap **Menu** at the top right first).
 `;

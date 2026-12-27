@@ -398,6 +398,18 @@ Tip: Only you and CLG's admins can read your chats. Other parents, your child's 
 4. Under **Emails from CLG**, choose whether you get CLG news and offers (off unless you turn it on).
 5. Under **Quoting what you write**, choose whether CLG may use short quotes from what you write in its advertising, without your name or anything that could identify you or your child (off unless you turn it on).
 
+### Turn on two-step login (recommended)
+Two-step login adds a second check when you sign in: after your password, you enter a 6-digit code from an app on your phone. Someone who learns your password still cannot get into your account or your children's information. It is optional for families, and we recommend it.
+1. Put an authenticator app on your phone, such as Microsoft Authenticator or Google Authenticator.
+2. Choose **Your privacy** at the top of any page, then **Turn on two-step login** under **Two-step login**.
+3. Choose **Set up two-step login**, scan the code with your app, enter the 6-digit code it shows, and choose **Turn on two-step login**.
+4. From then on, after your password the app asks for the newest 6-digit code from your app.
+5. To stop using it, choose **Turn off two-step login** on your **Your privacy** page.
+
+Tip: If you lose your phone, contact CLG. We will check it is you, then turn two-step login off so you can sign in and set it up again.
+
+Tip: When you choose a new password, the app signs your account out on every other phone and computer, and your private calendar link stops working. Make a new calendar link from **Weekly calendar** if you use one.
+
 ### Learn with CLG yourself
 At the bottom of your dashboard, choose **Add a student profile**. You keep the same login and get a Student tab. You need to be 16 or over.
 `, // End of the guide's text.
