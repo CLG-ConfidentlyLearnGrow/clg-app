@@ -1,6 +1,7 @@
 // Summary: the training admin page (owner and operations): the list of
 // modules and a form to add one, everyone's progress and certification,
-// the handbook pages, and training settings.
+// the handbook pages, training settings, and set work for tutors (with a
+// warning for tutors with less than 2 hr of set work ready).
 //
 import Link from "next/link"; // Links between pages.
 import { DashboardFrame } from "@/components/dashboard-frame"; // The dashboard tabs and side menu around the page.
@@ -11,6 +12,7 @@ import { adelaideToday } from "@/lib/billing/run"; // Today's date in Adelaide.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { AUDIENCE_NAMES, CERT_NAMES, STAGE_NAMES, STATE_NAMES, STATE_STYLES, hrs, timeText, type Audience, type CertState, type Stage, type TrainingState } from "@/lib/training"; // Training words, colours and shapes.
 import { HandbookForm, NewModuleForm, SettingsForm, TaskReviewForm } from "./forms"; // The admin forms.
+import { AddSetWorkForm, CancelSetWorkButton } from "./set-work-forms"; // The set work forms.
 import { TRAINING_SETUP_TABS } from "@/lib/menu-sub-tabs"; // This page's sub-tabs (shared with the side menu, Carla 20 Nov 2026).
 
 // The page's sections.
@@ -18,6 +20,10 @@ const SECTIONS = TRAINING_SETUP_TABS; // This page's sub-tabs, from the shared l
 
 // One row of the progress table from the database.
 type ProgressRow = { account_id: string; full_name: string; module_id: string; module_title: string; state: TrainingState; due_on: string | null; completed_on: string | null; expires_on: string | null }; // a person, a module, and where they're up to.
+// A tutor with less than 2 hr of set work ready, from the database.
+type ShortRow = { account_id: string; full_name: string; training_minutes: number; set_work_minutes: number; total_minutes: number }; // the tutor and their minutes ready.
+// One piece of open set work.
+type SetWorkRow = { id: string; account_id: string; title: string; details: string; minutes: number; due_on: string | null; set_at: string }; // what it is, who it is for, and when.
 // One person's certification from the database.
 type PersonRow = { account_id: string; full_name: string; is_tutor: boolean; is_admin: boolean; cert_state: CertState; certified_since: string | null; quarter_minutes: number; last_quarter_minutes: number; target_minutes: number; matching_held: boolean }; // a person and their certification.
 
@@ -27,7 +33,7 @@ export default async function AdminTrainingPage({ searchParams }: PageProps<"/ad
   const params = await searchParams; // The address's settings.
   const section = SECTIONS.find((s) => s.id === params.section)?.id ?? "modules"; // The section asked for (modules by default).
   const supabase = await createClient(); // Connects to the database.
-  const [mods, progress, people, pages, settings, attempts, readiness, tasks] = await Promise.all([ // Reads eight things at once:
+  const [mods, progress, people, pages, settings, attempts, readiness, tasks, shortRes, setWorkRes] = await Promise.all([ // Reads ten things at once:
     supabase.from("training_modules").select("id, title, audience, stage, required, holds_matching, minutes, status, position, version, training_questions(count), training_lessons(count)").order("position").order("title"), // the modules (with lesson and question counts),
     supabase.rpc("training_progress"), // everyone's progress on compulsory modules,
     supabase.rpc("training_people"), // everyone's certification,
@@ -35,7 +41,9 @@ export default async function AdminTrainingPage({ searchParams }: PageProps<"/ad
     supabase.from("training_settings").select("grace_days, quarter_minutes, video_max_mb").eq("id", true).maybeSingle(), // the settings,
     supabase.from("training_attempts").select("module_id, score, total").gte("created_at", new Date(Date.parse(`${adelaideToday()}T00:00:00Z`) - 90 * 86400000).toISOString()), // quiz tries in the last 90 days (86,400,000 ms is one day),
     supabase.rpc("training_job_readiness"), // each tutor's readiness for drafting, term reviews and study plans,
-    supabase.from("training_task_submissions").select("id, account_id, module_id, answer, updated_at").eq("status", "submitted").order("updated_at"), // and practice tasks waiting to be checked (oldest first).
+    supabase.from("training_task_submissions").select("id, account_id, module_id, answer, updated_at").eq("status", "submitted").order("updated_at"), // practice tasks waiting to be checked (oldest first),
+    supabase.rpc("set_work_shortage"), // tutors with less than 2 hr of set work ready,
+    supabase.from("tutor_set_work").select("id, account_id, title, details, minutes, due_on, set_at").eq("status", "set").order("set_at"), // and open set work (oldest first).
   ]); // End of the reads.
   const modules = (mods.data ?? []) as unknown as { id: string; title: string; audience: Audience; stage: Stage; required: boolean; holds_matching: boolean; minutes: number; status: string; position: number; version: number; training_questions: { count: number }[]; training_lessons: { count: number }[] }[]; // The modules.
   const rows = (progress.data ?? []) as ProgressRow[]; // The progress rows.
@@ -55,6 +63,10 @@ export default async function AdminTrainingPage({ searchParams }: PageProps<"/ad
     return Math.round((t.filter((a) => a.score === a.total).length / t.length) * 100); // otherwise the share of tries with everything right.
   }; // End of firstTryRate.
   const s = settings.data ?? { grace_days: 28, quarter_minutes: 180, video_max_mb: 500 }; // The settings (or the starting values).
+  const short = (shortRes.data ?? []) as ShortRow[]; // Tutors short of set work.
+  const openWork = (setWorkRes.data ?? []) as SetWorkRow[]; // Open set work.
+  const tutors = persons.filter((p) => p.is_tutor).map((p) => ({ id: p.account_id, name: p.full_name })); // The tutors, for the "set work" form.
+  const nameOf = (id: string) => persons.find((p) => p.account_id === id)?.full_name ?? "A tutor"; // A person's name from their id.
   const waitingTasks = (tasks.data ?? []) as { id: string; account_id: string; module_id: string; answer: string; updated_at: string }[]; // Practice tasks waiting to be checked.
 
   return ( // Shows:
@@ -63,7 +75,7 @@ export default async function AdminTrainingPage({ searchParams }: PageProps<"/ad
       roles={viewer.roles} // the person's roles,
       current="training-admin" // this page's tab open,
       sub={section} // on the open section,
-      items={SECTIONS.map((x) => ({ ...x, href: `/admin/training?section=${x.id}`, count: x.id === "progress" ? overdue.length || undefined : x.id === "tasks" ? waitingTasks.length || undefined : undefined }))} // with the sections under the tab (overdue and waiting tasks counted).
+      items={SECTIONS.map((x) => ({ ...x, href: `/admin/training?section=${x.id}`, count: x.id === "progress" ? overdue.length || undefined : x.id === "tasks" ? waitingTasks.length || undefined : x.id === "set-work" ? short.length || undefined : undefined }))} // with the sections under the tab (overdue, waiting tasks and tutors short of set work counted).
     >{/* (end of the frame's settings) */}
       {section === "modules" && ( // The modules section:
         <>{/* (a group:) */}
@@ -126,6 +138,43 @@ export default async function AdminTrainingPage({ searchParams }: PageProps<"/ad
           </Card>{/* End of the progress card. */}
         </> // End of the group.
       )}{/* End of the progress section. */}
+
+      {section === "set-work" && ( // The set work section:
+        <>{/* (a group:) */}
+          <Card title="Tutors with less than 2 hr of set work" description="When a student does not come, or a family cancels with under 2 hours' notice, the tutor is paid for the session and works on set work instead: training modules still to do and any work set here. Keep at least 2 hr ready for every tutor, so nobody is paid to sit idle.">{/* the warning card: */}
+            {short.length === 0 ? <Empty>Every active tutor has at least 2 hr of set work ready.</Empty> : ( // none: says so; otherwise:
+              <Table headings={["Tutor", "Training to do", "Set work", "Total ready"]}>{/* a table: */}
+                {short.map((r) => ( // each tutor:
+                  <tr key={r.account_id}>{/* a row: */}
+                    <td className="font-medium">{r.full_name}</td>{/* the tutor, */}
+                    <td>{hrs(r.training_minutes)}</td>{/* their training still to do, */}
+                    <td>{hrs(r.set_work_minutes)}</td>{/* their open set work, */}
+                    <td className="font-semibold text-red-800">{hrs(r.total_minutes)}</td>{/* and the total, in red. */}
+                  </tr> // End of the row.
+                ))}{/* End of the tutors. */}
+              </Table> // End of the table.
+            )}{/* End of the choice. */}
+          </Card>{/* End of the warning card. */}
+          <Card title="Set work for a tutor" description="Tutoring admin work, such as making resources or tidying shared folders. The tutor sees it on their Training page and marks it done with a note. You can also assign a training module from Modules." collapsible defaultOpen={short.length > 0}>{/* the form card: */}
+            <AddSetWorkForm tutors={tutors} tutorId={short[0]?.account_id} />{/* the form, starting on the shortest tutor. */}
+          </Card>{/* End of the form card. */}
+          <Card title="Set work still to do">{/* the open set work card: */}
+            {openWork.length === 0 ? <Empty>No set work is open.</Empty> : ( // none: says so; otherwise:
+              <Table headings={["Tutor", "Work", "Time", "Due", ""]}>{/* a table: */}
+                {openWork.map((w) => ( // each piece:
+                  <tr key={w.id}>{/* a row: */}
+                    <td>{nameOf(w.account_id)}</td>{/* the tutor, */}
+                    <td>{w.title}{w.details ? <span className="block text-xs text-zinc-500">{w.details}</span> : null}</td>{/* what it is, with details, */}
+                    <td>{hrs(w.minutes)}</td>{/* how long, */}
+                    <td>{w.due_on ? plainDate(w.due_on) : "-"}</td>{/* when it is due, */}
+                    <td><CancelSetWorkButton id={w.id} /></td>{/* and a cancel button. */}
+                  </tr> // End of the row.
+                ))}{/* End of the set work. */}
+              </Table> // End of the table.
+            )}{/* End of the choice. */}
+          </Card>{/* End of the open set work card. */}
+        </> // End of the group.
+      )}{/* End of the set work section. */}
 
       {section === "tasks" && ( // The practice tasks section:
         <Card title="Practice tasks to check" description="Written tasks from modules with a practice task (for example a mock session summary). Approve it, or send it back with what to change. The module is finished once the quiz is passed and the task is approved. You cannot check your own.">{/* the tasks card: */}
