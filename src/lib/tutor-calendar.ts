@@ -128,7 +128,7 @@ function whereWords(s: FeedSession): string { // Takes a session.
   if (s.delivery === "online") return "Online – join from the CLG app"; // Online (the Teams link stays in the app).
   if (s.delivery === "library") return [s.place_name ?? "Library", s.place_address].filter(Boolean).join(", "); // A library, with its address.
   if (s.delivery === "school") return "At the student's school"; // At school.
-  return "In person (see the CLG app)"; // At home: no address in the calendar (the app has the details).
+  return "In-person (see the CLG app)"; // At home: no address in the calendar (the app has the details).
 } // End of whereWords.
 
 // Writes the whole calendar file. "pagePath" is the app page each entry

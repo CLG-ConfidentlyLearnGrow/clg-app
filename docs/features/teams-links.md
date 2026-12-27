@@ -7,8 +7,12 @@ confirmed, the Teams link appears by itself.
 
 ## What it's for
 
-Today each family has a Teams team and each student a channel, set up by
-hand. Tutors have personal email addresses, not CLG Microsoft accounts.
+Before this, each family had a Teams team and each student a channel, set
+up by hand. Since Carla's notes of 21 Dec 2026, Teams is used ONLY for
+online session links: there is no family Teams team or channel, and all
+other communication happens in the CLG app. The tutor, the student and
+their parents all get the same link, because there is one meeting per
+session, stored on the session itself (checked in supabase/tests/teams.test.sql). Tutors have personal email addresses, not CLG Microsoft accounts.
 The app now makes one Teams meeting for each online session, owned by one
 CLG Microsoft 365 account, and shows a "Join" button on the session for the
 student, their parents and the tutor. Nobody needs a CLG Microsoft account

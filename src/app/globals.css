@@ -187,3 +187,17 @@ iframe {
     animation: none; /* and does not move. */
   } /* End of the stripe rule. */
 } /* End of the less-movement rules. */
+
+/* Official documents (contracts, policies, the privacy policy) have
+   justified text: each line runs to both edges, like a printed document
+   (Carla, 21 Dec 2026). Long words are split with a hyphen where needed, so
+   narrow phone screens do not get big gaps between words. Tables, and
+   anything inside them, stay left-aligned so their columns are easy to read. */
+.official-doc :where(p, li, blockquote) { /* Paragraphs, list items and quotes in an official document: */
+  text-align: justify; /* run to both edges, */
+  hyphens: auto; /* splitting long words with a hyphen where needed (Australian English rules, from the page's language). */
+} /* End of the justified text rule. */
+.official-doc :where(table, table *) { /* A table, and everything inside it: */
+  text-align: left; /* stays left-aligned, */
+  hyphens: manual; /* and words are not split. */
+} /* End of the table rule. */

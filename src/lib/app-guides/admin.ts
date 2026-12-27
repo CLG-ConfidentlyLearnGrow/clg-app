@@ -56,7 +56,7 @@ Tip: If you help families and tutors, the App guide for parents, students or tut
 
 ### Get pop-up notifications on your phone or computer
 Pop-ups tell you straight away about help chat messages, session notices and (if you are the Child Safety Officer or deputy) child safety concerns sent to you, even when the app is closed or you have been signed out. They never show names or details. A concern marked as immediate danger pops up even in quiet hours.
-1. Choose **Turn on pop-ups** on the note at the top of your dashboard (or, if you have **Sessions**, choose **Notices** there and use the **Pop-up notifications** card).
+1. The first time you sign in on a phone or computer, a **Turn on notifications** box asks you. Choose **Turn on notifications**, then **Allow** when your phone or browser asks. If you chose **Not now**, and you have **Sessions**, choose **Notices** there and use the **Pop-up notifications** card.
 2. When your browser asks, choose **Allow**.
 3. Choose **Send me a test** to check it works.
 

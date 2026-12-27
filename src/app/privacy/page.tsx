@@ -29,6 +29,7 @@ const SERVICES = [ // The outside services CLG uses, what each does and where:
 export default function PrivacyPage() {
   return ( // Shows:
     <Page title="Privacy policy" intro="How CLG Tutoring looks after information about you and your children.">{/* a page titled "Privacy policy": */}
+      <div className="official-doc">{/* justified text, as for every official document (Carla, 21 Dec 2026; tables stay left-aligned): */}
       <p className="mb-4 text-sm">{/* a line: */}
         <BackLink />{/* with a back link. */}
       </p>{/* End of the line. */}
@@ -52,7 +53,7 @@ export default function PrivacyPage() {
 
       <Card title="Who we are and how to reach us">{/* A card on who CLG is: */}
         <p className="text-sm">{/* a line: */}
-          CLG Tutoring (Confidently Learn Grow), South Australia. CLG&apos;s privacy officer is the owner, Carla. Contact
+          CLG Tutoring, South Australia. CLG&apos;s privacy officer is the owner, Carla. Contact
           her through <TextLink href="/my-privacy">Your privacy</TextLink> in the app{/* how to contact the privacy officer, */}
           {PRIVACY_EMAIL ? ( // if there's a privacy email:
             <>{/* (a group:) */}
@@ -269,6 +270,7 @@ export default function PrivacyPage() {
       <p className="mt-6 text-sm">{/* A line: */}
         <BackLink label="Back to where I was" />{/* with a back link. */}
       </p>{/* End of the line. */}
+      </div>{/* End of the justified text. */}
     </Page> // End of the page.
   ); // End of what's shown.
 } // End of PrivacyPage.

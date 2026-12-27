@@ -59,7 +59,7 @@ const applySchema = z.object({
   phone: needed("Phone", 30, 6), // phone,
   state: z.enum(STATES, "Please choose the state you live in."), // state,
   suburb: needed("Suburb or town", 100), // suburb or town,
-  teach_mode: z.enum(TEACH_MODES, "Please choose how you would like to teach."), // in person, online or both,
+  teach_mode: z.enum(TEACH_MODES, "Please choose how you would like to teach."), // in-person, online or both,
   right_to_work: z.enum(["yes", "no"], "Please say whether you have the right to work in Australia."), // right to work (yes or no),
   subjects: needed("Subjects and year levels", 2000, 3), // subjects and year levels,
   availability: needed("When you are free", 1000, 3), // availability,

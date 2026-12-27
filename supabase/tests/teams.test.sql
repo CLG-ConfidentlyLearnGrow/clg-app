@@ -102,6 +102,13 @@ set role authenticated; -- Acts as a signed-in user, so the access rules apply.
 select tests.eq((select count(*) from public.list_sessions(current_date, current_date + 30) -- Checks the family sees the Teams link:
   where id = :'s_online' and meeting_url = 'https://teams.microsoft.com/l/meetup-join/one'), 1, 'family sees the Teams link'); -- (in their session list).
 reset role; -- Goes back to the all-powerful test user (access rules off).
+-- The tutor gets the very same link as the family (Carla, 21 Dec 2026: "confirm
+-- tutor and student both receive the same link"): one meeting per session.
+select tests.claims('00000000-0000-0000-0000-000000000013', 'aal2'); -- Signs in as the tutor, T3, with two-step sign-in (staff need it).
+set role authenticated; -- Acts as a signed-in user, so the access rules apply.
+select tests.eq((select count(*) from public.list_sessions(current_date, current_date + 30) -- Checks the tutor sees the same Teams link:
+  where id = :'s_online' and meeting_url = 'https://teams.microsoft.com/l/meetup-join/one'), 1, 'tutor sees the same Teams link as the family'); -- (in their session list).
+reset role; -- Goes back to the all-powerful test user (access rules off).
 select tests.claims(null); -- Signs out, so no one is signed in.
 select tests.eq((select count(*) from public.teams_claim_removals(50) where meeting_id = :'m_online'), 0, 'a live session keeps its meeting'); -- Checks: a live session keeps its meeting.
 

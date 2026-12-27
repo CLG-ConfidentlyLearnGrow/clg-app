@@ -35,7 +35,7 @@ type Application = ScreeningRecord & {
   phone: string; // phone,
   state: AuState; // state,
   suburb: string; // suburb or town,
-  teach_mode: keyof typeof TEACH_MODE_NAMES; // in person, online or both,
+  teach_mode: keyof typeof TEACH_MODE_NAMES; // in-person, online or both,
   right_to_work: boolean; // right to work,
   subjects: string; // subjects and year levels,
   availability: string; // availability,

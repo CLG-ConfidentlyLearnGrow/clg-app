@@ -157,7 +157,7 @@ In **Sessions**, choose **Notices** to read reminders and news. Under a notice, 
 
 ### Get pop-up notifications on your phone or computer
 Pop-ups tell you straight away about reminders, booking news and help chat replies, even when the app is closed or you have been signed out. They never show names or details.
-1. On your phone or computer, choose **Turn on pop-ups** on the note at the top of your dashboard, or go to **Sessions**, choose **Notices**, and choose **Turn on pop-ups on this device** on the **Pop-up notifications** card.
+1. The first time you sign in on a phone or computer, a **Turn on notifications** box asks you. CLG uses notifications mainly for session reminders and messages about CLG's services. Choose **Turn on notifications**, then **Allow** when your phone or browser asks. If you chose **Not now**, go to **Sessions**, choose **Notices**, and choose **Turn on pop-ups on this device** on the **Pop-up notifications** card.
 2. When your browser asks, choose **Allow**.
 3. Choose **Send me a test** to check it works.
 

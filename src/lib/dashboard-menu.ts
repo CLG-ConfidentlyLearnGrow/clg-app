@@ -50,6 +50,34 @@ async function paysForFamily(): Promise<boolean> { // No inputs: it's about the 
   return data === true; // Yes only when the database says so.
 } // End of paysForFamily.
 
+// The side-menu id of one child's learning item on the Family dashboard,
+// e.g. "child-learning-<the child's id>" (Carla, 21 Dec 2026). The child's
+// learning page uses it to show its menu item as open.
+export function childLearningId(studentId: string): string { // Takes the child's id.
+  return `child-learning-${studentId}`; // Puts the fixed start in front of it.
+} // End of childLearningId.
+
+// One "<first name>'s learning" item for each child linked to the signed-in
+// parent or carer (Carla, 21 Dec 2026: children under 16 have no login of
+// their own, so the Family menu gives each child a tab, such as "John's
+// learning" and "Maddie's learning"). Two children with the same first name
+// are shown by full name so they can be told apart. The database only lets
+// a parent read their own links and their own children's names.
+async function childLearningItems(): Promise<Section[]> { // No inputs: it is about the signed-in person.
+  const me = await getViewer(); // Who is signed in (already read once for this page).
+  if (!me) return []; // Nobody: no items.
+  const { data } = await (await createClient()) // Reads, in one trip to the database,
+    .from("parent_student_links") // from the parent-child links,
+    .select("student_id, student:students(full_name)") // each child's id and full name,
+    .eq("parent_id", me.id); // for this person's own children only (someone who is also an admin sees only their own here).
+  const children = ((data ?? []) as unknown as { student_id: string; student: { full_name: string } | null }[]) // The rows,
+    .filter((r) => r.student) // keeping those with a name,
+    .map((r) => ({ id: r.student_id, full: r.student!.full_name, first: r.student!.full_name.split(" ")[0] })) // with the full and first name,
+    .sort((a, b) => a.full.localeCompare(b.full)); // in name order.
+  const shared = (first: string) => children.filter((c) => c.first === first).length > 1; // Whether two children share a first name.
+  return children.map((c) => ({ id: childLearningId(c.id), label: `${shared(c.first) ? c.full : c.first}'s learning`, href: `/dashboard/parent/learning?child=${c.id}` })); // One item each, opening that child's learning page.
+} // End of childLearningItems.
+
 // The tutor dashboard's own sections (the page reads these to know which is open).
 export const TUTOR_SECTIONS = [ // Each section's id and its name on screen:
   { id: "students", label: "Your students" }, // their students,
@@ -318,12 +346,14 @@ async function buildDashboardMenu(role: Role, roles: Role[]): Promise<Section[]>
   } // End of the tutor menu.
 
   if (role === "parent") { // The parent menu:
+    const [learners, pays] = await Promise.all([childLearningItems(), paysForFamily()]); // each child's learning item, and whether they pay, asked for at the same time,
     return [ // hands back:
       { id: "children", label: "Your children", href: "/dashboard/parent?section=children", count: todo.get("parent", "children") }, // Your children (with details to finish),
+      ...learners, // one "<name>'s learning" item for each child (Carla, 21 Dec 2026),
       ...sessions, // Sessions,
       { id: "calendar", label: "Weekly calendar", href: "/dashboard/calendar?as=parent" }, // the family's week at a glance, and the link for their own calendar (Carla, 15 Nov 2026),
       { id: "add", label: "Add a child", href: "/dashboard/parent?section=add" }, // Add a child,
-      ...((await paysForFamily()) ? [{ id: "billing", label: "Billing", href: "/billing", count: todo.get("family", "billing") }] : []), // Billing, only for a parent who pays (Carla, 16 Nov 2026), with anything to set up,
+      ...(pays ? [{ id: "billing", label: "Billing", href: "/billing", count: todo.get("family", "billing") }] : []), // Billing, only for a parent who pays (Carla, 16 Nov 2026), with anything to set up,
       { id: "guide", label: "App guide", href: "/guide?as=parent" }, // and the step-by-step guide to the app for parents (Carla, 16 Nov 2026).
     ]; // End of the parent menu.
   } // End of the parent menu.

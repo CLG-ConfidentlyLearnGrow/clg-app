@@ -836,7 +836,7 @@ export function PlacesForm({ // Its settings:
 }: { // The settings' types:
   libraries: { id: string; name: string; suburb: string | null }[]; // libraries is a list of ids, names and suburbs,
   chosen: string[]; // chosen is a list of library ids,
-  settings: { online: boolean; in_person: boolean; learning_support: boolean }; // online, in person and learning support are yes or no.
+  settings: { online: boolean; in_person: boolean; learning_support: boolean }; // online, in-person and learning support are yes or no.
 }) { // End of the settings.
   const box = "flex items-start gap-2 text-sm"; // The look of each tick box row.
   return ( // Shows:
@@ -847,8 +847,8 @@ export function PlacesForm({ // Its settings:
           <input type="checkbox" name="online" defaultChecked={settings.online} className="mt-1" /> Online{/* an "Online" tick box. */}
         </label>{/* End of the label. */}
         <label className={box}>{/* A label: */}
-          <input type="checkbox" name="in_person" defaultChecked={settings.in_person} className="mt-1" /> In person, at
-          the libraries ticked below{/* (an "In person" tick box) */}
+          <input type="checkbox" name="in_person" defaultChecked={settings.in_person} className="mt-1" /> In-person, at
+          the libraries ticked below{/* (an "In-person" tick box) */}
         </label>{/* End of the label. */}
         <label className={box}>{/* A label: */}
           <input type="checkbox" name="learning_support" defaultChecked={settings.learning_support} className="mt-1" />{/* a learning support tick box, */}

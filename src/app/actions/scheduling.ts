@@ -427,24 +427,24 @@ export async function tellRunningLate(_prev: FormState, formData: FormData): Pro
 // ---------------------------------------------------------------------------
 // Tutors: how and where they work
 // ---------------------------------------------------------------------------
-// A tutor saves how they work (online, in person) and which libraries they use.
+// A tutor saves how they work (online, in-person) and which libraries they use.
 export async function saveTutorPlaces(_prev: FormState, formData: FormData): Promise<FormState> {
   const viewer = await requireViewer(); // Makes sure someone is signed in, and gets who they are.
   if (!viewer.roles.includes("tutor")) return { error: "Only tutors can set this." }; // Only tutors can do this.
 
   const online = formData.get("online") === "on"; // True if "online" is ticked.
-  const inPerson = formData.get("in_person") === "on"; // True if "in person" is ticked.
+  const inPerson = formData.get("in_person") === "on"; // True if "in-person" is ticked.
   const learningSupport = formData.get("learning_support") === "on"; // True if "learning support" is ticked.
-  if (!online && !inPerson) return { error: "Choose online, in person, or both." }; // At least one way of working is needed.
+  if (!online && !inPerson) return { error: "Choose online, in-person, or both." }; // At least one way of working is needed.
   const libraries = z.array(z.uuid()).safeParse(formData.getAll("library")); // Checks the ticked libraries' ids.
   if (!libraries.success) return { error: "Could not read the libraries you chose." }; // Odd ids: plain message.
-  if (inPerson && libraries.data.length === 0) return { error: "Tick at least one library for in-person sessions." }; // In person needs at least one library.
+  if (inPerson && libraries.data.length === 0) return { error: "Tick at least one library for in-person sessions." }; // In-person needs at least one library.
 
   const supabase = await createClient(); // Connects to the database.
   const settings = await supabase.from("tutor_session_settings").upsert({ // Saves the settings (adds or updates the row):
     tutor_id: viewer.id, // for this tutor,
     online, // online or not,
-    in_person: inPerson, // in person or not,
+    in_person: inPerson, // in-person or not,
     learning_support: learningSupport, // learning support or not.
   }); // End of the save.
   if (settings.error) return { error: "Could not save your settings." }; // Failed: plain message.

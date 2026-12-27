@@ -27,7 +27,7 @@ const poppins = Poppins({ // Sets up the Poppins font:
 
 export const metadata: Metadata = { // The page details for browsers and search engines:
   title: "CLG Tutoring", // the browser tab title,
-  description: "Confidently Learn Grow: tutoring and learning support.", // the short description.
+  description: "CLG Tutoring: tutoring and learning support.", // the short description (the business is "CLG", long name "CLG Tutoring": Carla, 21 Dec 2026).
 }; // End of the page details.
 
 export const viewport: Viewport = { // Screen settings:

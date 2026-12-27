@@ -20,7 +20,7 @@ type Session = {
   student_name: string; // the student's name,
   tutor_name: string; // the tutor's name,
   subject: string; // the subject,
-  delivery: string; // online or in person,
+  delivery: string; // online or in-person,
   starts_at: string; // when it starts,
   meeting_url: string | null; // and its meeting link (if any).
 }; // End of the shape.

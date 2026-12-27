@@ -54,7 +54,7 @@ export async function addAvailability(_prev: FormState, formData: FormData): Pro
   const viewer = await requireTutor(); // Makes sure they're a tutor.
   const parsed = slotSchema.safeParse(Object.fromEntries(formData)); // Checks the form values.
   if (!parsed.success) return { error: parsed.error.issues[0].message }; // Not right: says why.
-  // Where the tutor can teach in this time: online, and in person within a
+  // Where the tutor can teach in this time: online, and in-person within a
   // distance of one of their starting addresses (libraries, learners' homes, or both).
   const online = formData.get("online") === "on"; // Whether they ticked online.
   const atLibraries = formData.get("libraries") === "on"; // Whether they ticked libraries.
@@ -66,11 +66,11 @@ export async function addAvailability(_prev: FormState, formData: FormData): Pro
     }) // (end of the fields)
     .safeParse({ travel_place_id: String(formData.get("travel_place_id") ?? ""), travel_km: String(formData.get("travel_km") ?? "") }); // from the form.
   if (!travel.success) return { error: travel.error.issues[0].message }; // Not right: says why.
-  const inPerson = atLibraries || home_visits; // In person if libraries or homes are ticked.
+  const inPerson = atLibraries || home_visits; // In-person if libraries or homes are ticked.
   if (!inPerson && !online) return { error: "Choose online, libraries, learners' homes, or a mix." }; // Needs at least one place.
-  const travel_place_id = inPerson ? travel.data.travel_place_id || null : null; // The starting address (only for in person).
-  const travel_km = inPerson && travel.data.travel_km !== "" ? travel.data.travel_km : null; // The distance (only for in person).
-  if (inPerson && (!travel_place_id || travel_km === null)) { // In person without an address or distance:
+  const travel_place_id = inPerson ? travel.data.travel_place_id || null : null; // The starting address (only for in-person).
+  const travel_km = inPerson && travel.data.travel_km !== "" ? travel.data.travel_km : null; // The distance (only for in-person).
+  if (inPerson && (!travel_place_id || travel_km === null)) { // In-person without an address or distance:
     return { error: "For in-person sessions, choose where you travel from and how many km you will travel." }; // asks for both.
   } // End of that check.
 
