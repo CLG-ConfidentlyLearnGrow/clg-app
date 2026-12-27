@@ -11,8 +11,8 @@
 begin; -- Starts a change that is undone at the end, so nothing is left behind.
 
 -- 1. Both policy pages hold the new wording, still as drafts.
-select tests.eq((select count(*) from public.employment_contract_documents where key = 'child_safe_policy' and body like '%Emma Niven-Aitken%' and body like '%CLG Tutoring (CLG)%' and approved_at is null), 1, 'the Child Safe Policy holds the new wording, as a draft'); -- Checks: policy updated.
-select tests.eq((select count(*) from public.employment_contract_documents where key = 'code_of_conduct' and body like '%Emma Niven-Aitken%' and body like '%## 10. Agreement%' and approved_at is null), 1, 'the Code of Conduct holds the new wording, as a draft'); -- Checks: code updated.
+select tests.eq((select count(*) from public.employment_contract_documents where key = 'child_safe_policy' and body like '%Deputy Child Safety Officer%' and body like '%CLG Tutoring (CLG%' and approved_at is null), 1, 'the Child Safe Policy holds the new wording, as a draft'); -- Checks: policy updated.
+select tests.eq((select count(*) from public.employment_contract_documents where key = 'code_of_conduct' and body like '%Deputy Child Safety Officer%' and body like '%## 10. Agreement%' and approved_at is null), 1, 'the Code of Conduct holds the new wording, as a draft'); -- Checks: code updated.
 
 -- 2. The old wording is gone from both pages.
 select tests.eq((select count(*) from public.employment_contract_documents where key in ('child_safe_policy', 'code_of_conduct') and (body like '%Lauren%' or body ~* 'in person' or body like '%Teams team%' or body ~* '(the|a) director|director \(|directors,' or body like '%Confidently Learn Grow%' or body like '%claude.ai/artifact%' or body like '%Open questions%' or body like '%Still to decide%')), 0, 'no old names, Teams team, director, private links or draft lists'); -- Checks: tidy.
