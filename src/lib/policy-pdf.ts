@@ -11,10 +11,17 @@
 //   * Links stay clickable in the PDF. Links to pages in this app become full
 //     web addresses (for example https://app.clgtutoring.com/policies/...).
 //   * Every page has a footer with the document's name and "Page x of y".
+//   * The text is in Poppins, CLG's brand font (Carla, 27 Dec 2026). Only
+//     the letters used are packed into the PDF, so it stays small.
+//   * Several linked words in a row with the same address are one link,
+//     underlined as one (Carla, 27 Dec 2026).
 //
 import "server-only"; // Stops this file being sent to the browser.
 
-import { PDFDocument, PDFString, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib"; // The PDF maker, its strings (for link addresses), fonts, colours and types.
+import { readFile } from "node:fs/promises"; // Reads the font files from the app's own folder.
+import path from "node:path"; // Builds the font files' paths.
+import fontkit from "@pdf-lib/fontkit"; // Lets the PDF maker use a real font file (Poppins) instead of a built-in one.
+import { PDFDocument, PDFString, rgb, type PDFFont, type PDFPage } from "pdf-lib"; // The PDF maker, its strings (for link addresses), colours and types.
 
 // What goes into the PDF.
 export type PolicyPdfDetails = { // the details:
@@ -59,7 +66,13 @@ type Line = { words: Word[]; width: number }; // the words and their width (with
 // A link's clickable area, kept until the end so it can be added to its page.
 type LinkBox = { page: PDFPage; x: number; y: number; w: number; h: number; url: string }; // the page, the box and the address.
 
-// Swaps characters the built-in PDF fonts cannot draw for ones they can.
+// The Poppins font files (kept in the app, with their free licence, OFL.txt).
+const FONT_DIR = path.join(process.cwd(), "src", "assets", "fonts"); // Where they are.
+
+// Reads one font file's bytes.
+const fontFile = (name: string) => readFile(path.join(FONT_DIR, `${name}.ttf`)); // e.g. "Poppins-Regular".
+
+// Swaps characters the font cannot draw for ones it can.
 function cleaner(font: PDFFont): (text: string) => string { // Takes a font, gives back a cleaning function.
   const known = new Set(font.getCharacterSet()); // Every character the font can draw.
   const swaps: Record<string, string> = { "\u2192": "->", "\u2190": "<-", "\u2265": ">=", "\u2264": "<=", "\u2713": "Yes", "\u2717": "No", "\u00A0": " ", "\u2011": "-", "\u2212": "-" }; // Common ones and what to use instead.
@@ -104,11 +117,13 @@ function cells(row: string): string[] { // Takes the row's text.
 // Makes the PDF and gives back its bytes.
 export async function makePolicyPdf(d: PolicyPdfDetails): Promise<Uint8Array> { // Takes the details.
   const doc = await PDFDocument.create(); // A new, empty PDF.
-  const fonts: Fonts = { // The four fonts:
-    regular: await doc.embedFont(StandardFonts.Helvetica), // plain,
-    bold: await doc.embedFont(StandardFonts.HelveticaBold), // bold,
-    italic: await doc.embedFont(StandardFonts.HelveticaOblique), // italic,
-    boldItalic: await doc.embedFont(StandardFonts.HelveticaBoldOblique), // bold and italic.
+  doc.registerFontkit(fontkit); // Lets it use the Poppins font files.
+  const [regular, bold, italic, boldItalic] = await Promise.all(["Poppins-Regular", "Poppins-Bold", "Poppins-Italic", "Poppins-BoldItalic"].map(fontFile)); // Reads the four font files at once.
+  const fonts: Fonts = { // The four fonts (only the letters used are packed in):
+    regular: await doc.embedFont(regular, { subset: true }), // plain,
+    bold: await doc.embedFont(bold, { subset: true }), // bold,
+    italic: await doc.embedFont(italic, { subset: true }), // italic,
+    boldItalic: await doc.embedFont(boldItalic, { subset: true }), // bold and italic.
   }; // End of the fonts.
   const clean = cleaner(fonts.regular); // The character cleaner (all four fonts draw the same characters).
   doc.setTitle(clean(d.title)); // The PDF's title (shown in the browser tab).
@@ -171,23 +186,32 @@ export async function makePolicyPdf(d: PolicyPdfDetails): Promise<Uint8Array> { 
   }; // End of layout.
 
   // Draws one line at a place, justified (spread to the full width) or not.
+  // Linked words in a row with the same address become one link: one
+  // underline (across the spaces too) and one clickable area.
   const drawLine = (target: PDFPage, line: Line, x: number, baseline: number, size: number, width: number, justify: boolean) => { // Takes the page, the line, where, the size, the width, and whether to justify.
     const space = fonts.regular.widthOfTextAtSize(" ", size); // How wide a normal space is.
     const gaps = line.words.length - 1; // How many spaces are on the line.
     const spread = justify && gaps > 0 ? (width - line.width) / gaps : 0; // How much to add to each space to fill the width.
     const gap = space + (spread > space * 4 ? 0 : spread); // The space to use (left as normal if spreading would leave big holes).
+    let link: { url: string; start: number; end: number } | null = null; // The link being drawn (its address, where it starts and ends).
+    // Finishes the link being drawn: underlines it and keeps its clickable area.
+    const endLink = () => { // No inputs.
+      if (!link) return; // No link: nothing to do.
+      target.drawLine({ start: { x: link.start, y: baseline - 1.5 }, end: { x: link.end, y: baseline - 1.5 }, thickness: 0.5, color: LINK }); // one underline for the whole link,
+      links.push({ page: target, x: link.start, y: baseline - 3, w: link.end - link.start, h: size + 3, url: link.url }); // and one clickable area.
+      link = null; // Ready for the next one.
+    }; // End of endLink.
     let cx = x; // Where the next word starts.
     for (const w of line.words) { // For each word:
       for (const p of w.pieces) { // for each piece of it:
         target.drawText(p.text, { x: cx, y: baseline, size, font: p.font, color: p.href ? LINK : CHARCOAL }); // draws the letters (teal for links),
-        if (p.href) { // a link:
-          target.drawLine({ start: { x: cx, y: baseline - 1.5 }, end: { x: cx + p.width, y: baseline - 1.5 }, thickness: 0.5, color: LINK }); // underlines it,
-          links.push({ page: target, x: cx, y: baseline - 3, w: p.width, h: size + 3, url: p.href }); // and keeps its clickable area.
-        } // End of the link.
+        if (p.href && link && link.url === p.href) link.end = cx + p.width; // the same link carries on: stretches it,
+        else { endLink(); if (p.href) link = { url: p.href, start: cx, end: cx + p.width }; } // otherwise finishes any link and starts a new one if this piece is linked.
         cx += p.width; // moves past the piece.
       } // End of the pieces.
       cx += gap; // Moves past the space after the word.
     } // End of the words.
+    endLink(); // Finishes a link at the end of the line.
   }; // End of drawLine.
 
   // Draws a block of text (a paragraph, list item or quote) that can run over pages.

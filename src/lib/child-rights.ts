@@ -55,7 +55,7 @@ export const RIGHTS_VERSIONS: RightsVersion[] = [ // The list:
       { heading: "Your tutor should", picture: "heart", points: [ // what a tutor should do:
         "Be kind and treat you with respect.", // kind,
         "Help you learn, and keep sessions about learning.", // learning,
-        "Have a parent or carer at home when they come to your home.", // a parent nearby,
+        "Have a parent or carer at home if they come to your home for a session.", // a parent nearby (Carla, 27 Dec 2026: "if", because not every student has home sessions),
         "Only talk to you through CLG and your family.", // CLG channels only,
         "If you have an online session in your bedroom, the door stays open the whole time.", // online sessions from a bedroom,
       ] }, // End of the part.
@@ -86,7 +86,7 @@ export const RIGHTS_VERSIONS: RightsVersion[] = [ // The list:
         "Be safe from harm, abuse, bullying and grooming, in person and online.", // safety,
         "Be treated with respect, whoever you are, whatever your background, culture, identity or abilities.", // respect,
         "Have your say about your learning and your sessions, and be taken seriously.", // being heard,
-        "Raise a concern or complain, without being treated badly for doing it.", // speaking up,
+        "Raise a concern or complaint, without being treated badly for doing it.", // speaking up (Carla, 27 Dec 2026: "complaint"),
       ] }, // End of the part.
       { heading: "Your privacy", picture: "lock", points: [ // privacy:
         "CLG keeps your information safe and only uses it to support your learning and keep you safe.", // why CLG holds it,
@@ -96,7 +96,7 @@ export const RIGHTS_VERSIONS: RightsVersion[] = [ // The list:
       { heading: "What your tutor should do", picture: "book", points: [ // what a tutor should do:
         "Keep sessions about learning, and be on time, prepared and respectful.", // professional,
         "Contact you only through the CLG app, and never privately.", // CLG channels only,
-        "Have a parent or carer at home for sessions in your home.", // a parent nearby,
+        "Have a parent or carer at home if they come to your home for a session.", // a parent nearby (Carla, 27 Dec 2026),
         "End an online session and tell CLG if you join from a bedroom and the door is not open for the whole session.", // online sessions from a bedroom,
       ] }, // End of the part.
       { heading: "What your tutor must never do", picture: "stop", points: [ // what a tutor must never do:
