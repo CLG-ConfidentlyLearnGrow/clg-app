@@ -44,12 +44,12 @@ export function nextLevels(current: SkillLevel): SkillLevel[] {
 
 export const levelName = (level: string) => SKILL_LEVEL_NAMES[level as SkillLevel] ?? level; // Turns a level code into its plain name, or shows the code if unknown.
 
-// A session is due a note within 6 hr, when the tutor is reminded. Admins
-// are told if it is still missing at 12 hr, so the tutor's reminder has time
-// to work and a late tutor is still followed up well before families' 48 hr
-// promise (Carla, 16 Nov 2026 for 6 hr; 20 Nov 2026 for admins at 12 hr).
-export const NOTE_DUE_HOURS = 6; // Hours after a session when its note is due (and the tutor is reminded).
-export const NOTE_OVERDUE_HOURS = 12; // Hours after a session when admins are told the note is still missing.
+// A session's summary is due before the student's next session, or within
+// 24 hr of the session, whichever is first (Carla, 27 Dec 2026). The tutor is
+// reminded 2 hr before it is due, and admins are told once it is overdue. The
+// database works out each due time (list_notes_due_at). Families are still
+// promised the summary within 48 hr.
+export const NOTE_DUE_WORDS = "before the next session with that student, or within 24 hr, whichever is first"; // When a summary is due, in words.
 
 // Sessions in a row with no skill moving before the plan needs a look.
 export const STALLED_AFTER_SESSIONS = 4; // Sessions in a row with no skill moving.

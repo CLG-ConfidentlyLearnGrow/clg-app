@@ -2055,7 +2055,7 @@ async function SummaryTimeCard() { // The summary time card.
   return ( // What's shown:
     <Card // a card:
       title="Time to write session summaries" // its title,
-      description={`Tutors are paid for ${current} min after each session to write the summary, so times offered leave that gap before a tutor's next session. Start times are every 15 min.`} // what it does,
+      description={`Tutors are paid for ${current} min after each session to write the summary and plan. This never stops a tutor being booked straight after a session: the summary can be written later, before the next session with that student or within 24 hr, whichever is first. Start times are every 15 min.`} // what it does (summary time no longer blocks bookings, Carla 27 Dec 2026),
       collapsible // can be opened and closed,
       defaultOpen={false} // starts closed, as it's rarely changed.
     >{/* (end of the card's settings) */}
