@@ -20,6 +20,8 @@ select id as waited from public.sessions where student_id = :'cara' and starts_a
 -- Keeps the 6-minute one's id as for_admin.
 select id as for_admin from public.sessions where student_id = :'cara' and starts_at between now() - interval '7 minutes' and now() - interval '5 minutes 30 seconds' \gset
 
+-- T1 signed on to both of their sessions (a no-show needs sign-on since 27 Dec 2026).
+update public.sessions set signed_on_at = starts_at where id in (:'early', :'waited'); -- signs T1 on at the start
 select tests.claims('00000000-0000-0000-0000-000000000011', 'aal2'); -- Signs in as tutor T1 with two-step sign-in.
 set role authenticated; -- Acts as a signed-in user, so the access rules apply.
 select tests.fails_with(format($$select public.record_session_outcome(%L, 'no_show')$$, :'early'), 'Please wait 15 minutes', 'wait 15 minutes'); -- Checks this is refused with a plain message: a no-show 5 minutes in.

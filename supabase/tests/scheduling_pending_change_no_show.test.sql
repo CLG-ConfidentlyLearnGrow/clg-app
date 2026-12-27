@@ -37,6 +37,8 @@ select tests.eq((select count(*) from (values ('00000000-0000-0000-0000-0000000c
 select tests.eq((select count(*) from (values ('00000000-0000-0000-0000-0000000c4a03'::uuid), ('00000000-0000-0000-0000-0000000c4a04'::uuid)) v(id) where private.session_change_pending(v.id)), 0, 'a change confirmed in time, or no change, does not count'); -- Checks: neither counts.
 
 -- 2. The tutor records no-shows.
+-- T1 signed on to all four first (a no-show needs sign-on since 27 Dec 2026).
+update public.sessions set signed_on_at = starts_at where id in ('00000000-0000-0000-0000-0000000c4a01', '00000000-0000-0000-0000-0000000c4a02', '00000000-0000-0000-0000-0000000c4a03', '00000000-0000-0000-0000-0000000c4a04'); -- signs T1 on at the start
 select tests.claims('00000000-0000-0000-0000-000000000011', 'aal2'); -- Signs in as tutor T1 with two-step sign-in.
 set role authenticated; -- Acts as a signed-in user, so the access rules apply.
 select public.record_session_outcome('00000000-0000-0000-0000-0000000c4a01', 'no_show'); -- A no-show for the session with a waiting change.

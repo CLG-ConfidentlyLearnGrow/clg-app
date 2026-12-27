@@ -10,6 +10,7 @@ import { z } from "zod"; // The form-checking library.
 import { requireViewer } from "@/lib/auth"; // Makes sure someone is signed in, and says who they are.
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
 import { ADDRESS_NOT_FOUND, findMapPoint } from "@/lib/geocode"; // Finds an address's map point, and the message when it cannot.
+import { clockTime, localClock } from "@/lib/scheduling"; // A time of day in words, and a moment's Adelaide clock time.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { runTeamsSyncQuietly } from "@/lib/teams/sync"; // Updates Teams meeting links, without stopping on errors.
 
@@ -450,6 +451,20 @@ export async function stopBooking(_prev: FormState, formData: FormData): Promise
 // ---------------------------------------------------------------------------
 const outcomeSchema = z.object({ id: z.uuid(), outcome: z.enum(["completed", "no_show"]) }); // The rules: the session, and done or no-show.
 
+// After a no-show, or signing on to a late-cancelled session, says how long
+// to work on set work and until about when (Carla, 27 Dec 2026). The time is
+// the booked time, or up to the 2 hr minimum for a casual on a short day.
+async function setWorkWords(supabase: Awaited<ReturnType<typeof createClient>>, sessionId: string): Promise<string> { // Takes the database connection and the session.
+  const [{ data: minutes }, { data: s }] = await Promise.all([ // Reads, at once:
+    supabase.rpc("no_show_work_minutes", { p_session: sessionId }), // the minutes to work,
+    supabase.from("sessions").select("starts_at").eq("id", sessionId).maybeSingle(), // and when the session started.
+  ]); // End of the reads.
+  if (typeof minutes !== "number" || !s?.starts_at) return "Please work on your set work on your Training page for the booked time."; // Could not read them: a general line.
+  const until = new Date(new Date(s.starts_at as string).getTime() + minutes * 60000).toISOString(); // When the work time ends.
+  const time = minutes < 60 ? `${minutes} min` : `${Math.round((minutes / 60) * 100) / 100} hr`; // The time in words.
+  return `You are paid for ${time}, so please work on your set work on your Training page for that time (until about ${clockTime(localClock(until))}).`; // The line.
+} // End of setWorkWords.
+
 // Records whether a session happened or was a no-show.
 export async function recordOutcome(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireViewer(); // Makes sure someone is signed in.
@@ -467,6 +482,7 @@ export async function recordOutcome(_prev: FormState, formData: FormData): Promi
     if (after?.cancel_reason_kind === "change_pending") { // A change to the session was waiting for approval:
       return done("A change to this session was waiting for approval, so it is not a no-show for you or the family. CLG has been told and will follow up and rebook it."); // explains what happened instead.
     } // End of the change case.
+    return done(`Saved as a no-show. ${await setWorkWords(supabase, parsed.data.id)}`); // Says how long to work on set work.
   } // End of the no-show check.
   return done("Saved."); // Refreshes, updates Teams, and confirms it.
 } // End of recordOutcome.
@@ -752,6 +768,10 @@ export async function signOn(_prev: FormState, formData: FormData): Promise<Form
     p_longitude: parsed.data.longitude ?? null, // longitude (or none).
   }); // End of the request.
   if (error) return { error: plainError(error, "Could not sign you on.") }; // Failed: plain message.
+  const { data: signedOn } = await supabase.from("sessions").select("status").eq("id", parsed.data.id).maybeSingle(); // Reads the session's status.
+  if (signedOn?.status === "cancelled") { // Signed on to a late-cancelled session (Carla, 27 Dec 2026):
+    return done(`Signed on for set work. ${await setWorkWords(supabase, parsed.data.id)}`); // says how long to work.
+  } // End of the late-cancel case.
   const messages: Record<string, string> = { // The message for each result:
     online: "Signed on.", // online,
     at_library: "Signed on at the library.", // at the library,

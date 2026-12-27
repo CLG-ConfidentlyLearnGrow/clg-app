@@ -28,6 +28,8 @@ begin;
 \ir ../migrations/20261227300100_cancel_move_no_show_rules.sql
 -- Runs this change a second time, to check it is safe to run more than once.
 \ir ../migrations/20261227300100_cancel_move_no_show_rules.sql
+-- Then the later sign-on rules (a late cancel is paid in full only when the tutor signs on, Carla 27 Dec 2026).
+\ir ../migrations/20261227300500_no_show_needs_sign_on.sql
 
 select tests.claims(null); -- Signs out, so no one is signed in.
 -- Keeps Sam's student id as sam.
@@ -97,7 +99,7 @@ create function tests.paid(p_session uuid, p_kind text) returns bigint language 
 $$; -- (end of the helper)
 select tests.eq(tests.paid(:'p_noshow', 'session'), 60, 'no-show: full session pay'); -- Checks: a no-show is paid in full, as session pay.
 select tests.eq(tests.paid(:'p_noshow', 'late_cancel'), 0, 'no-show: not late-cancel pay'); -- Checks: and not as a late cancel.
-select tests.eq(tests.paid(:'p_late', 'session'), 60, 'under 2 hr: full session pay'); -- Checks: under 2 hr notice is paid in full.
+select tests.eq(tests.paid(:'p_late', 'late_cancel'), 30, 'under 2 hr, not signed on: 50%'); -- Checks: under 2 hr notice without sign-on pays 50% (Carla, 27 Dec 2026; full pay needs sign-on, tested in scheduling_no_show_needs_sign_on.test.sql).
 select tests.eq(tests.paid(:'p_mid_none', 'late_cancel'), 30, '24 to 2 hr, no make-up: 50%'); -- Checks: 24 to 2 hr with no make-up pays half.
 select tests.eq(tests.paid(:'p_mid_moved', 'late_cancel') + tests.paid(:'p_mid_moved', 'session'), 0, '24 to 2 hr, moved: no pay for the old session'); -- Checks: paid once (the make-up pays).
 select tests.eq(tests.paid(:'p_mid_waiting', 'late_cancel'), 0, '24 to 2 hr, times waiting: pay waits'); -- Checks: nothing while a time may still be accepted.
