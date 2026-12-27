@@ -188,6 +188,11 @@ export default async function SafetyPage({ searchParams }: PageProps<"/safety">)
           ))}{/* End of the loop. */}
         </ul>{/* End of the helplines. */}
         <p className="mt-2 text-sm text-zinc-700">Or tell an adult you trust, or use the form above.</p>{/* other ways. */}
+        <p className="mt-2 text-sm">{/* links for young people (Carla's notes, 21 Dec 2026): */}
+          <Link href="/safety/your-rights" className="font-medium text-teal-800 underline underline-offset-4">Your rights at CLG</Link>{/* the rights explanations (two age versions), */}
+          {" · "}{/* a separator, */}
+          <Link href="/safety/worried" className="font-medium text-teal-800 underline underline-offset-4">Help, I am worried (simple version)</Link>{/* and the simple help page. */}
+        </p>{/* End of the links. */}
       </Card>{/* End of the card. */}
 
       {/* The documents behind all of this. */}

@@ -81,7 +81,7 @@ Why: Being open about who sees your learning helps everyone support you, and you
 
 ## Feeling safe, and getting help
 
-**Child safety** (in red, at the top of every page) is there if you ever feel unsafe or are worried about someone. If you are in danger right now, call 000.
+**Help, I am worried** (in red, at the top of every page) is there if you ever feel unsafe or are worried about someone. If you are in danger right now, call 000. It also links to **Your rights at CLG**.
 
 **Your privacy**, **Feedback** and **Report app issue** are at the top of every page on a computer, and under **Menu** at the top right on a phone.
 
