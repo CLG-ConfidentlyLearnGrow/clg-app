@@ -218,7 +218,7 @@ Tip: On an iPhone or iPad, add CLG to your home screen first, open it from there
 3. You only see students you are matched with, and only what you need to teach them.
 
 ### Write the session summary and plan
-When each session ends, you get a **Session summary and next plan** notice as a prompt. After each session you send two things in one form: the session summary and your plan for the next session. You are paid 15 minutes for both: about 5 minutes for the summary and about 10 minutes for the plan. The form shows the minutes so far. Both are due within 6 hr of the session. The app reminds you at 6 hr if one is missing, and CLG follows up anything still missing at 12 hr. Families are promised the summary within 48 hr.
+When each session ends, you get a **Session summary and next plan** notice as a prompt. After each session you send two things in one form: the session summary and your plan for the next session. You are paid 15 minutes for both: about 5 minutes for the summary and about 10 minutes for the plan. The form shows the minutes so far. Both are due before your next session with that student, or within 24 hr of the session, whichever is first. Writing them never stops you being booked straight after a session: you can write them later, as long as they are in by the due time. The app reminds you before the due time if one is missing, and CLG follows up anything still missing after it. Families are promised the summary within 48 hr.
 1. On **Your students**, **Session notes to write** lists what is due. Choose **Write summary and plan**.
 2. **Part 1: Session summary**: fill in what went well, the next step, any homework or practice and its due date, and one thing to try at home. Use **Note for CLG staff only** for anything just for CLG.
 3. To share a photo of the whiteboard or a worked example, choose a file under **File from this session** (a PDF or photo up to 3.5 MB) and give it a name. Photograph the work only, never the student.
@@ -277,6 +277,12 @@ When a family uploads a school report, a school learning plan or marked work, it
    - Before your first term review or drafting job, finish the modules for it. If you are given a term review before you have done them, they are added to your To do list and you are told.
    - If you teach a student whose family pays for study plans, the study plan module is added to your To do list, due before your next session with them, and you are told. It is paid for its set time.
 3. When you finish, download your certificate from the module. Compulsory safety modules must be done before new students are matched with you.
+
+### Do your set work
+CLG may set you tutoring admin work, such as making resources. It shows under **Set work from CLG** on your **Training** page, with about how long it takes and any due date.
+1. Do it when a student does not come, or a family cancels with under 2 hours' notice. You are paid for that session time, so use it for set work and training still to do. A training module you finish in that time is not paid again for the part already paid as session time.
+2. Do it by the due date if it has one.
+3. When it is finished, write a line under **What you did** (for example, where you saved it) and choose **Mark done**.
 
 ### Use the handbook
 In the side menu, choose **Handbooks**. Search for a word (for example late, concern, sick or privacy). **Something has happened** is pinned at the top in red.

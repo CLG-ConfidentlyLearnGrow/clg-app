@@ -2,8 +2,8 @@
 // at CLG for their admin level. Front desk (Owner, Operations, Support) see
 // today's and this week's sessions and students waiting for a tutor;
 // Owner, Operations and Finance see Billing jobs; Owner and Operations see
-// tutors whose child safety checks need renewing. Everything links to the
-// page where the job is done.
+// tutors whose child safety checks need renewing, and tutors with less than
+// 2 hr of set work ready. Everything links to the page where the job is done.
 //
 import { Card, Empty, TextLink } from "@/components/ui"; // Shared page parts: a card, an empty-state line and a text link.
 import { ADMIN_LEVEL_NAMES, FINANCE, FRONT_DESK, FULL_ADMIN, getAdminLevel, type Role } from "@/lib/auth"; // Admin level names and groups, the level reader, and the role type.
@@ -11,9 +11,13 @@ import { getDashboardMenu, sessionsHref } from "@/lib/dashboard-menu"; // The si
 import { getToDoCounts } from "@/lib/to-do-counts"; // The to-do numbers.
 import { attentionLines, plural, weekOfSessions } from "@/lib/home-overview"; // The attention lines, a count with the right word, and the coming week's sessions.
 import { checkName } from "@/lib/checks"; // A check's name in words.
+import { hrs } from "@/lib/training"; // Minutes as hours in words.
 import { addDays, localDate, localToday, shortDate } from "@/lib/scheduling"; // Date helpers: add days, a moment's Adelaide date, today, and short dates.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { AttentionCard, Tiles, type Tile } from "./overview-parts"; // The Overview building blocks.
+
+// One tutor with less than 2 hr of set work ready.
+type ShortRow = { account_id: string; full_name: string; total_minutes: number }; // the tutor and their minutes ready.
 
 type CheckRow = { tutor_id: string; full_name: string; kind: string; expires_on: string | null; status: string }; // One tutor check that needs renewing: tutor, name, check, expiry and status.
 
@@ -30,15 +34,23 @@ async function checksToRenew(): Promise<{ rows: CheckRow[]; total: number }> { /
   return { rows: (data ?? []) as CheckRow[], total: count ?? 0 }; // The rows and the total (none if the read failed).
 } // End of checksToRenew.
 
+// Tutors with less than 2 hr of set work ready (Carla, 27 Dec 2026), for
+// Owner and Operations; the database refuses anyone else.
+async function tutorsShortOfWork(): Promise<ShortRow[]> { // No inputs: it is for the signed-in admin.
+  const { data } = await (await createClient()).rpc("set_work_shortage"); // Asks the database.
+  return (data ?? []) as ShortRow[]; // The tutors (none if the read failed).
+} // End of tutorsShortOfWork.
+
 // Shows the admin Overview.
 export async function AdminOverview({ roles }: { roles: Role[] }) { // Takes all of the person's roles.
   const [level, menu, todo] = await Promise.all([getAdminLevel(), getDashboardMenu("admin", roles), getToDoCounts(roles)]); // Their admin level, their admin side menu and the to-do numbers, at once.
   const isDesk = level !== null && FRONT_DESK.includes(level); // Whether they help families and bookings (Owner, Operations, Support).
   const isFull = level !== null && FULL_ADMIN.includes(level); // Whether they are a full admin (Owner or Operations).
   const isFinance = level !== null && FINANCE.includes(level); // Whether they can see billing (Owner, Operations, Finance).
-  const [sessions, checks] = await Promise.all([ // Reads, at once:
+  const [sessions, checks, short] = await Promise.all([ // Reads, at once:
     isDesk ? weekOfSessions() : Promise.resolve([]), // the coming week's sessions (front desk only),
-    isFull ? checksToRenew() : Promise.resolve({ rows: [], total: 0 }), // and tutor checks to renew (full admins only).
+    isFull ? checksToRenew() : Promise.resolve({ rows: [], total: 0 }), // tutor checks to renew (full admins only),
+    isFull ? tutorsShortOfWork() : Promise.resolve([]), // and tutors short of set work (full admins only).
   ]); // End of the reads.
   const today = localToday(); // Today's date in Adelaide.
   const weekEnd = addDays(today, 7); // The day after the coming 7 days.
@@ -92,6 +104,19 @@ export async function AdminOverview({ roles }: { roles: Role[] }) { // Takes all
           <p className="mt-4 text-sm"><TextLink href="/admin?section=tutors">Open Tutors and checks</TextLink>{checks.total > checks.rows.length ? ` to see all ${checks.total}.` : "."}</p>{/* A link to see them all. */}
         </Card> // End of the card.
       )}{/* End of the checks card. */}
+      {isFull && short.length > 0 && ( // For full admins, when a tutor has less than 2 hr of set work ready:
+        <Card title="Tutors with less than 2 hr of set work" description="If a student does not come or a family cancels late, these tutors are paid but have little set work to do. Set some work or assign a training module.">{/* a card, saying why it matters: */}
+          <ul className="divide-y divide-zinc-100 text-sm">{/* a list: */}
+            {short.slice(0, 6).map((t) => ( // for up to 6 tutors:
+              <li key={t.account_id} className="flex flex-wrap items-baseline justify-between gap-2 py-2 first:pt-0 last:pb-0">{/* a row: */}
+                <span className="font-medium">{t.full_name}</span>{/* the tutor, */}
+                <span className="text-amber-800">{hrs(t.total_minutes)} ready</span>{/* and how much set work they have. */}
+              </li> // End of the row.
+            ))}{/* End of the tutors. */}
+          </ul>{/* End of the list. */}
+          <p className="mt-4 text-sm"><TextLink href="/admin/training?section=set-work">Open Set work</TextLink>{short.length > 6 ? ` to see all ${short.length}.` : "."}</p>{/* A link to set work. */}
+        </Card> // End of the card.
+      )}{/* End of the set work card. */}
     </> // End of the group.
   ); // End of what is shown.
 } // End of AdminOverview.

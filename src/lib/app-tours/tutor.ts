@@ -74,9 +74,9 @@ Where: **Sessions**, then **Overview**, and your **Weekly calendar**.
 
 ## Session summary and plan
 
-Within 6 hr of each session, send the session summary (what went well, a specific next step, any practice, one small thing to try at home, and any files) and your plan for the next session (the focus, how you will teach it, and the materials). You are paid 15 minutes for both: about 5 for the summary and 10 for the plan.
+Before your next session with that student, or within 24 hr (whichever is first), send the session summary (what went well, a specific next step, any practice, one small thing to try at home, and any files) and your plan for the next session (the focus, how you will teach it, and the materials). You are paid 15 minutes for both: about 5 for the summary and 10 for the plan.
 
-Why: Specific feedback on the next step is one of the most effective things a tutor can give. Families are promised notes within 48 hr, so the app reminds you at 6 hr and CLG follows up anything still missing at 12 hr.
+Why: Specific feedback on the next step is one of the most effective things a tutor can give. Families are promised notes within 48 hr, so the app reminds you before the due time and CLG follows up anything still missing after it.
 
 Where: **Your students**, then **Session notes to write**.
 

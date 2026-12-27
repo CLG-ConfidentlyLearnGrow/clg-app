@@ -36,6 +36,7 @@ export const TRAINING_SETUP_TABS = [ // Each sub-tab's id and its name on screen
   { id: "modules", label: "Modules" }, // the modules,
   { id: "progress", label: "Progress" }, // everyone's progress,
   { id: "tasks", label: "Practice tasks" }, // practice tasks waiting to be checked,
+  { id: "set-work", label: "Set work" }, // work set for tutors, and tutors with under 2 hr ready (Carla, 27 Dec 2026),
   { id: "handbook", label: "Handbooks" }, // the handbook,
   { id: "settings", label: "Settings" }, // the settings.
 ] as const; // End of the list (fixed).

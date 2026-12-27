@@ -10,7 +10,7 @@ import { BackButton, Button, Card, Page, TextLink } from "@/components/ui"; // S
 import { FRONT_DESK, getAdminLevel, needsTwoStep, requireViewer } from "@/lib/auth"; // Sign-in helpers: front-desk admin levels, the admin level, the two-step check, and the signed-in person.
 import { CourseDetails } from "@/components/course-details"; // Shows a university or TAFE student's course and units.
 import { CourseOverviewForm } from "@/app/admin/course-overview-form"; // The admin's form for writing a unit overview.
-import { ATTENDANCE_NAMES, CONFIDENCE_NAMES, SKILL_LEVELS, levelName, type Attendance, type SkillLevel } from "@/lib/progress"; // Progress helpers: attendance and confidence names, the skill levels, a level's name, and their types.
+import { ATTENDANCE_NAMES, CONFIDENCE_NAMES, NOTE_DUE_WORDS, SKILL_LEVELS, levelName, type Attendance, type SkillLevel } from "@/lib/progress"; // Progress helpers: attendance and confidence names, when notes are due (in words), the skill levels, a level's name, and their types.
 import { YEAR_LEVELS, levelFits, subjectFits } from "@/lib/students"; // Student helpers: the year levels, and checks for whether a level or subject fits.
 import { bandCoversYear } from "@/lib/materials"; // Checks whether a material's year band covers a year.
 import { currentTime, localDate, localToday, sessionWhen } from "@/lib/scheduling"; // Scheduling helpers: the time now, a local date, today's date, and a session's day and time in words.
@@ -583,7 +583,7 @@ export default async function ProgressPage({ params, searchParams }: PageProps<"
           title="Session summary and plan" // titled "Session summary and plan",
           description={ // with a note:
             <>{/* (a group) */}
-              {AFTER_SESSION_MINUTES} paid minutes after each session: about {SUMMARY_MINUTES} for the summary and about {PLAN_MINUTES} to plan the next session. Due within 6 hours of the session.{/* on how long and how soon. */}
+              {AFTER_SESSION_MINUTES} paid minutes after each session: about {SUMMARY_MINUTES} for the summary and about {PLAN_MINUTES} to plan the next session. Due {NOTE_DUE_WORDS}.{/* on how long and how soon (Carla, 27 Dec 2026). */}
             </> // End of the group.
           } // (end of the note)
         >{/* (end of the card's settings) */}

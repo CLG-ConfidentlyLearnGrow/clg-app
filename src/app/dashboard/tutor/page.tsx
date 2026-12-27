@@ -13,7 +13,7 @@ import { needsTwoStep, requireViewer } from "@/lib/auth"; // Whether two-step si
 import { requireStaffName } from "@/lib/staff-name"; // Asks for their first and last name if it's missing.
 import { STATE_NAMES, WEEKDAYS, checkName, type AuState } from "@/lib/checks"; // State names, weekday names, check names, and the state type.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
-import { NOTE_DUE_HOURS, STALLED_AFTER_SESSIONS, hoursAgo } from "@/lib/progress"; // When notes are due, when progress counts as stalled, and "x hr ago" wording.
+import { NOTE_DUE_WORDS, STALLED_AFTER_SESSIONS } from "@/lib/progress"; // When summaries are due (in words), and when progress counts as stalled.
 import { addDays, currentTime, sessionWhen, shortDate } from "@/lib/scheduling"; // Date helpers: add days, the time now, session time wording, short dates.
 import { AvailabilityForm, MaxHoursForm, MyCheckForm, TeachingForm, TravelPlaceForm } from "../tutor-forms"; // The tutor forms.
 import { BusyButton } from "@/components/busy-button"; // A button that shows it's busy while sending.
@@ -71,7 +71,7 @@ export default async function TutorDashboard({ searchParams }: PageProps<"/dashb
   const firstTime = teachingRows.length === 0; // Whether they haven't added any subjects yet.
   const section = firstTime ? "teaching" : requested; // The open section (what they teach, for new tutors).
 
-  const [assigned, checks, mine, states, settings, slots, dueRes, caseRes, reviewsRes, uploadsRes, pausesRes, travelRes, minRes] = await Promise.all([ // Reads everything else at once:
+  const [assigned, checks, mine, states, settings, slots, dueRes, dueAtRes, caseRes, reviewsRes, uploadsRes, pausesRes, travelRes, minRes] = await Promise.all([ // Reads everything else at once:
     supabase // their students:
       .from("tutor_assignments") // from tutor_assignments,
       .select("id, subject, student:students(id, full_name, year_level)") // the subject and the student's details,
@@ -91,6 +91,7 @@ export default async function TutorDashboard({ searchParams }: PageProps<"/dashb
       .order("weekday") // by day,
       .order("starts_at"), // then start time.
     supabase.rpc("list_notes_due"), // notes still to write,
+    supabase.rpc("list_notes_due_at"), // and when each is due (Carla, 27 Dec 2026),
     supabase.rpc("progress_students_to_check"), // each student's progress summary,
     supabase // term reviews to write:
       .from("term_reviews") // from term_reviews,
@@ -150,6 +151,8 @@ export default async function TutorDashboard({ searchParams }: PageProps<"/dashb
   }[]; // (end of the type)
   // Admins get everyone's; this list is only the tutor's own.
   const notesDue = ((dueRes.data ?? []) as DueNote[]).filter((d) => d.tutor_id === viewer.id); // Just this tutor's notes to write.
+  const dueAt = new Map(((dueAtRes.data ?? []) as { session_id: string; due_at: string }[]).map((d) => [d.session_id, d.due_at])); // When each is due, by session.
+  const now = currentTime(); // The time now (to show which are overdue).
   const caseload = new Map(((caseRes.data ?? []) as Caseload[]).map((c) => [c.student_id, c])); // Each student's progress summary, by student.
 
   const statusRows = (checks.data ?? []) as CheckStatus[]; // Each check's standing.
@@ -193,7 +196,7 @@ export default async function TutorDashboard({ searchParams }: PageProps<"/dashb
         {section === "students" && notesDue.length > 0 && ( // On the students section, if notes are due:
           <Card // a card:
             title="Session notes to write" // its title,
-            description={`Each is due within ${NOTE_DUE_HOURS} hr of the session: the session summary and your plan for the next session, ${AFTER_SESSION_MINUTES} paid minutes in total.`} // when they are due and how long they take.
+            description={`Each is due ${NOTE_DUE_WORDS}: the session summary and your plan for the next session, ${AFTER_SESSION_MINUTES} paid minutes in total. You can do them after your other sessions.`} // when they are due and how long they take.
           >{/* (end of the card's settings) */}
             <ul className="divide-y divide-zinc-100 text-sm">{/* a list: */}
               {notesDue.map((d) => ( // for each note:
@@ -201,8 +204,10 @@ export default async function TutorDashboard({ searchParams }: PageProps<"/dashb
                   <span>{/* (a group) */}
                     <span className="font-medium">{d.student_name}</span>{/* the student's name, */}
                     <span className="text-zinc-600"> · {sessionWhen(d.starts_at)}</span>{/* the session's time, */}
-                    {d.hours_since_end >= NOTE_DUE_HOURS && ( // if it's overdue:
-                      <span className="ml-2 text-xs text-red-700">ended {hoursAgo(d.hours_since_end)}</span> // how long ago it ended, in red.
+                    {dueAt.get(d.session_id) && ( // if its due time is known:
+                      <span className={`ml-2 text-xs ${new Date(dueAt.get(d.session_id) as string).getTime() <= now ? "text-red-700" : "text-zinc-600"}`}>{/* red once overdue: */}
+                        due {sessionWhen(dueAt.get(d.session_id) as string)}{/* when it is due. */}
+                      </span> // (end of the due time)
                     )}{/* End of this part. */}
                   </span>{/* End of the group. */}
                   <TextLink href={`/students/${d.student_id}/progress?session=${d.session_id}`}>Write summary and plan</TextLink>{/* a link to write the summary and plan. */}

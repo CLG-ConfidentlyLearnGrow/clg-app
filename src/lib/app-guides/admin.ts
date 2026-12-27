@@ -497,8 +497,8 @@ Open **Progress** in the side menu.
 5. **Sent back, waiting for the tutor** lists reviews you sent back, with what you asked them to change.
 
 ### Keep notes on track
-- **Notes overdue** lists sessions still without a note 12 hr after they ended. The tutor was already reminded at 6 hr, when the note was due, so follow up with the tutor. Families are promised the note within 48 hr.
-- **Plan for the next session missing**: you get this notice when a summary is in but its plan is still missing 12 hr after the session, the student came, and a next session with that tutor is booked. The tutor was reminded at 6 hr. No plan is needed when there is no next session.
+- **Notes overdue** lists sessions still without a note after its due time: before the next session with that student, or 24 hr after the session, whichever is first. The tutor was already reminded before the due time, so follow up with the tutor. Families are promised the note within 48 hr.
+- **Plan for the next session missing**: you get this notice when a summary is in but its plan is still missing 12 hr after the session, the student came, and a next session with that tutor is booked. The tutor was reminded earlier. No plan is needed when there is no next session.
 - **Students to check** lists students with no goals, or whose skills have not moved for a while.
 - **Recent notes to spot-check**: is the next step specific, and the tip for home a small habit?
 - **How progress tracking is going** shows the measures for any dates you choose.
@@ -607,6 +607,7 @@ Tip: Only families with an account in the app receive announcements. Download th
 3. To add a screenshot to a quiz question, open the question and use **Screenshot or picture** (PNG, JPEG or WebP), with a short description of what it shows. To add a practice task, write it in **Practice task checked by CLG** on the module. Tasks people send in appear under **Practice tasks** (with a count). Approve each one, or choose **Send back** with what to change. You cannot check your own.
 4. **Progress** shows everyone's compulsory modules. The **Ready for** column shows which tutors are ready for drafting, term reviews and study plans (check it before giving someone a drafting job). If a tutor is given a term review before they have done its modules, the modules are assigned to them and you are told. The same happens when a tutor teaches a student whose family pays for study plans: the study plan module is assigned to them, due before their next session with that student. While study plans are free for everyone, nothing is assigned.
 5. **Handbooks** is where you write the tutor handbook pages.
+6. **Set work** lists tutors with less than 2 hr of set work ready (training modules still to do, plus open set work). When a student does not come, or a family cancels with under 2 hours' notice, the tutor is paid for the session and works on set work, so keep at least 2 hr ready for every tutor. The same tutors show on your **Overview**. Use **Set work for a tutor** (the tutor, what it is, the minutes it takes, any details and an optional due date), or assign a training module. Tutors mark set work done with a note. **Set work still to do** lists what is open, with **Cancel** for work no longer needed.
 `;
 
 // Billing for every level that can open it (Owner, Operations, Finance).
@@ -751,7 +752,7 @@ If an Operations admin asks for emergency owner access, you are emailed at once 
 
 ### Quiet hours and summary time
 - **Sessions**, **Notices**: **Quiet hours (all of CLG)** sets when nothing is sent (9pm to 5am now). Anything done in quiet hours counts as done at the end of them: a cancel saved at 11pm counts from 5am for family credit and tutor late-cancel pay. The real time is still shown.
-- **Sessions**, **Book a session**: **Time to write session summaries** sets the paid minutes after each session.
+- **Sessions**, **Book a session**: **Time to write session summaries** sets the paid minutes after each session. It does not block bookings: a tutor can be booked straight after a session and write the summary later, by its due time.
 ` + SAFETY + YOUR_OWN + HELP, // its parts,
   }, // End of the owner's guide.
   operations: { // The operations guide:
