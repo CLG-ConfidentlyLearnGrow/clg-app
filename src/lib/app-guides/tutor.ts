@@ -276,7 +276,7 @@ When a family uploads a school report, a school learning plan or marked work, it
 
 ### Do your set work
 CLG may set you tutoring admin work, such as making resources. It shows under **Set work from CLG** on your **Training** page, with about how long it takes and any due date.
-1. Do it when a student does not come, or a family cancels with under 2 hours' notice. You are paid for that session time, so use it for set work and training still to do.
+1. Do it when a student does not come, or a family cancels with under 2 hours' notice. You are paid for that session time, so use it for set work and training still to do. A training module you finish in that time is not paid again for the part already paid as session time.
 2. Do it by the due date if it has one.
 3. When it is finished, write a line under **What you did** (for example, where you saved it) and choose **Mark done**.
 

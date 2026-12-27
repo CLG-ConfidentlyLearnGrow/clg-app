@@ -26,4 +26,7 @@ When a student does not come, or a family cancels with under 2 hours' notice, th
 ## Not done here
 
 - No notice is sent when work is set; tutors see it on their Training page. Could be added later.
-- Compulsory and assigned training modules are still paid automatically on completion. If a tutor does one during a paid no-show session, the time could be paid twice. See the PR's "Please check".
+
+## Paid once
+
+Compulsory and assigned training modules are paid by themselves when finished. If one is finished during a paid no-show or late-cancelled session, the time from the session's start to finishing (up to the module's set time) is taken off its training hours, as the session already pays it (`20261227300310_training_pay_not_twice.sql`). The hours entry's note says how many minutes were already paid.
