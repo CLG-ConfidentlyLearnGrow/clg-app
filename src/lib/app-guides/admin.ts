@@ -702,6 +702,13 @@ The **Quote of the day** at the top of every Overview goes through the list one 
 2. Under **Quote of the month**, choose a quote for this month or next and choose **Save**. If you do not choose one, the month uses the next quote in the list.
 3. Under **All quotes**, choose **Add a quote**, or open a quote to change it, untick **In use**, or choose **Remove quote**. Write short forms out in full.
 
+### Preview the Family and Student dashboards
+See what a family or a student sees when they open the app, without having a Family or Student profile yourself.
+1. Choose **Profile previews** in the side menu.
+2. Choose **Family dashboard** or **Student dashboard** at the top.
+3. The page shows that dashboard's Overview and what is in its side menu, filled with made-up example information. Nothing in it is a real person, and nothing can be tapped or changed.
+4. For every step a family or a student can take, choose **Read the Family App guide** or **Read the Student App guide**.
+
 ### Change a family's hourly rate (Owner and Finance)
 1. In **Family billing**, find the family and go to **Family hourly rate**.
 2. Choose the price (school or tertiary tutoring), enter their hourly rate, and choose the first session date it **Applies to sessions from** (today to start). Leave the rate empty to go back to the price list.

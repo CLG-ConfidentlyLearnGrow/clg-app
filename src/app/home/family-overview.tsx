@@ -7,12 +7,18 @@
 // people who pay (Carla, 16 Nov 2026), and a student never sees a
 // sibling's details.
 //
+// Each Overview is in two parts: one reads the person's own information,
+// and one shows it. The owner's profile preview (src/app/preview) uses the
+// showing part with made-up example information, so the preview always
+// looks the same as the real Overview (Carla, 27 Dec 2026).
+//
+import type { ReactNode } from "react"; // The type for "anything that can be shown" (for type checking only).
 import { Card, Empty, TextLink } from "@/components/ui"; // Shared page parts: a card, an empty-state line and a text link.
 import type { Role } from "@/lib/auth"; // The role type (for type checking only).
 import { getDashboardMenu, sessionsHref } from "@/lib/dashboard-menu"; // The side menu (shared with the page frame), and the Sessions page address.
 import { getToDoCounts } from "@/lib/to-do-counts"; // The to-do numbers.
 import { getOffersToAnswer } from "@/components/session-answers-card"; // How many session times wait for this person's answer.
-import { attentionLines, comingUp, plural, weekOfSessions } from "@/lib/home-overview"; // Overview helpers.
+import { attentionLines, comingUp, plural, weekOfSessions, type AttentionLine, type OverviewSession } from "@/lib/home-overview"; // Overview helpers, and the shapes of an attention line and a session.
 import { addDays, currentTime, localToday, sessionWhen, shortDate } from "@/lib/scheduling"; // Date helpers: add days, the time now, today, and times and dates in words.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { StepRow, type Step } from "@/app/students/[id]/progress/roadmap"; // One roadmap step row (with its tick box), and the step type.
@@ -20,7 +26,7 @@ import { AttentionCard, ComingUpCard, Tiles, type Tile } from "./overview-parts"
 import { AnnouncementsCard } from "./announcements-card"; // The "Announcement from CLG" boxes (Carla, 30 Nov 2026).
 
 type Client = Awaited<ReturnType<typeof createClient>>; // A database connection (for type checking).
-type TutorRow = { student_id: string; subject: string; tutor: { account: { full_name: string } | null } | null }; // One tutor match: the student, the subject and the tutor's name.
+export type TutorRow = { student_id: string; subject: string; tutor: { account: { full_name: string } | null } | null }; // One tutor match: the student, the subject and the tutor's name.
 
 // The progress notice kinds that families see as "new from your tutor".
 const FAMILY_NOTICES = ["session_update", "review_ready", "review_offer", "step_due", "year_plan_changed"]; // session notes, term reviews, review offers, steps due and yearly plan changes.
@@ -70,18 +76,85 @@ async function BillingCard({ supabase, viewerId, setUp }: { supabase: Client; vi
     ? await supabase.from("billing_invoices").select("id, due_on").in("family_id", families).eq("status", "open").order("due_on") // open invoices for their own families, soonest due first,
     : { data: [] }; // otherwise none.
   const open = (data ?? []) as { id: string; due_on: string }[]; // The invoices to pay.
+  return <BillingSummary dueDates={open.map((i) => i.due_on)} setUp={setUp} />; // Shows the card with what was read.
+} // End of BillingCard.
+
+// What the Billing card shows, given the due dates of the invoices to pay
+// (soonest first) and how many things are still to set up. Kept apart from
+// the reading, so the owner's preview shows the same card with example
+// information (Carla, 27 Dec 2026).
+export function BillingSummary({ dueDates, setUp }: { dueDates: string[]; setUp: number }) { // Takes the due dates and the number still to set up.
   return ( // Shows:
     <Card title="Billing">{/* a card: */}
       <ul className="space-y-1.5 text-sm">{/* a short list: */}
-        <li>{open.length ? `${plural(open.length, "invoice")} to pay, next due ${shortDate(open[0].due_on)}.` : "No invoices to pay right now."}</li>{/* invoices to pay, or none, */}
+        <li>{dueDates.length ? `${plural(dueDates.length, "invoice")} to pay, next due ${shortDate(dueDates[0])}.` : "No invoices to pay right now."}</li>{/* invoices to pay, or none, */}
         {setUp > 0 && <li className="font-medium text-amber-900">{plural(setUp, "thing")} to set up (a plan, the payment terms or automatic payment).</li>}{/* anything still to set up. */}
       </ul>{/* End of the list. */}
       <p className="mt-4 text-sm"><TextLink href="/billing">Open Billing</TextLink></p>{/* A link to Billing. */}
     </Card> // End of the card.
   ); // End of what is shown.
-} // End of BillingCard.
+} // End of BillingSummary.
 
-// Shows the parent Overview.
+// Everything the parent Overview shows, already read. The real page reads
+// it from the database; the owner's preview fills it with example
+// information. Both then show it the same way.
+export type ParentOverviewData = { // It has:
+  onHold: boolean; // whether the family's sessions are on hold,
+  next: OverviewSession[]; // their children's sessions still to come in the next 7 days, soonest first,
+  timesToApprove: number; // session times waiting for their yes,
+  updates: number; // new updates from tutors,
+  attention: AttentionLine[]; // the "Needs your attention" lines,
+  kids: { id: string; full_name: string; year_level: string | null }[]; // their children,
+  tutors: TutorRow[]; // their children's tutors,
+  checked: string[]; // the children CLG has checked (by id),
+  billing: ReactNode; // and the Billing card (nothing for a parent who does not pay).
+}; // End of ParentOverviewData.
+
+// Shows the parent Overview from information already read.
+export function ParentOverviewView({ data }: { data: ParentOverviewData }) { // Takes the information.
+  const { next, kids, tutors } = data; // The parts used most below.
+  const tiles: Tile[] = [ // The quick-look tiles:
+    { label: "Next session", value: next[0] ? sessionWhen(next[0].starts_at) : "None booked", note: next[0] ? `${next[0].student_name}, ${next[0].subject}` : undefined, href: "/dashboard/calendar?as=parent" }, // the next session,
+    { label: "Next 7 days", value: plural(next.length, "session"), href: "/dashboard/calendar?as=parent" }, // sessions in the coming week,
+    { label: "Times to approve", value: String(data.timesToApprove), note: data.timesToApprove ? "Answer before the time runs out" : undefined, href: sessionsHref("parent", "bookings"), warn: data.timesToApprove > 0 }, // session times waiting for their yes,
+    { label: "New from tutors", value: String(data.updates), href: "/dashboard/parent?section=children" }, // and new updates from tutors.
+  ]; // End of the tiles.
+
+  return ( // Shows:
+    <>{/* (a group) */}
+      {data.onHold && <OnHoldCard who="parent" />}{/* sessions on hold (if they are), */}
+      <Tiles tiles={tiles} role="parent" />{/* the quick-look tiles, */}
+      <AttentionCard lines={data.attention} />{/* what needs them now, */}
+      <Card title="Your children">{/* their children: */}
+        {kids.length === 0 ? ( // None yet:
+          <Empty>No children added yet. <TextLink href="/dashboard/parent?section=add">Add your child</TextLink> to get started.</Empty> // a line with a link to add one.
+        ) : ( // Otherwise:
+          <ul className="divide-y divide-zinc-100 text-sm">{/* a list: */}
+            {kids.map((k) => { // for each child:
+              const theirs = tutors.filter((t) => t.student_id === k.id); // their tutors,
+              const soonest = next.find((s) => s.student_id === k.id); // and their next session.
+              return ( // Shows:
+                <li key={k.id} className="py-3 first:pt-0 last:pb-0">{/* a row: */}
+                  <p className="flex flex-wrap items-baseline justify-between gap-2">{/* the top line: */}
+                    <span><span className="font-medium">{k.full_name}</span>{k.year_level && <span className="text-zinc-600"> · {k.year_level}</span>}</span>{/* the name and year level, */}
+                    {data.checked.includes(k.id) ? <TextLink href={`/students/${k.id}/progress?view=family`}>Progress</TextLink> : <span className="rounded-full bg-zinc-100 px-3 py-0.5 text-xs text-zinc-600">CLG is checking the details</span>}{/* a Progress link, or a note that CLG is checking. */}
+                  </p>{/* End of the top line. */}
+                  <p className="mt-1 text-zinc-600">{theirs.length ? tutorWords(theirs) : "No tutor yet."}</p>{/* their tutors, or none yet, */}
+                  <p className="mt-0.5 text-zinc-600">{soonest ? `Next session: ${sessionWhen(soonest.starts_at)}` : "No session in the coming week."}</p>{/* and their next session. */}
+                </li> // End of the row.
+              ); // End of this child.
+            })}{/* End of the children. */}
+          </ul> // End of the list.
+        )}{/* End of this part. */}
+        <p className="mt-4 text-sm"><TextLink href="/dashboard/parent?section=children">See or change your children&apos;s details</TextLink></p>{/* A link to the full children page. */}
+      </Card>{/* End of the children card. */}
+      <ComingUpCard sessions={next} show="both" sessionsHref={sessionsHref("parent")} empty="No sessions in the coming week." />{/* the family's next sessions, */}
+      {data.billing}{/* and Billing, only for a parent who pays. */}
+    </> // End of the group.
+  ); // End of what is shown.
+} // End of ParentOverviewView.
+
+// Reads and shows the parent Overview.
 export async function ParentOverview({ viewerId, roles }: { viewerId: string; roles: Role[] }) { // Takes the parent's id and all of their roles.
   const supabase = await createClient(); // Connects to the database.
   const [menu, todo, offers, sessions, linksRes, onHold, updates] = await Promise.all([ // Reads, at once:
@@ -99,55 +172,77 @@ export async function ParentOverview({ viewerId, roles }: { viewerId: string; ro
     ids.length ? supabase.from("students").select("id, full_name, year_level").in("id", ids).order("full_name") : Promise.resolve({ data: [] }), // their children's names and year levels,
     tutorsOf(supabase, ids), // and their children's tutors.
   ]); // End of the reads.
-  const kids = (kidsRes.data ?? []) as { id: string; full_name: string; year_level: string | null }[]; // Their children.
-  const checked = new Set(links.filter((l) => l.verified_at).map((l) => l.student_id)); // The children CLG has checked.
-  const next = comingUp(sessions.filter((s) => ids.includes(s.student_id)), currentTime()); // Their own children's sessions still to come in the next 7 days.
   const pays = menu.some((m) => m.id === "billing"); // Whether they pay (only payers have a Billing tab).
-
-  const tiles: Tile[] = [ // The quick-look tiles:
-    { label: "Next session", value: next[0] ? sessionWhen(next[0].starts_at) : "None booked", note: next[0] ? `${next[0].student_name}, ${next[0].subject}` : undefined, href: "/dashboard/calendar?as=parent" }, // the next session,
-    { label: "Next 7 days", value: plural(next.length, "session"), href: "/dashboard/calendar?as=parent" }, // sessions in the coming week,
-    { label: "Times to approve", value: String(offers.as_family), note: offers.as_family ? "Answer before the time runs out" : undefined, href: sessionsHref("parent", "bookings"), warn: offers.as_family > 0 }, // session times waiting for their yes,
-    { label: "New from tutors", value: String(updates), href: "/dashboard/parent?section=children" }, // and new updates from tutors.
-  ]; // End of the tiles.
 
   return ( // Shows:
     <>{/* (a group) */}
       <AnnouncementsCard viewerId={viewerId} />{/* any unread announcements from CLG (Carla, 30 Nov 2026), */}
-      {onHold.data === true && <OnHoldCard who="parent" />}{/* sessions on hold (if they are), */}
-      <Tiles tiles={tiles} role="parent" />{/* the quick-look tiles, */}
-      <AttentionCard lines={attentionLines("parent", menu, todo)} />{/* what needs them now, */}
-      <Card title="Your children">{/* their children: */}
-        {kids.length === 0 ? ( // None yet:
-          <Empty>No children added yet. <TextLink href="/dashboard/parent?section=add">Add your child</TextLink> to get started.</Empty> // a line with a link to add one.
-        ) : ( // Otherwise:
-          <ul className="divide-y divide-zinc-100 text-sm">{/* a list: */}
-            {kids.map((k) => { // for each child:
-              const theirs = tutors.filter((t) => t.student_id === k.id); // their tutors,
-              const soonest = next.find((s) => s.student_id === k.id); // and their next session.
-              return ( // Shows:
-                <li key={k.id} className="py-3 first:pt-0 last:pb-0">{/* a row: */}
-                  <p className="flex flex-wrap items-baseline justify-between gap-2">{/* the top line: */}
-                    <span><span className="font-medium">{k.full_name}</span>{k.year_level && <span className="text-zinc-600"> · {k.year_level}</span>}</span>{/* the name and year level, */}
-                    {checked.has(k.id) ? <TextLink href={`/students/${k.id}/progress?view=family`}>Progress</TextLink> : <span className="rounded-full bg-zinc-100 px-3 py-0.5 text-xs text-zinc-600">CLG is checking the details</span>}{/* a Progress link, or a note that CLG is checking. */}
-                  </p>{/* End of the top line. */}
-                  <p className="mt-1 text-zinc-600">{theirs.length ? tutorWords(theirs) : "No tutor yet."}</p>{/* their tutors, or none yet, */}
-                  <p className="mt-0.5 text-zinc-600">{soonest ? `Next session: ${sessionWhen(soonest.starts_at)}` : "No session in the coming week."}</p>{/* and their next session. */}
-                </li> // End of the row.
-              ); // End of this child.
-            })}{/* End of the children. */}
-          </ul> // End of the list.
-        )}{/* End of this part. */}
-        <p className="mt-4 text-sm"><TextLink href="/dashboard/parent?section=children">See or change your children&apos;s details</TextLink></p>{/* A link to the full children page. */}
-      </Card>{/* End of the children card. */}
-      <ComingUpCard sessions={next} show="both" sessionsHref={sessionsHref("parent")} empty="No sessions in the coming week." />{/* the family's next sessions, */}
-      {pays && <BillingCard supabase={supabase} viewerId={viewerId} setUp={todo.get("family", "billing") ?? 0} />}{/* and Billing, only for a parent who pays. */}
+      <ParentOverviewView data={{ // then the Overview, from:
+        onHold: onHold.data === true, // whether sessions are on hold,
+        next: comingUp(sessions.filter((s) => ids.includes(s.student_id)), currentTime()), // their own children's sessions still to come in the next 7 days,
+        timesToApprove: offers.as_family, // session times waiting for their yes,
+        updates, // new updates from tutors,
+        attention: attentionLines("parent", menu, todo), // what needs them now,
+        kids: (kidsRes.data ?? []) as ParentOverviewData["kids"], // their children,
+        tutors, // their children's tutors,
+        checked: links.filter((l) => l.verified_at).map((l) => l.student_id), // the children CLG has checked,
+        billing: pays ? <BillingCard supabase={supabase} viewerId={viewerId} setUp={todo.get("family", "billing") ?? 0} /> : null, // and Billing, only for a parent who pays.
+      }} />{/* End of the Overview. */}
     </> // End of the group.
   ); // End of what is shown.
 } // End of ParentOverview.
 
-// Shows the student Overview. Only the student's own record is used, so a
-// sibling's details never show, even when the same parent is linked to both.
+// Everything the student Overview shows, already read (from the database,
+// or example information in the owner's preview).
+export type StudentOverviewData = { // It has:
+  onHold: boolean; // whether their sessions are on hold,
+  studentId: string | null; // their own student record (none if they have no learner profile),
+  next: OverviewSession[]; // their own sessions still to come in the next 7 days, soonest first,
+  steps: Step[]; // their steps due this week or overdue,
+  today: string; // today's date in Adelaide,
+  updates: number; // new updates from tutors,
+  attention: AttentionLine[]; // the "Needs your attention" lines,
+  tutors: TutorRow[]; // their own tutors,
+  billing: ReactNode; // and the Billing card (nothing for a student who does not pay).
+}; // End of StudentOverviewData.
+
+// Shows the student Overview from information already read. Only the
+// student's own record is used, so a sibling's details never show.
+// "canTick" lets them tick off steps (never in the owner's preview).
+export function StudentOverviewView({ data, canTick }: { data: StudentOverviewData; canTick: boolean }) { // Takes the information and whether steps can be ticked.
+  const { next, steps, studentId } = data; // The parts used most below.
+  const tiles: Tile[] = [ // The quick-look tiles:
+    { label: "Next session", value: next[0] ? sessionWhen(next[0].starts_at) : "None booked", note: next[0] ? next[0].subject : undefined, href: "/dashboard/calendar?as=student" }, // the next session,
+    { label: "Next 7 days", value: plural(next.length, "session"), href: "/dashboard/calendar?as=student" }, // sessions in the coming week,
+    { label: "Steps this week", value: String(steps.length), note: steps.length ? "Tick them off below" : undefined, href: "/dashboard/student" }, // steps due this week,
+    { label: "New from tutors", value: String(data.updates), href: studentId ? `/students/${studentId}/progress?view=family` : "/dashboard/student" }, // and new updates from tutors.
+  ]; // End of the tiles.
+
+  return ( // Shows:
+    <>{/* (a group) */}
+      {data.onHold && <OnHoldCard who="student" />}{/* sessions on hold (if they are), */}
+      <Tiles tiles={tiles} role="student" />{/* the quick-look tiles, */}
+      <AttentionCard lines={data.attention} />{/* what needs them now, */}
+      {studentId && steps.length > 0 && ( // If they have steps this week:
+        <Card title="Your steps this week" description="Small steps between sessions help you remember more. Tick each one off when it is done.">{/* a card, saying why: */}
+          <ul className="space-y-1.5">{/* a list: */}
+            {steps.map((s) => <StepRow key={s.id} step={s} studentId={studentId} today={data.today} canPlan={canTick} canRemove={false} />)}{/* each step (they can tick it, not remove it). */}
+          </ul>{/* End of the list. */}
+        </Card> // End of the card.
+      )}{/* End of the steps card. */}
+      <ComingUpCard sessions={next} show="tutor" sessionsHref={sessionsHref("student")} empty="No sessions in the coming week." />{/* their next sessions, */}
+      <Card title="Your tutors">{/* their tutors: */}
+        <p className="text-sm text-zinc-700">{data.tutors.length ? tutorWords(data.tutors) : "No tutor yet."}</p>{/* their tutors, or none yet, */}
+        {studentId && <p className="mt-4 text-sm"><TextLink href={`/students/${studentId}/progress?view=family`}>Open your progress page</TextLink></p>}{/* and a link to their progress page. */}
+      </Card>{/* End of the tutors card. */}
+      {data.billing}{/* and Billing, only for a student who pays for themselves. */}
+    </> // End of the group.
+  ); // End of what is shown.
+} // End of StudentOverviewView.
+
+// Reads and shows the student Overview. Only the student's own record is
+// read, so a sibling's details never show, even when the same parent is
+// linked to both.
 export async function StudentOverview({ viewerId, roles }: { viewerId: string; roles: Role[] }) { // Takes the student's id and all of their roles.
   const supabase = await createClient(); // Connects to the database.
   const [menu, todo, sessions, ownRes, onHold, updates] = await Promise.all([ // Reads, at once:
@@ -166,36 +261,22 @@ export async function StudentOverview({ viewerId, roles }: { viewerId: string; r
       : Promise.resolve({ data: [] }), // otherwise none,
     tutorsOf(supabase, me ? [me.id] : []), // and their own tutors.
   ]); // End of the reads.
-  const steps = (stepsRes.data ?? []) as Step[]; // Their steps this week.
-  const next = comingUp(sessions.filter((s) => s.student_id === me?.id), currentTime()); // Their own sessions still to come in the next 7 days.
   const pays = menu.some((m) => m.id === "billing"); // Whether they pay for themselves (only then is Billing in their menu).
-
-  const tiles: Tile[] = [ // The quick-look tiles:
-    { label: "Next session", value: next[0] ? sessionWhen(next[0].starts_at) : "None booked", note: next[0] ? next[0].subject : undefined, href: "/dashboard/calendar?as=student" }, // the next session,
-    { label: "Next 7 days", value: plural(next.length, "session"), href: "/dashboard/calendar?as=student" }, // sessions in the coming week,
-    { label: "Steps this week", value: String(steps.length), note: steps.length ? "Tick them off below" : undefined, href: "/dashboard/student" }, // steps due this week,
-    { label: "New from tutors", value: String(updates), href: me ? `/students/${me.id}/progress?view=family` : "/dashboard/student" }, // and new updates from tutors.
-  ]; // End of the tiles.
 
   return ( // Shows:
     <>{/* (a group) */}
       <AnnouncementsCard viewerId={viewerId} />{/* any unread announcements from CLG (only if they pay for themselves), */}
-      {onHold.data === true && <OnHoldCard who="student" />}{/* sessions on hold (if they are), */}
-      <Tiles tiles={tiles} role="student" />{/* the quick-look tiles, */}
-      <AttentionCard lines={attentionLines("student", menu, todo)} />{/* what needs them now, */}
-      {me && steps.length > 0 && ( // If they have steps this week:
-        <Card title="Your steps this week" description="Small steps between sessions help you remember more. Tick each one off when it is done.">{/* a card, saying why: */}
-          <ul className="space-y-1.5">{/* a list: */}
-            {steps.map((s) => <StepRow key={s.id} step={s} studentId={me.id} today={today} canPlan canRemove={false} />)}{/* each step (they can tick it, not remove it). */}
-          </ul>{/* End of the list. */}
-        </Card> // End of the card.
-      )}{/* End of the steps card. */}
-      <ComingUpCard sessions={next} show="tutor" sessionsHref={sessionsHref("student")} empty="No sessions in the coming week." />{/* their next sessions, */}
-      <Card title="Your tutors">{/* their tutors: */}
-        <p className="text-sm text-zinc-700">{tutors.length ? tutorWords(tutors) : "No tutor yet."}</p>{/* their tutors, or none yet, */}
-        {me && <p className="mt-4 text-sm"><TextLink href={`/students/${me.id}/progress?view=family`}>Open your progress page</TextLink></p>}{/* and a link to their progress page. */}
-      </Card>{/* End of the tutors card. */}
-      {pays && <BillingCard supabase={supabase} viewerId={viewerId} setUp={todo.get("family", "billing") ?? 0} />}{/* and Billing, only for a student who pays for themselves. */}
+      <StudentOverviewView canTick data={{ // then the Overview (with steps they can tick), from:
+        onHold: onHold.data === true, // whether sessions are on hold,
+        studentId: me?.id ?? null, // their own student record,
+        next: comingUp(sessions.filter((s) => s.student_id === me?.id), currentTime()), // their own sessions still to come in the next 7 days,
+        steps: (stepsRes.data ?? []) as Step[], // their steps this week,
+        today, // today's date,
+        updates, // new updates from tutors,
+        attention: attentionLines("student", menu, todo), // what needs them now,
+        tutors, // their own tutors,
+        billing: pays ? <BillingCard supabase={supabase} viewerId={viewerId} setUp={todo.get("family", "billing") ?? 0} /> : null, // and Billing, only for a student who pays for themselves.
+      }} />{/* End of the Overview. */}
     </> // End of the group.
   ); // End of what is shown.
 } // End of StudentOverview.
