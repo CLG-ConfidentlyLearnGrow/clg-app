@@ -14,7 +14,7 @@ const PUBLIC_PATHS = [
   "/", // The home page.
   "/login", // The login page.
   "/signup", // The sign-up page.
-  "/apply", // The "Apply to tutor" page (Carla, 16 Nov 2026).
+  "/apply", // The "Apply to work with CLG" page (Carla, 16 Nov 2026; admin roles added 27 Dec 2026).
   "/jobs", // The short "Apply for a job" link, which opens /apply (Carla, 12 Dec 2026).
   "/interest", // The "Register tutoring interest" form, with no account needed (Carla, 12 Dec 2026).
   // Staff invite links (each checks its own secret).

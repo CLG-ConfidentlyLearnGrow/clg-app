@@ -1,13 +1,14 @@
-// Summary: the Tutor applications page for the owner and Operations admins:
-// the queue of applications (filtered by where they're up to), and one
-// application in full with its CV, the child-safe screening record, the
-// interview and referee questions, and the decline and approve forms.
+// Summary: the Job applications page for the owner and Operations admins:
+// the queue of applications (tutoring, admin, or both; filtered by where
+// they are up to), and one application in full with its CV, the child-safe
+// screening record, the interview score sheet, the referee questions, and
+// the decline and approve forms.
 // See docs/features/tutor-applications.md.
 //
 import type { ReactNode } from "react"; // The type for "anything that can be shown".
 import { DashboardFrame } from "@/components/dashboard-frame"; // The dashboard tabs and side menu around the page.
 import { BackButton, Card, Empty, SubHeading, Table, TextLink } from "@/components/ui"; // Shared page parts: back button, card, empty note, small heading, table and text link.
-import { FULL_ADMIN, requireAdminLevel } from "@/lib/auth"; // The owner-and-Operations group, and the admin check.
+import { ADMIN_LEVEL_NAMES, FULL_ADMIN, requireAdminLevel } from "@/lib/auth"; // The admin level names, the owner-and-Operations group, and the admin check.
 import { STATE_NAMES, checkName, type AuState } from "@/lib/checks"; // State names, and the name of each check.
 import { shortDate } from "@/lib/scheduling"; // Shows a date in a short, friendly way.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
@@ -16,8 +17,13 @@ import {
   APPLICATION_STATUS_NAMES, // Their words.
   DECLINE_REASON_NAMES, // The decline reasons' words.
   FIRST_AID_STATUS_NAMES, // The first aid answers' words.
-  INTERVIEW_QUESTIONS, // Child-safe interview questions.
+  ADMIN_AREA_NAMES, // The admin areas' words.
+  APPLY_ROLE_NAMES, // The roles' words.
+  EMPLOYMENT_TYPE_NAMES, // The types of work, in words.
+  POLICE_CHECK_NAMES, // The police check answers' words.
   REFEREE_QUESTIONS, // Questions for referees.
+  WORK_SETTING_NAMES, // Remote, in-person or both, in words.
+  type ApplyRole, // A role, for type checking.
   RRHAN_STATUS_NAMES, // The RRHAN-EC answers' words.
   TEACH_MODE_NAMES, // How someone can teach, in words.
   CHILD_CHECK_ANSWER_NAMES, // The words for each state's check answer.
@@ -26,25 +32,43 @@ import {
   type ApplicationStatus, // The status type.
   type DeclineReason, // The decline reason type.
 } from "@/lib/tutor-applications"; // (shared words for applications)
-import { ApproveForm, DeclineForm, ScreeningForm, type ScreeningRecord } from "./forms"; // The admin forms.
+import { ApproveForm, DeclineForm, ScoreSheetForm, ScreeningForm, type InterviewScore, type ScreeningRecord } from "./forms"; // The admin forms.
+
+// The admin levels an approval can give, with their names (the owner level is never given this way).
+const LEVELS = (["operations", "support", "finance"] as const).map((l) => ({ value: l, label: ADMIN_LEVEL_NAMES[l] })); // Each level and its name.
 
 // One application, as read from the database.
 type Application = ScreeningRecord & {
   created_at: string; // when it was sent,
+  roles: ApplyRole[]; // tutoring, admin, or both,
   first_name: string; // first name,
+  preferred_name: string | null; // preferred name,
   last_name: string; // last name,
   email: string; // email,
   phone: string; // phone,
   state: AuState; // state,
   suburb: string; // suburb or town,
-  teach_mode: keyof typeof TEACH_MODE_NAMES; // in-person, online or both,
+  teach_mode: keyof typeof TEACH_MODE_NAMES | null; // in-person, online or both (tutors),
+  employment_type: keyof typeof EMPLOYMENT_TYPE_NAMES | null; // casual, part-time or full-time (empty on older applications),
+  start_date: string | null; // earliest start date,
+  family_conflict: boolean | null; // whether family are CLG students or families,
+  family_conflict_note: string | null; // who,
+  adjustments: string | null; // adjustments for the interview,
+  police_check_status: keyof typeof POLICE_CHECK_NAMES | null; // police check (tutors, optional),
+  has_transport: boolean | null; // transport (in-person tutors),
+  admin_areas: (keyof typeof ADMIN_AREA_NAMES)[]; // admin areas of interest,
+  work_setting: keyof typeof WORK_SETTING_NAMES | null; // remote, in-person or both (admin),
+  admin_experience: string | null; // admin experience,
+  software_skills: string | null; // software,
+  upset_customer_example: string | null; // an upset customer,
+  confidential_example: string | null; // private information,
   right_to_work: boolean; // right to work,
-  subjects: string; // subjects and year levels,
+  subjects: string | null; // subjects and year levels (tutors),
   availability: string; // availability,
   weekly_hours: number | null; // hours a week,
   qualifications: string; // qualifications,
   teacher_registration: string | null; // teacher registration,
-  experience: string; // experience,
+  experience: string | null; // teaching experience (tutors),
   wwcc_status: keyof typeof WWCC_STATUS_NAMES; // check status,
   wwcc_number: string | null; // check number,
   wwcc_state: AuState | null; // check state,
@@ -54,7 +78,7 @@ type Application = ScreeningRecord & {
   first_aid_status: keyof typeof FIRST_AID_STATUS_NAMES; // first aid,
   referees: { name: string; relationship: string; email: string; phone: string }[]; // the two referees,
   statement: string; // why CLG,
-  helped_example: string; // a time they helped,
+  helped_example: string | null; // a time they helped (tutors),
   heard_from: string | null; // how they heard,
   cv_path: string | null; // their CV, if any,
   decline_reason: DeclineReason | null; // why declined,
@@ -100,8 +124,15 @@ export default async function TutorApplicationsPage({ searchParams }: PageProps<
 
   // One application in full.
   if (id) { // An application is open:
-    const { data } = await supabase.from("tutor_applications").select("*").eq("id", id).maybeSingle(); // reads it (only if this admin may),
+    const [{ data }, { data: scoreRows }] = await Promise.all([ // reads, at the same time:
+      supabase.from("tutor_applications").select("*").eq("id", id).maybeSingle(), // the application (only if this admin may),
+      supabase.from("tutor_application_scores").select("question_key, score, note").eq("application_id", id), // and its interview scores.
+    ]); // End of the reads.
     const app = data as Application | null; // (or nothing if not found).
+    const scores = (scoreRows ?? []) as InterviewScore[]; // The scores so far.
+    const roles = app?.roles?.length ? app.roles : (["tutor"] as ApplyRole[]); // The roles (older applications were all tutoring).
+    const tutor = roles.includes("tutor"); // Whether they applied for tutoring.
+    const admin = roles.includes("admin"); // Whether they applied for admin.
     return ( // shows:
       <DashboardFrame role="admin" roles={viewer.roles} current="applications">{/* the dashboard frame, */}
         {!app ? ( // Not found:
@@ -113,25 +144,50 @@ export default async function TutorApplicationsPage({ searchParams }: PageProps<
             <p className="mb-4"><BackButton href="/admin/applications">Back to all applications</BackButton></p>{/* A button back to the queue. */}
             <Card title={`${app.first_name} ${app.last_name}`} description={`Sent ${shortDate(app.created_at)} · ${APPLICATION_STATUS_NAMES[app.status as ApplicationStatus]}`}>{/* the application card: */}
               <div className="grid gap-4 sm:grid-cols-2">{/* two columns on wider screens: */}
+                <Answer label="Applying for">{roles.map((r) => APPLY_ROLE_NAMES[r]).join(" and ")}</Answer>{/* the roles, */}
+                <Answer label="Type of work">{app.employment_type ? EMPLOYMENT_TYPE_NAMES[app.employment_type] : "Not asked"}</Answer>{/* casual, part-time or full-time, */}
+                {app.preferred_name && <Answer label="Preferred name">{app.preferred_name}</Answer>}{/* preferred name (if given), */}
                 <Answer label="Email"><a href={`mailto:${app.email}`} className="text-teal-700 underline">{app.email}</a></Answer>{/* email (tap to write), */}
                 <Answer label="Phone"><a href={`tel:${app.phone.replace(/\s/g, "")}`} className="text-teal-700 underline">{app.phone}</a></Answer>{/* phone (tap to call), */}
                 <Answer label="Lives in">{app.suburb}, {STATE_NAMES[app.state]}</Answer>{/* where they live, */}
-                <Answer label="Would tutor">{TEACH_MODE_NAMES[app.teach_mode]}</Answer>{/* how they'd teach, */}
                 <Answer label="Right to work in Australia">{app.right_to_work ? "Yes" : "No"}</Answer>{/* right to work, */}
-                <Answer label="Hours a week">{app.weekly_hours ? `${app.weekly_hours} hr` : "Not given"}</Answer>{/* hours a week. */}
+                <Answer label="Hours a week">{app.weekly_hours ? `${app.weekly_hours} hr` : "Not given"}</Answer>{/* hours a week, */}
+                <Answer label="Earliest start">{app.start_date ? shortDate(app.start_date) : "Not given"}</Answer>{/* start date, */}
+                <Answer label="Family a CLG student or family">{app.family_conflict === null ? "Not asked" : app.family_conflict ? `Yes: ${app.family_conflict_note ?? ""}` : "No"}</Answer>{/* family conflict, */}
+                {app.adjustments && <Answer label="Interview adjustments">{app.adjustments}</Answer>}{/* adjustments (if any). */}
               </div>{/* End of the columns. */}
-              <SubHeading>What and when they can teach</SubHeading>{/* A heading: */}
+              <SubHeading>When they can work, and qualifications</SubHeading>{/* A heading: */}
               <div className="space-y-3">{/* the answers: */}
-                <Answer label="Subjects and year levels">{app.subjects}</Answer>{/* subjects, */}
-                <Answer label="When they are free">{app.availability}</Answer>{/* availability. */}
-              </div>{/* End of the answers. */}
-              <SubHeading>Qualifications and experience</SubHeading>{/* A heading: */}
-              <div className="space-y-3">{/* the answers: */}
+                <Answer label="When they are free">{app.availability}</Answer>{/* availability, */}
                 <Answer label="Qualifications">{app.qualifications}</Answer>{/* qualifications, */}
-                {app.teacher_registration && <Answer label="Teacher registration">{app.teacher_registration}</Answer>}{/* registration (if given), */}
-                <Answer label="Experience">{app.experience}</Answer>{/* experience, */}
                 <Answer label="CV">{app.cv_path ? <a href={`/admin/applications/cv/${app.id}`} target="_blank" rel="noreferrer" className="text-teal-700 underline">Open CV (PDF)</a> : "No CV attached"}</Answer>{/* the CV link (or none). */}
               </div>{/* End of the answers. */}
+              {tutor && ( // The tutoring answers:
+                <>{/* (a group:) */}
+                  <SubHeading>Tutoring</SubHeading>{/* A heading: */}
+                  <div className="space-y-3">{/* the answers: */}
+                    <Answer label="Would tutor">{app.teach_mode ? TEACH_MODE_NAMES[app.teach_mode] : "Not given"}{app.has_transport === null ? "" : app.has_transport ? ", has transport" : ", no reliable transport"}</Answer>{/* how they would teach, and transport, */}
+                    <Answer label="Subjects and year levels">{app.subjects ?? "Not given"}</Answer>{/* subjects, */}
+                    {app.teacher_registration && <Answer label="Teacher registration">{app.teacher_registration}</Answer>}{/* registration (if given), */}
+                    <Answer label="Teaching experience">{app.experience ?? "Not given"}</Answer>{/* experience, */}
+                    <Answer label="National police check">{app.police_check_status ? POLICE_CHECK_NAMES[app.police_check_status] : "Not answered (optional)"}</Answer>{/* police check, */}
+                    <Answer label="A time they helped a young person">{app.helped_example ?? "Not given"}</Answer>{/* a time they helped. */}
+                  </div>{/* End of the answers. */}
+                </>
+              )}{/* End of tutoring. */}
+              {admin && ( // The admin answers:
+                <>{/* (a group:) */}
+                  <SubHeading>Admin</SubHeading>{/* A heading: */}
+                  <div className="space-y-3">{/* the answers: */}
+                    <Answer label="Areas of interest">{app.admin_areas.map((a) => ADMIN_AREA_NAMES[a]).join(", ") || "None given"}</Answer>{/* areas, */}
+                    <Answer label="Where they would like to work">{app.work_setting ? WORK_SETTING_NAMES[app.work_setting] : "Not given"}</Answer>{/* work setting, */}
+                    <Answer label="Admin experience">{app.admin_experience ?? "Not given"}</Answer>{/* experience, */}
+                    <Answer label="Software">{app.software_skills ?? "Not given"}</Answer>{/* software, */}
+                    <Answer label="An upset customer or family">{app.upset_customer_example ?? "Not given"}</Answer>{/* upset customer, */}
+                    <Answer label="Private or confidential information">{app.confidential_example ?? "Not given"}</Answer>{/* private information. */}
+                  </div>{/* End of the answers. */}
+                </>
+              )}{/* End of admin. */}
               <SubHeading>Child safety checks (as they told us)</SubHeading>{/* A heading: */}
               <div className="grid gap-4 sm:grid-cols-3">{/* three columns on wider screens: */}
                 <Answer label="Working with children checks">{/* the checks: */}
@@ -156,8 +212,7 @@ export default async function TutorApplicationsPage({ searchParams }: PageProps<
               </div>{/* End of the columns. */}
               <SubHeading>In their own words</SubHeading>{/* A heading: */}
               <div className="space-y-3">{/* the answers: */}
-                <Answer label="Why they would like to tutor with CLG">{app.statement}</Answer>{/* why CLG, */}
-                <Answer label="A time they helped a young person">{app.helped_example}</Answer>{/* a time they helped, */}
+                <Answer label="Why they would like to work with CLG">{app.statement}</Answer>{/* why CLG, */}
                 {app.heard_from && <Answer label="How they heard about CLG">{app.heard_from}</Answer>}{/* how they heard (if given). */}
               </div>{/* End of the answers. */}
             </Card>{/* End of the application card. */}
@@ -167,22 +222,22 @@ export default async function TutorApplicationsPage({ searchParams }: PageProps<
                 <Step done={app.interview_on} label="Interview" />{/* interview, */}
                 <Step done={app.referee_1_checked_on} label="Referee 1 checked" />{/* referee 1, */}
                 <Step done={app.referee_2_checked_on} label="Referee 2 checked" />{/* referee 2, */}
-                <Step done={app.wwcc_verified_on} label="Working with Children Check verified (can also be done after they join)" />{/* check verified. */}
+                <Step done={app.wwcc_verified_on} label="Working with children check verified (can also be done after they join)" />{/* check verified. */}
               </ul>{/* End of the steps. */}
               <ScreeningForm app={app} />{/* the form. */}
             </Card>{/* End of the screening card. */}
 
-            <Card title="Questions to use" description="Ask about real past behaviour. Note their answers in the record above." collapsible defaultOpen={false}>{/* the questions card (closed to start): */}
-              <SubHeading>Interview (child-safe questions)</SubHeading>{/* a heading, */}
-              <ol className="list-decimal space-y-1 pl-5 text-sm">{INTERVIEW_QUESTIONS.map((q) => <li key={q}>{q}</li>)}</ol>{/* the interview questions, */}
-              <p className="mt-2 text-sm text-zinc-600">Also ask them to explain a topic they would teach, as if to a student, to see how clearly they explain and check for understanding.</p>{/* a teaching task, */}
-              <SubHeading>Referees (ideally by phone)</SubHeading>{/* a heading, */}
-              <ol className="list-decimal space-y-1 pl-5 text-sm">{REFEREE_QUESTIONS.map((q) => <li key={q}>{q}</li>)}</ol>{/* and the referee questions. */}
-            </Card>{/* End of the questions card. */}
+            <Card title="Interview score sheet" description="Ask every question, in order, and score each answer 1 to 4. A score of 1 on a child safety question means they cannot be approved. Send the Child Safe Policy and Code of Conduct with the interview invitation.">{/* the score sheet card: */}
+              <ScoreSheetForm id={app.id} roles={roles} scores={scores} />{/* the form. */}
+            </Card>{/* End of the score sheet card. */}
+
+            <Card title="Referee questions" description="Ideally by phone or video call. Note their answers in the screening record above." collapsible defaultOpen={false}>{/* the referee questions card (closed to start): */}
+              <ol className="list-decimal space-y-1 pl-5 text-sm">{REFEREE_QUESTIONS.map((q) => <li key={q}>{q}</li>)}</ol>{/* the referee questions. */}
+            </Card>{/* End of the referee questions card. */}
 
             {app.status === "approved" ? ( // Already approved:
               <Card title="Approved" description={`${app.decided_at ? `Approved ${shortDate(app.decided_at)}. ` : ""}${app.invited_at ? `Invite sent ${shortDate(app.invited_at)}.` : "The invite has not gone yet."}`}>{/* a card saying so: */}
-                <ApproveForm id={app.id} again />{/* with a button to send the invite again. */}
+                <ApproveForm id={app.id} again roles={roles} levels={LEVELS} />{/* with a button to send the invite again. */}
               </Card> // End of the card.
             ) : app.status === "declined" ? ( // Declined:
               <Card title="Declined" description={app.decided_at ? `Declined ${shortDate(app.decided_at)}. Deleted 12 months after that.` : undefined}>{/* a card saying so: */}
@@ -195,7 +250,7 @@ export default async function TutorApplicationsPage({ searchParams }: PageProps<
             ) : ( // Still open:
               <div className="grid gap-6 lg:grid-cols-2">{/* two cards side by side on wide screens: */}
                 <Card title="Approve">{/* the approve card, */}
-                  <ApproveForm id={app.id} again={false} />{/* with its form, */}
+                  <ApproveForm id={app.id} again={false} roles={roles} levels={LEVELS} />{/* with its form, */}
                 </Card>{/* End of the card. */}
                 <Card title="Decline">{/* the decline card, */}
                   <DeclineForm id={app.id} />{/* with its form. */}
@@ -212,15 +267,15 @@ export default async function TutorApplicationsPage({ searchParams }: PageProps<
   // The queue.
   const { data } = await supabase // Reads the applications:
     .from("tutor_applications") // from the applications table,
-    .select("id, created_at, first_name, last_name, state, subjects, status, interview_on, referee_1_checked_on, referee_2_checked_on") // with what the list needs,
+    .select("id, created_at, roles, first_name, last_name, state, subjects, status, interview_on, referee_1_checked_on, referee_2_checked_on") // with what the list needs,
     .in("status", filter.statuses) // in the chosen statuses,
     .order("created_at", { ascending: false }) // newest first,
     .limit(200); // at most 200.
-  const apps = (data ?? []) as Pick<Application, "id" | "created_at" | "first_name" | "last_name" | "state" | "subjects" | "status" | "interview_on" | "referee_1_checked_on" | "referee_2_checked_on">[]; // The applications listed.
+  const apps = (data ?? []) as Pick<Application, "id" | "created_at" | "roles" | "first_name" | "last_name" | "state" | "subjects" | "status" | "interview_on" | "referee_1_checked_on" | "referee_2_checked_on">[]; // The applications listed.
 
   return ( // Shows:
     <DashboardFrame role="admin" roles={viewer.roles} current="applications">{/* the dashboard frame, */}
-      <Card title="Tutor applications" description="Applications from the public Apply to tutor page. Open one to record the interview and referee checks, then approve (which sends the tutor invite) or decline.">{/* the queue card: */}
+      <Card title="Job applications" description="Applications from the public Apply to work with CLG page, for tutoring, admin, or both. Open one to score the interview and record the referee checks, then approve (which sends the invite) or decline.">{/* the queue card: */}
         <div className="mb-4 flex flex-wrap gap-2">{/* the filter buttons (wrap on small screens): */}
           {FILTERS.map((f) => ( // for each filter:
             <TextLink // a link:
@@ -236,13 +291,14 @@ export default async function TutorApplicationsPage({ searchParams }: PageProps<
         {apps.length === 0 ? ( // None:
           <Empty>No applications here.</Empty> // says so.
         ) : ( // Otherwise:
-          <Table headings={["Sent", "Name", "State", "Subjects", "Status", "Checks", ""]}>{/* a table: */}
+          <Table headings={["Sent", "Name", "Role", "State", "Subjects", "Status", "Checks", ""]}>{/* a table: */}
             {apps.map((a) => ( // for each application:
               <tr key={a.id}>{/* a row: */}
                 <td className="whitespace-nowrap">{shortDate(a.created_at)}</td>{/* when it was sent, */}
                 <td>{a.first_name} {a.last_name}</td>{/* their name, */}
+                <td className="whitespace-nowrap">{(a.roles?.length ? a.roles : ["tutor" as ApplyRole]).map((r) => APPLY_ROLE_NAMES[r]).join(", ")}</td>{/* the roles, */}
                 <td>{a.state}</td>{/* their state, */}
-                <td><p className="line-clamp-2">{a.subjects}</p></td>{/* the start of their subjects, */}
+                <td><p className="line-clamp-2">{a.subjects ?? "Admin only"}</p></td>{/* the start of their subjects, */}
                 <td className="whitespace-nowrap">{APPLICATION_STATUS_NAMES[a.status as ApplicationStatus]}</td>{/* where it's up to, */}
                 <td className="whitespace-nowrap text-xs text-zinc-600">{[a.interview_on && "Interview", a.referee_1_checked_on && "Ref 1", a.referee_2_checked_on && "Ref 2"].filter(Boolean).join(", ") || "None yet"}</td>{/* screening steps done, */}
                 <td className="text-right"><TextLink href={`/admin/applications?id=${a.id}`}>Open</TextLink></td>{/* and a link to open it. */}
@@ -250,7 +306,7 @@ export default async function TutorApplicationsPage({ searchParams }: PageProps<
             ))}{/* End of the applications loop. */}
           </Table> // End of the table.
         )}{/* End of the choice. */}
-        <p className="mt-4 text-xs text-zinc-500">Share the public page with people who want to tutor: <span className="font-medium">app.clgtutoring.com/apply</span>. Declined and withdrawn applications are deleted 12 months after the decision; approved ones after 7 years.</p>{/* Where to send applicants, and the keeping periods. */}
+        <p className="mt-4 text-xs text-zinc-500">Share the public page with people who want to work with CLG: <span className="font-medium">app.clgtutoring.com/apply</span>. Declined and withdrawn applications are deleted 12 months after the decision; approved ones after 7 years.</p>{/* Where to send applicants, and the keeping periods. */}
       </Card>{/* End of the queue card. */}
     </DashboardFrame> // End of the frame.
   ); // End of what's shown.

@@ -460,24 +460,26 @@ Under **Record a check**, choose the tutor and check, enter the number, dates an
 ### When a tutor finishes with CLG
 Use **Tutor finished with CLG** to end their matches. Then move their students to a new tutor with **Change tutor on booked sessions** in Sessions.
 
-## Tutor applications
+## Job applications
 
-People who want to tutor apply on the public page **app.clgtutoring.com/apply**. The short job link **app.clgtutoring.com/jobs** (the **Apply for a job** button on the home page, and the link to use in job adverts) opens the same page. Open **Tutor applications** in the side menu. A number shows how many are new.
+People apply for tutoring, admin work, or both on the public page **app.clgtutoring.com/apply**. The short job link **app.clgtutoring.com/jobs** (the **Apply for a job** button on the home page, and the link to use in job adverts) opens the same page. Applicants tick **Tutoring**, **Admin**, or both, answer the shared questions once, and then each chosen role's own questions. Open **Job applications** in the side menu. A number shows how many are new, and the **Role** column shows what each person applied for.
 
 ### Review an application
-1. Choose **Open** next to an application to see every answer, the referees and the CV.
+1. Choose **Open** next to an application to see every answer, the referees and the CV. Tutoring answers and admin answers each have their own heading.
 2. Set the status to **Shortlisted** if you would like to interview them, and choose **Save screening record**.
-3. Use the child-safe questions under **Questions to use** (choose **Show**) in the interview and when you phone each referee.
-4. Record the **Interview date**, each **Referee checked on** date and what was said, then choose **Save screening record**.
-5. **Working with children checks** lists each state's check they said they have or are applying for (each state's check has its own name, for example the Queensland blue card). Verify each one they hold with that state's screening unit and record **Working with Children Check verified on**.
+3. With the interview invitation, send them the Child Safe Policy and Code of Conduct to read first.
+4. In the interview, ask every question on the **Interview score sheet**, in order. Give each answer a score from 1 to 4 and a short note, then choose **Save scores**. Questions marked **Child safety** matter most: a score of 1 on any of them means the person cannot be approved. Tutors also teach a 10-minute sample lesson, which is scored on the sheet.
+5. Phone or video call each referee using **Referee questions** (choose **Show**). Record each **Referee checked on** date and what was said, then choose **Save screening record**.
+6. **Working with children checks** lists each state's check they said they have or are applying for (each state's check has its own name, for example the Queensland blue card). Tutors and admin staff both need one for each state whose children they work with or can see the records of. Verify each one they hold with that state's screening unit and record **Working with children check verified on**.
 
 Tip: Set the status to **Withdrawn** if they pull out or stop replying. It is deleted 12 months later.
 
 ### Approve an application
-1. Record the interview and both referee checks first. **Approve and send invite** will not work without them.
-2. Choose **Approve and send invite**. They get the usual tutor invite link (works once, for 7 days).
-3. If the email cannot be sent, the link is shown for you to pass on. Choose **Send invite again** for a fresh link.
-4. Once they join, confirm their checks under **Checks to confirm** as usual before they are matched with students.
+1. Record the interview date, the scores and both referee checks first. **Approve and send invite** will not work without them, or if any child safety question scored 1.
+2. For an admin application, choose the **Admin level** (Operations, Support or Finance). Only the owner can invite an admin.
+3. Choose **Approve and send invite**. They get the usual invite link for each role they applied for (works once, for 7 days).
+4. If the email cannot be sent, the link is shown for you to pass on. Choose **Send invite again** for a fresh link.
+5. Once they join, confirm their checks under **Checks to confirm** as usual before they work with students.
 
 ### Decline an application
 1. Under **Decline**, choose a reason (only admins see it) and add a note if useful.

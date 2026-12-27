@@ -214,7 +214,7 @@ export default function PrivacyPage() {
           <li>Accounts never used: 12 months after the last sign-in.</li>{/* unused accounts, */}
           <li>Invoices and payment records: 7 years (tax law).</li>{/* invoices, */}
           <li>Tutor records and child safety checks: 7 years after the tutor leaves.</li>{/* tutor records, */}
-          <li>Tutor applications not offered a role (or withdrawn): 12 months after the decision. Successful applications: 7 years.</li>{/* tutor applications, */}
+          <li>Job applications not offered a role (or withdrawn): 12 months after the decision. Successful applications: 7 years.</li>{/* tutor applications, */}
           <li>Tutoring enquiries: 12 months after CLG last updates them, then deleted automatically.</li>{/* tutoring enquiries (Carla, 12 Dec 2026), */}
           <li>{/* help chats (Carla, 16 Nov 2026): */}
             Help chats: 2 years after the last message, then deleted automatically. Chats that may hold a child safety

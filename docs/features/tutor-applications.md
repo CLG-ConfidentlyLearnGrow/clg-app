@@ -1,4 +1,4 @@
-# Tutor applications (apply to tutor through the app)
+# Job applications (tutoring, admin, or both, through the app)
 
 Requested by Carla, 16 Nov 2026: "Would be really great if tutors could
 apply to be a tutor through the app."
@@ -157,10 +157,68 @@ apply to be a tutor through the app."
   country.
 - Tests: `supabase/tests/tutor_applications.test.sql`.
 
+## Admin roles and the interview score sheet (Carla, 27 Dec 2026)
+
+Carla approved the application question list (thread "Add employee
+applications for admin and tutoring", first asked 24 Nov 2026) and asked
+for an in-app interview score sheet (CLG staff hiring process,
+https://claude.ai/artifact/UTUSxvdnFFfx1TzvxtB5p1).
+
+What changed:
+
+- **One form, three choices.** The public page is now **Apply to work
+  with CLG**. Applicants tick **Tutoring**, **Admin**, or both. Shared
+  questions are asked once (contact details, right to work, type of work
+  wanted, start date, availability, qualifications, child safety checks,
+  referees, why CLG, family conflict, interview adjustments). Tutoring
+  adds how they would tutor, transport for in-person work, subjects picked
+  from the app's own list with a year range each, teaching experience, an
+  optional police check answer and the "helped a young person" example.
+  Admin adds areas of interest (family support, scheduling, finance,
+  operations), where they would like to work, experience, software, an
+  upset customer example and a private information example.
+- **Working with children checks for admin staff.** Carla decided every
+  admin holds the working with children check (or the state equivalent)
+  for every state whose children they can access, plus RRHAN-EC. The form
+  text says so for both roles.
+- **Interview score sheet.** Every applicant for the same role gets the
+  same questions in the same order, scored 1 to 4 with a note (table
+  `tutor_application_scores`, saved by `tutor_application_scores_save`,
+  owner and Operations admins only). Questions whose key starts with
+  `cs_` are child safety questions: a score of 1 on any of them stops
+  approval in the database. Tutors also teach a 10-minute sample lesson.
+- **Approval invites each role.** Approving sends the tutor invite, the
+  admin invite at the level chosen (Operations, Support or Finance; only
+  the owner can invite admins), or both.
+- Menu item renamed **Job applications**. The collection notice version
+  is now 2026-12-27.
+
+Evidence for the score sheet:
+
+- Structured interviews (the same questions, scored against set
+  descriptions) predict job performance better than unstructured ones
+  (Schmidt and Hunter, 1998, *Psychological Bulletin* 124(2)), and a 2022
+  re-analysis found them the strongest single predictor studied (Sackett
+  and others, *Journal of Applied Psychology* 107(11)).
+- The National Principles for Child Safe Organisations (Principle 5) and
+  the Royal Commission's recommendation 8.4 call for interview questions
+  that test child safety values and behaviour, not only skills. The
+  questions follow that, and the ACT and Victorian child safe interview
+  guidance.
+- A short sample lesson shows how clearly someone explains and checks for
+  understanding, which the EEF tutoring guidance names as what makes
+  tutoring work.
+
+Legal notes: the APP 5 collection notice now covers both roles and says
+adjustment details are used only to arrange the interview (APP 3 and 6).
+Scores are personal information, readable only by the owner and
+Operations admins (row level security), kept and deleted with the
+application. Tests: `supabase/tests/employee_applications.test.sql`.
+
 ## Not built yet
 
 - An email to admins when a new application arrives (for now, the side
-  menu shows a number next to **Tutor applications**).
+  menu shows a number next to **Job applications**).
 - Applicants checking their own progress or withdrawing online (they
   can email CLG).
 - Copying an approved applicant's subjects and availability into their

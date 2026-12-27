@@ -11,7 +11,7 @@ facts page, "Applications", 12 Dec 2026: owned by the CLG App project.)
 | --- | --- | --- |
 | **app.clgtutoring.com/interest** | The new short **Register tutoring interest** form | No |
 | **app.clgtutoring.com/signup** | **Create a profile** (families, and learners aged 16 or over) | Creates one |
-| **app.clgtutoring.com/jobs** | **Apply for a job**: opens the existing Apply to tutor page (`/apply`) | No |
+| **app.clgtutoring.com/jobs** | **Apply for a job**: opens the Apply to work with CLG page (`/apply`), for tutoring, admin, or both | No |
 
 - The CLG home page (app.clgtutoring.com) shows the three as buttons, with
   **Sign in** under them for people who already have a profile.
