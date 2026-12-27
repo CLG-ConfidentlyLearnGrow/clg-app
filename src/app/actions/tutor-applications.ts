@@ -25,7 +25,10 @@ import {
   MAX_CV_BYTES, // The largest CV accepted.
   RRHAN_STATUSES, // The RRHAN-EC answers.
   TEACH_MODES, // How someone can teach.
-  WWCC_STATUSES, // The Working with Children Check answers.
+  CHILD_CHECK_ANSWERS, // The answers for each state's check.
+  CHILD_CHECK_KINDS, // Each state's working with children check.
+  CHILD_CHECK_STATE, // The state each check belongs to.
+  type ChildCheckAnswer, // One check answer, for type checking.
 } from "@/lib/tutor-applications"; // (shared words and limits for applications)
 
 const BUCKET = "tutor-applications"; // The private file store for CVs.
@@ -67,10 +70,6 @@ const applySchema = z.object({
   qualifications: needed("Qualifications", 3000, 3), // qualifications,
   teacher_registration: optional("Teacher registration", 100), // teacher registration (optional),
   experience: needed("Teaching or tutoring experience", 3000, 3), // experience,
-  wwcc_status: z.enum(WWCC_STATUSES, "Please answer the Working with Children Check question."), // Working with Children Check status,
-  wwcc_number: optional("Check number", 50), // its number (optional),
-  wwcc_state: z.union([z.literal(""), z.enum(STATES)]).default(""), // its state (optional),
-  wwcc_expiry: z.union([z.literal(""), z.iso.date("Please check the expiry date.")]).default(""), // its expiry (optional),
   rrhan_ec_status: z.enum(RRHAN_STATUSES, "Please answer the RRHAN-EC question."), // RRHAN-EC,
   first_aid_status: z.enum(FIRST_AID_STATUSES, "Please answer the first aid question."), // first aid,
   statement: needed("Why you would like to tutor with CLG", 3000, 30), // why CLG,
@@ -106,6 +105,22 @@ export async function submitTutorApplication(_prev: FormState, formData: FormDat
   } // End of the declarations check.
   const v = parsed.data; // The checked answers.
 
+  // Each state's working with children check (Carla, 27 Dec 2026): at least
+  // one must be held, or applied or being applied for.
+  const childChecks: ChildCheckAnswer[] = []; // The checks they hold or are applying for.
+  for (const kind of CHILD_CHECK_KINDS) { // For each state's check:
+    const answer = text(`check_${kind}`); // their answer (blank = do not have it).
+    if (answer === "") continue; // Do not have it: nothing to save.
+    if (!(CHILD_CHECK_ANSWERS as readonly string[]).includes(answer)) return { error: "Please answer the working with children check questions again." }; // An unknown answer: asks again.
+    const number = answer === "held" ? text(`check_${kind}_number`).trim() : ""; // its number (only when held),
+    if (number.length > 50) return { error: "Please keep each check number under 50 characters." }; // too long: says the limit.
+    const expiry = answer === "held" ? text(`check_${kind}_expiry`).trim() : ""; // and its expiry (only when held).
+    if (expiry !== "" && !z.iso.date().safeParse(expiry).success) return { error: "Please check the expiry date of each check." }; // not a real date: asks again.
+    childChecks.push({ kind, answer: answer as ChildCheckAnswer["answer"], number, expiry }); // Keeps it.
+  } // End of the checks.
+  if (childChecks.length === 0) return { error: "Please choose a working with children check you have, or the one you have applied or are applying for." }; // None chosen: asks for one.
+  const firstCheck = childChecks.find((c) => c.answer === "held") ?? childChecks[0]; // The first check they hold (or, if none, the first they are applying for), for the short summary.
+
   // The CV (optional): a real PDF, not too big.
   const cv = formData.get("cv"); // The chosen file, if any.
   let cvBytes: Uint8Array | null = null; // The CV's bytes (none yet).
@@ -129,6 +144,11 @@ export async function submitTutorApplication(_prev: FormState, formData: FormDat
   const { error } = await supabase.rpc("tutor_application_submit", { // Saves the application:
     p: { // the answers:
       ...v, // everything checked above,
+      child_checks: childChecks, // each state's check they hold or are applying for,
+      wwcc_status: firstCheck.answer === "held" ? "held" : "applied", // the short summary: holds a check, or has applied,
+      wwcc_number: firstCheck.number, // that check's number (blank if not given),
+      wwcc_state: CHILD_CHECK_STATE[firstCheck.kind], // its state,
+      wwcc_expiry: firstCheck.expiry, // and its expiry (blank if not given),
       right_to_work: v.right_to_work === "yes", // right to work as yes or no,
       weekly_hours: v.weekly_hours === "" ? "" : String(v.weekly_hours), // hours a week as text (blank if not given),
       referees: refs.map((r) => (r.success ? r.data : null)), // the two referees,

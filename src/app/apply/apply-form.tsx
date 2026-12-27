@@ -8,7 +8,7 @@ import { useState, useTransition, type FormEvent } from "react"; // React's memo
 import { submitTutorApplication } from "@/app/actions/tutor-applications"; // The server action that saves the application.
 import { StateSelect } from "@/components/state-select"; // A list to pick the state.
 import { BusyButton, Field, FormMessage, Select, SubHeading, TextArea, TextLink } from "@/components/ui"; // The button that shows a spinner while busy, form boxes, headings, messages and links.
-import { STATES, STATE_NAMES } from "@/lib/checks"; // The Australian states and their names.
+import { CHECK_NAMES } from "@/lib/checks"; // The name of each state's check.
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
 import {
   FIRST_AID_STATUSES, // The first aid answers.
@@ -17,15 +17,16 @@ import {
   RRHAN_STATUS_NAMES, // Their words.
   TEACH_MODES, // How someone can teach.
   TEACH_MODE_NAMES, // Their words.
-  WWCC_STATUSES, // The Working with Children Check answers.
-  WWCC_STATUS_NAMES, // Their words.
+  CHILD_CHECK_ANSWERS, // The answers for each state's check.
+  CHILD_CHECK_ANSWER_NAMES, // Their words.
+  CHILD_CHECK_KINDS, // Each state's working with children check.
 } from "@/lib/tutor-applications"; // (shared words for applications)
 
 // The form. "started" is the signed "form opened at" stamp from the server.
 export function ApplyForm({ started }: { started: string }) {
   const [state, setState] = useState<FormState>({}); // The latest reply (error or thanks).
   const [pending, startTransition] = useTransition(); // Whether the application is being sent.
-  const [wwcc, setWwcc] = useState<string>("held"); // The Working with Children Check answer, to show or hide its details.
+  const [checks, setChecks] = useState<Record<string, string>>({}); // The answer for each state's check (blank = do not have it), to show or hide its details.
 
   // Sends the application. Done by hand (not the form's own sending) so the
   // browser never clears a long form when there's a problem to fix.
@@ -124,18 +125,24 @@ export function ApplyForm({ started }: { started: string }) {
       <p className="text-sm text-zinc-600">{/* a note: */}
         Everyone who tutors with CLG needs a current Working with Children Check before working with students. For South Australian students (all CLG students today), tutors also need RRHAN-EC training, and for Victorian students, Victoria&apos;s mandatory child safety training. First aid is encouraged. If you do not have these yet, you can still apply: we will help you get them.{/* what's needed, and that they can still apply. */}
       </p>{/* End of the note. */}
-      <Select label="Working with Children Check" name="wwcc_status" required value={wwcc} onChange={(e) => setWwcc(e.target.value)}>{/* The check answer: */}
-        {WWCC_STATUSES.map((s) => <option key={s} value={s}>{WWCC_STATUS_NAMES[s]}</option>)}{/* each choice. */}
-      </Select>{/* End of the list. */}
-      {wwcc === "held" && ( // If they have one:
-        <div className="grid gap-4 sm:grid-cols-3">{/* three boxes across on wider screens: */}
-          <Field label="Check number" name="wwcc_number" maxLength={50} />{/* its number, */}
-          <Select label="State that issued it" name="wwcc_state" defaultValue="SA">{/* its state: */}
-            {STATES.map((s) => <option key={s} value={s}>{STATE_NAMES[s]}</option>)}{/* each state. */}
-          </Select>{/* End of the list. */}
-          <Field label="Expiry date" name="wwcc_expiry" type="date" />{/* its expiry. */}
-        </div> // End of the boxes.
-      )}{/* End of the check details. */}
+      <fieldset className="space-y-3">{/* The working with children checks, one per state: */}
+        <legend className="text-sm font-medium">Working with children checks</legend>{/* its heading, */}
+        <p className="text-sm text-zinc-600">Each state has its own check, with its own name. For each check you already have, choose &quot;I have this&quot;. If you do not have any, choose &quot;I have applied or am applying for this&quot; for the state you live in. Leave the rest as &quot;I do not have this&quot;.</p>{/* what to do, */}
+        {CHILD_CHECK_KINDS.map((kind) => ( // each state's check:
+          <div key={kind} className="rounded-xl border border-zinc-200 p-3">{/* a bordered box: */}
+            <Select label={CHECK_NAMES[kind]} name={`check_${kind}`} value={checks[kind] ?? ""} onChange={(e) => setChecks({ ...checks, [kind]: e.target.value })}>{/* the answer for this check: */}
+              <option value="">I do not have this</option>{/* not held (the starting answer), */}
+              {CHILD_CHECK_ANSWERS.map((a) => <option key={a} value={a}>{CHILD_CHECK_ANSWER_NAMES[a]}</option>)}{/* held, or applying. */}
+            </Select>{/* End of the answer. */}
+            {checks[kind] === "held" && ( // If they have it:
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">{/* two boxes across on wider screens: */}
+                <Field label="Check or card number" name={`check_${kind}_number`} maxLength={50} />{/* its number, */}
+                <Field label="Expiry date" name={`check_${kind}_expiry`} type="date" />{/* and its expiry. */}
+              </div> // End of the boxes.
+            )}{/* End of the details. */}
+          </div> // End of the box.
+        ))}{/* End of the checks. */}
+      </fieldset>{/* End of the working with children checks. */}
       <div className="grid gap-4 sm:grid-cols-2">{/* two lists side by side: */}
         <Select label="RRHAN-EC training (Fundamentals and Masterclass)" name="rrhan_ec_status" required defaultValue="">{/* RRHAN-EC: */}
           <option value="" disabled>Choose one</option>{/* a prompt, */}

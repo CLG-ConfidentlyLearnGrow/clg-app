@@ -469,7 +469,7 @@ People who want to tutor apply on the public page **app.clgtutoring.com/apply**.
 2. Set the status to **Shortlisted** if you would like to interview them, and choose **Save screening record**.
 3. Use the child-safe questions under **Questions to use** (choose **Show**) in the interview and when you phone each referee.
 4. Record the **Interview date**, each **Referee checked on** date and what was said, then choose **Save screening record**.
-5. If they hold a Working with Children Check, verify it with the state's screening unit and record **Working with Children Check verified on**.
+5. **Working with children checks** lists each state's check they said they have or are applying for (each state's check has its own name, for example the Queensland blue card). Verify each one they hold with that state's screening unit and record **Working with Children Check verified on**.
 
 Tip: Set the status to **Withdrawn** if they pull out or stop replying. It is deleted 12 months later.
 

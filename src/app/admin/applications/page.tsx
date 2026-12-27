@@ -8,7 +8,7 @@ import type { ReactNode } from "react"; // The type for "anything that can be sh
 import { DashboardFrame } from "@/components/dashboard-frame"; // The dashboard tabs and side menu around the page.
 import { BackButton, Card, Empty, SubHeading, Table, TextLink } from "@/components/ui"; // Shared page parts: back button, card, empty note, small heading, table and text link.
 import { FULL_ADMIN, requireAdminLevel } from "@/lib/auth"; // The owner-and-Operations group, and the admin check.
-import { STATE_NAMES, type AuState } from "@/lib/checks"; // State names.
+import { STATE_NAMES, checkName, type AuState } from "@/lib/checks"; // State names, and the name of each check.
 import { shortDate } from "@/lib/scheduling"; // Shows a date in a short, friendly way.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import {
@@ -20,6 +20,8 @@ import {
   REFEREE_QUESTIONS, // Questions for referees.
   RRHAN_STATUS_NAMES, // The RRHAN-EC answers' words.
   TEACH_MODE_NAMES, // How someone can teach, in words.
+  CHILD_CHECK_ANSWER_NAMES, // The words for each state's check answer.
+  type ChildCheckAnswer, // One state's check answer, for type checking.
   WWCC_STATUS_NAMES, // The check answers' words.
   type ApplicationStatus, // The status type.
   type DeclineReason, // The decline reason type.
@@ -47,6 +49,7 @@ type Application = ScreeningRecord & {
   wwcc_number: string | null; // check number,
   wwcc_state: AuState | null; // check state,
   wwcc_expiry: string | null; // check expiry,
+  child_checks: ChildCheckAnswer[]; // each state's check they hold or are applying for (empty on applications sent before 27 Dec 2026),
   rrhan_ec_status: keyof typeof RRHAN_STATUS_NAMES; // RRHAN-EC,
   first_aid_status: keyof typeof FIRST_AID_STATUS_NAMES; // first aid,
   referees: { name: string; relationship: string; email: string; phone: string }[]; // the two referees,
@@ -131,7 +134,15 @@ export default async function TutorApplicationsPage({ searchParams }: PageProps<
               </div>{/* End of the answers. */}
               <SubHeading>Child safety checks (as they told us)</SubHeading>{/* A heading: */}
               <div className="grid gap-4 sm:grid-cols-3">{/* three columns on wider screens: */}
-                <Answer label="Working with Children Check">{WWCC_STATUS_NAMES[app.wwcc_status]}{app.wwcc_number ? `: ${app.wwcc_number}` : ""}{app.wwcc_state ? ` (${app.wwcc_state})` : ""}{app.wwcc_expiry ? `, expires ${shortDate(app.wwcc_expiry)}` : ""}</Answer>{/* the check, */}
+                <Answer label="Working with children checks">{/* the checks: */}
+                  {app.child_checks.length > 0 ? ( // each state's check, when given:
+                    <ul className="space-y-1">{/* a list: */}
+                      {app.child_checks.map((c) => <li key={c.kind}>{checkName(c.kind)}: {CHILD_CHECK_ANSWER_NAMES[c.answer]}{c.number ? `, number ${c.number}` : ""}{c.expiry ? `, expires ${shortDate(c.expiry)}` : ""}</li>)}{/* each check, its answer, number and expiry. */}
+                    </ul> // End of the list.
+                  ) : ( // or, on an older application, the single answer:
+                    <>{WWCC_STATUS_NAMES[app.wwcc_status]}{app.wwcc_number ? `: ${app.wwcc_number}` : ""}{app.wwcc_state ? ` (${app.wwcc_state})` : ""}{app.wwcc_expiry ? `, expires ${shortDate(app.wwcc_expiry)}` : ""}</>
+                  )}{/* End of the choice. */}
+                </Answer>{/* End of the checks. */}
                 <Answer label="RRHAN-EC">{RRHAN_STATUS_NAMES[app.rrhan_ec_status]}</Answer>{/* RRHAN-EC, */}
                 <Answer label="First aid">{FIRST_AID_STATUS_NAMES[app.first_aid_status]}</Answer>{/* first aid. */}
               </div>{/* End of the columns. */}
