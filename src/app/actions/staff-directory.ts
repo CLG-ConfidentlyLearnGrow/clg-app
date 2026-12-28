@@ -215,7 +215,7 @@ export async function sendStaffLoginLink(_prev: FormState, formData: FormData): 
   console.error("Staff login link email failed:", sent.problem); // Notes the email failure in the server log.
   if (!sent.link) return { error: "We could not make a new link. Please try again." }; // No link either: tells the admin plainly.
   return { // Gives the admin the link to send themselves:
-    message: `The email could not be sent. Copy this link and send it to ${email} yourself (for example by Teams). It works once, for one hour: ${sent.link}`, // (the message, with the link)
+    message: `The email could not be sent. Copy this link and send it to ${email} yourself (for example from your own CLG email). It works once, for one hour: ${sent.link}`, // (the message, with the link)
   }; // End of the message.
 } // End of sendStaffLoginLink.
 

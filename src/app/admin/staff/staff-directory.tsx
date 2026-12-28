@@ -689,7 +689,7 @@ function LeaveTeamPanel({ person: p }: { person: StaffMember }) {
           <p className="text-xs font-medium text-zinc-800">Still to do outside the app:</p>{/* a heading for the outside steps, */}
           <ul className="list-disc space-y-1 pl-5 text-xs text-zinc-600">{/* a list: */}
             <li>Pay their final wages and any leave owed in a Xero pay run (most awards say within 7 days of their last day).</li>{/* final pay, */}
-            <li>Remove them from CLG&apos;s Microsoft 365 and Teams (family teams and channels), and any shared files.</li>{/* Microsoft 365 and Teams, */}
+            <li>Remove them from CLG&apos;s Microsoft 365 (their CLG email and Microsoft account), and any shared files.</li>{/* Microsoft 365 (Teams is used only for session links the app makes, so there are no family teams to leave), */}
             <li>Collect any CLG materials, keys or devices, and change any shared passwords they knew.</li>{/* materials and passwords, */}
             <li>If they were linked to CLG for their Working with Children Check, update that with the screening unit.</li>{/* their check link, */}
             <li>Let their families know who the new tutor is, once matched.</li>{/* families. */}
