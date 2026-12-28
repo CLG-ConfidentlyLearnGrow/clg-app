@@ -74,7 +74,7 @@ The first time you open your dashboard, a short **app tour** shows the main part
 
 ## Your profile: checks, subjects and hours
 
-CLG can only match you with students, and show you their sessions, while your child safety checks are confirmed and in date for the student's state.
+CLG can only match you with students, and show you their sessions, while your child safety checks and training are confirmed and in date for the state or territory where each student lives. You do not need the check of the state or territory you live in unless you have students there. Until you have students, **Where you stand** lists South Australia's checks, because CLG is based there.
 
 ### Add or renew a child safety check
 1. In the side menu, choose **Child safety checks**.
