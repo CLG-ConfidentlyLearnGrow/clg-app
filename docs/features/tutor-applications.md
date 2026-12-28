@@ -215,6 +215,32 @@ Scores are personal information, readable only by the owner and
 Operations admins (row level security), kept and deleted with the
 application. Tests: `supabase/tests/employee_applications.test.sql`.
 
+## Applicants living outside Australia (Carla, 28 Dec 2026)
+
+Carla: "The app has an issue for international applications. Please fix
+this." The form required an Australian state and at least one Australian
+working with children check, so someone overseas got stuck.
+
+- **Where they live** now lists the states plus **Outside Australia**,
+  which asks for the country (column `country`; an application has a
+  state or a country, never both). Phone help asks for the country code,
+  and referees can live in any country.
+- Someone overseas may send the application without a check. South
+  Australia lets people overseas apply for the check online, but they must
+  declare an Australian employer and prove their right to enter and work
+  in Australia (or have their identity certified at an Australian embassy)
+  (https://www.sa.gov.au/topics/rights-and-law/rights-and-responsibilities/screening-checks/apply-for-a-screening-check/applicants-living-overseas).
+  So they apply only once CLG offers a role.
+- Approval is unchanged. Someone without the right to work in Australia
+  still cannot be approved, and everyone still needs a verified check
+  before working with students. Employing someone who works from another
+  country can bring in that country's employment, tax and privacy laws as
+  well as Australia's (Fair Work: "Employees working overseas",
+  https://www.fairwork.gov.au/tools-and-resources/library/K600417_Employees-working-overseas),
+  so it needs legal advice before any offer.
+- Migration `20261228800100_applications_from_overseas.sql`; tests
+  `supabase/tests/applications_from_overseas.test.sql`.
+
 ## Not built yet
 
 - An email to admins when a new application arrives (for now, the side

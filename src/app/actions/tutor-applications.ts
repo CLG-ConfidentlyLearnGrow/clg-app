@@ -69,7 +69,8 @@ const applySchema = z.object({
   preferred_name: optional("Preferred name", 100), // preferred name (optional),
   email: z.email("Please enter a valid email address.").trim().toLowerCase().max(254), // email (tidied to lower case),
   phone: needed("Phone", 30, 6), // phone,
-  state: z.enum(STATES, "Please choose the state you live in."), // state,
+  state: z.enum([...STATES, "OS"], "Please choose the state you live in, or Outside Australia."), // state, or OS for outside Australia,
+  country: optional("Country", 100), // the country (needed for outside Australia, checked below),
   suburb: needed("Suburb or town", 100), // suburb or town,
   right_to_work: z.enum(["yes", "no"], "Please say whether you have the right to work in Australia."), // right to work (yes or no),
   employment_type: z.enum(EMPLOYMENT_TYPES, "Please choose casual, part-time or full-time."), // the type of work wanted,
@@ -142,6 +143,8 @@ export async function submitTutorApplication(_prev: FormState, formData: FormDat
   const answers = (schema: z.ZodObject) => Object.fromEntries(Object.keys(schema.shape).map((k) => [k, text(k)])); // Gathers one set of rules' answers from the form.
   const parsed = applySchema.safeParse(answers(applySchema)); // Checks everyone's answers against the rules.
   if (!parsed.success) return { error: parsed.error.issues[0].message }; // Shows the first rule that failed.
+  const overseas = parsed.data.state === "OS"; // Whether they live outside Australia (Carla, 28 Dec 2026).
+  if (overseas && parsed.data.country.length < 2) return { error: "Please enter the country you live in." }; // Overseas, but no country: asks for it.
   if (parsed.data.family_conflict === "true" && parsed.data.family_conflict_note.length < 2) return { error: "Please tell us who in your family is a CLG student or family." }; // Yes, but not who: asks.
   let tutorAnswers = {}; // The tutoring answers (none unless tutoring is ticked).
   let teachingSubjects: z.infer<typeof subjectSchema>[] = []; // The subjects they can tutor (none unless tutoring is ticked).
@@ -186,8 +189,8 @@ export async function submitTutorApplication(_prev: FormState, formData: FormDat
     if (expiry !== "" && !z.iso.date().safeParse(expiry).success) return { error: "Please check the expiry date of each check." }; // not a real date: asks again.
     childChecks.push({ kind, answer: answer as ChildCheckAnswer["answer"], number, expiry }); // Keeps it.
   } // End of the checks.
-  if (childChecks.length === 0) return { error: "Please choose a working with children check you have, or the one you have applied or are applying for." }; // None chosen: asks for one.
-  const firstCheck = childChecks.find((c) => c.answer === "held") ?? childChecks[0]; // The first check they hold (or, if none, the first they are applying for), for the short summary.
+  if (childChecks.length === 0 && !overseas) return { error: "Please choose a working with children check you have, or the one you have applied or are applying for." }; // None chosen: asks for one.
+  const firstCheck = childChecks.find((c) => c.answer === "held") ?? childChecks[0] ?? null; // The first check they hold (or, if none, the first they are applying for), for the short summary (none for someone overseas with no check yet).
 
   // The CV (optional): a real PDF, not too big.
   const cv = formData.get("cv"); // The chosen file, if any.
@@ -212,16 +215,18 @@ export async function submitTutorApplication(_prev: FormState, formData: FormDat
   const { error } = await supabase.rpc("tutor_application_submit", { // Saves the application:
     p: { // the answers:
       ...v, // everyone's answers checked above,
+      state: overseas ? "" : v.state, // the state (blank for someone overseas),
+      country: overseas ? v.country : "", // and the country (only for someone overseas),
       ...tutorAnswers, // the tutoring answers (if tutoring was ticked),
       ...adminAnswers, // the admin answers (if admin was ticked),
       roles, // the roles applied for,
       teaching_subjects: teachingSubjects, // the subjects and year ranges (tutors),
       admin_areas: adminAreas, // the admin areas of interest (admin),
       child_checks: childChecks, // each state's check they hold or are applying for,
-      wwcc_status: firstCheck.answer === "held" ? "held" : "applied", // the short summary: holds a check, or has applied,
-      wwcc_number: firstCheck.number, // that check's number (blank if not given),
-      wwcc_state: CHILD_CHECK_STATE[firstCheck.kind], // its state,
-      wwcc_expiry: firstCheck.expiry, // and its expiry (blank if not given),
+      wwcc_status: !firstCheck ? "not_yet" : firstCheck.answer === "held" ? "held" : "applied", // the short summary: holds a check, has applied, or not yet,
+      wwcc_number: firstCheck?.number ?? "", // that check's number (blank if not given),
+      wwcc_state: firstCheck ? CHILD_CHECK_STATE[firstCheck.kind] : "", // its state (blank if none),
+      wwcc_expiry: firstCheck?.expiry ?? "", // and its expiry (blank if not given),
       right_to_work: v.right_to_work === "yes", // right to work as yes or no,
       weekly_hours: v.weekly_hours === "" ? "" : String(v.weekly_hours), // hours a week as text (blank if not given),
       referees: refs.map((r) => (r.success ? r.data : null)), // the two referees,

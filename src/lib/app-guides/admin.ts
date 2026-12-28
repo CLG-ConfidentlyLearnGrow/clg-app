@@ -472,6 +472,8 @@ People apply for tutoring, admin work, or both on the public page **app.clgtutor
 5. Phone or video call each referee using **Referee questions** (choose **Show**). Record each **Referee checked on** date and what was said, then choose **Save screening record**.
 6. **Working with children checks** lists each state's check they said they have or are applying for (each state's check has its own name, for example the Queensland blue card). Tutors and admin staff both need one for each state whose children they work with or can see the records of. Verify each one they hold with that state's screening unit and record **Working with children check verified on**.
 
+People who live outside Australia choose **Outside Australia** and give their country, and may apply before they have a working with children check. They still need the right to work in Australia to be approved, and a verified check before they work with students. In South Australia, someone overseas can only apply for the check once they name an Australian employer, so only tell them to name CLG once you have decided to offer them a role.
+
 Tip: Set the status to **Withdrawn** if they pull out or stop replying. It is deleted 12 months later.
 
 ### Approve an application
