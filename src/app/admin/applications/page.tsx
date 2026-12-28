@@ -46,7 +46,8 @@ type Application = ScreeningRecord & {
   last_name: string; // last name,
   email: string; // email,
   phone: string; // phone,
-  state: AuState; // state,
+  state: AuState | null; // state (empty for someone overseas),
+  country: string | null; // country (only for someone overseas),
   suburb: string; // suburb or town,
   teach_mode: keyof typeof TEACH_MODE_NAMES | null; // in-person, online or both (tutors),
   employment_type: keyof typeof EMPLOYMENT_TYPE_NAMES | null; // casual, part-time or full-time (empty on older applications),
@@ -149,7 +150,7 @@ export default async function TutorApplicationsPage({ searchParams }: PageProps<
                 {app.preferred_name && <Answer label="Preferred name">{app.preferred_name}</Answer>}{/* preferred name (if given), */}
                 <Answer label="Email"><a href={`mailto:${app.email}`} className="text-teal-700 underline">{app.email}</a></Answer>{/* email (tap to write), */}
                 <Answer label="Phone"><a href={`tel:${app.phone.replace(/\s/g, "")}`} className="text-teal-700 underline">{app.phone}</a></Answer>{/* phone (tap to call), */}
-                <Answer label="Lives in">{app.suburb}, {STATE_NAMES[app.state]}</Answer>{/* where they live, */}
+                <Answer label="Lives in">{app.suburb}, {app.state ? STATE_NAMES[app.state] : `${app.country} (outside Australia)`}</Answer>{/* where they live, */}
                 <Answer label="Right to work in Australia">{app.right_to_work ? "Yes" : "No"}</Answer>{/* right to work, */}
                 <Answer label="Hours a week">{app.weekly_hours ? `${app.weekly_hours} hr` : "Not given"}</Answer>{/* hours a week, */}
                 <Answer label="Earliest start">{app.start_date ? shortDate(app.start_date) : "Not given"}</Answer>{/* start date, */}
@@ -267,11 +268,11 @@ export default async function TutorApplicationsPage({ searchParams }: PageProps<
   // The queue.
   const { data } = await supabase // Reads the applications:
     .from("tutor_applications") // from the applications table,
-    .select("id, created_at, roles, first_name, last_name, state, subjects, status, interview_on, referee_1_checked_on, referee_2_checked_on") // with what the list needs,
+    .select("id, created_at, roles, first_name, last_name, state, country, subjects, status, interview_on, referee_1_checked_on, referee_2_checked_on") // with what the list needs,
     .in("status", filter.statuses) // in the chosen statuses,
     .order("created_at", { ascending: false }) // newest first,
     .limit(200); // at most 200.
-  const apps = (data ?? []) as Pick<Application, "id" | "created_at" | "roles" | "first_name" | "last_name" | "state" | "subjects" | "status" | "interview_on" | "referee_1_checked_on" | "referee_2_checked_on">[]; // The applications listed.
+  const apps = (data ?? []) as Pick<Application, "id" | "created_at" | "roles" | "first_name" | "last_name" | "state" | "country" | "subjects" | "status" | "interview_on" | "referee_1_checked_on" | "referee_2_checked_on">[]; // The applications listed.
 
   return ( // Shows:
     <DashboardFrame role="admin" roles={viewer.roles} current="applications">{/* the dashboard frame, */}
@@ -291,13 +292,13 @@ export default async function TutorApplicationsPage({ searchParams }: PageProps<
         {apps.length === 0 ? ( // None:
           <Empty>No applications here.</Empty> // says so.
         ) : ( // Otherwise:
-          <Table headings={["Sent", "Name", "Role", "State", "Subjects", "Status", "Checks", ""]}>{/* a table: */}
+          <Table headings={["Sent", "Name", "Role", "Lives in", "Subjects", "Status", "Checks", ""]}>{/* a table: */}
             {apps.map((a) => ( // for each application:
               <tr key={a.id}>{/* a row: */}
                 <td className="whitespace-nowrap">{shortDate(a.created_at)}</td>{/* when it was sent, */}
                 <td>{a.first_name} {a.last_name}</td>{/* their name, */}
                 <td className="whitespace-nowrap">{(a.roles?.length ? a.roles : ["tutor" as ApplyRole]).map((r) => APPLY_ROLE_NAMES[r]).join(", ")}</td>{/* the roles, */}
-                <td>{a.state}</td>{/* their state, */}
+                <td>{a.state ?? a.country}</td>{/* their state (or country, if overseas), */}
                 <td><p className="line-clamp-2">{a.subjects ?? "Admin only"}</p></td>{/* the start of their subjects, */}
                 <td className="whitespace-nowrap">{APPLICATION_STATUS_NAMES[a.status as ApplicationStatus]}</td>{/* where it's up to, */}
                 <td className="whitespace-nowrap text-xs text-zinc-600">{[a.interview_on && "Interview", a.referee_1_checked_on && "Ref 1", a.referee_2_checked_on && "Ref 2"].filter(Boolean).join(", ") || "None yet"}</td>{/* screening steps done, */}

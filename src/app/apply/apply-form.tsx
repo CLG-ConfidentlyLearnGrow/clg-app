@@ -8,10 +8,9 @@
 
 import { useState, useTransition, type FormEvent } from "react"; // React's memory, busy-state and form event helpers.
 import { submitTutorApplication } from "@/app/actions/tutor-applications"; // The server action that saves the application.
-import { StateSelect } from "@/components/state-select"; // A list to pick the state.
 import { BusyButton, Field, FormMessage, Select, SubHeading, TextArea, TextLink } from "@/components/ui"; // The button that shows a spinner while busy, form boxes, headings, messages and links.
 import { SUBJECT_SUGGESTIONS, YEAR_LEVELS } from "@/lib/students"; // The app's own subject list and the year levels in order.
-import { CHECK_NAMES } from "@/lib/checks"; // The name of each state's check.
+import { CHECK_NAMES, STATES, STATE_NAMES } from "@/lib/checks"; // The name of each state's check, and the Australian states and their names.
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
 import {
   FIRST_AID_STATUSES, // The first aid answers.
@@ -43,6 +42,8 @@ export function ApplyForm({ started }: { started: string }) {
   const [roles, setRoles] = useState<string[]>([]); // The roles ticked (tutoring, admin, or both), to show each role's questions.
   const [teachMode, setTeachMode] = useState(""); // How they would tutor, to show the transport question for in-person tutoring.
   const [family, setFamily] = useState(""); // The family question's answer, to show the "who" box for yes.
+  const [where, setWhere] = useState("SA"); // The state they live in, or "OS" for outside Australia (to ask for the country).
+  const overseas = where === "OS"; // Whether they live outside Australia (Carla, 28 Dec 2026).
   const [subjects, setSubjects] = useState<TeachingSubject[]>([{ subject: "", from_level: "", to_level: "" }]); // The subjects they can tutor (one empty row to start).
   const tutor = roles.includes("tutor"); // Whether they ticked tutoring.
   const admin = roles.includes("admin"); // Whether they ticked admin.
@@ -105,12 +106,17 @@ export function ApplyForm({ started }: { started: string }) {
         <Field label="Last name" name="last_name" autoComplete="family-name" required maxLength={100} />{/* last name, */}
         <Field label="Preferred name (optional)" name="preferred_name" autoComplete="nickname" maxLength={100} hint="The name you like to be called, if different." />{/* preferred name, */}
         <Field label="Email" name="email" type="email" autoComplete="email" required maxLength={254} />{/* email, */}
-        <Field label="Phone" name="phone" type="tel" autoComplete="tel" required minLength={6} maxLength={30} />{/* phone, */}
-        <StateSelect label="State you live in" />{/* state, */}
-        <Field label="Suburb or town" name="suburb" autoComplete="address-level2" required maxLength={100} />{/* suburb or town. */}
+        <Field label="Phone" name="phone" type="tel" autoComplete="tel" required minLength={6} maxLength={30} hint={overseas ? "Include your country code, for example +44." : undefined} />{/* phone (with the country code from overseas), */}
+        <Select label="Where you live" name="state" required value={where} onChange={(e) => setWhere(e.target.value)}>{/* the state, or outside Australia: */}
+          {STATES.map((st) => <option key={st} value={st}>{STATE_NAMES[st]}</option>)}{/* each Australian state, */}
+          <option value="OS">Outside Australia</option>{/* or overseas. */}
+        </Select>{/* End of the list. */}
+        {overseas && <Field label="Country" name="country" autoComplete="country-name" required minLength={2} maxLength={100} />}{/* the country, for people overseas, */}
+        <Field label={overseas ? "City or town" : "Suburb or town"} name="suburb" autoComplete="address-level2" required maxLength={100} />{/* suburb, town or city. */}
       </div>{/* End of the columns. */}
       <fieldset className="space-y-1">{/* Right to work: */}
         <legend className="text-sm font-medium text-zinc-800">Do you have the right to work in Australia?</legend>{/* the question, */}
+        {overseas && <p className="text-xs text-zinc-500">For example, you do if you are an Australian citizen or permanent resident, or hold a visa that lets you work for an Australian employer. CLG employs staff under Australian law.</p>}{/* help for people overseas, */}
         <div className="flex gap-6 text-sm">{/* two choices side by side: */}
           <label className="flex items-center gap-2"><input type="radio" name="right_to_work" value="yes" required /> Yes</label>{/* yes, */}
           <label className="flex items-center gap-2"><input type="radio" name="right_to_work" value="no" /> No</label>{/* no. */}
@@ -233,6 +239,7 @@ export function ApplyForm({ started }: { started: string }) {
       </p>{/* End of the note. */}
       <fieldset className="space-y-3">{/* The working with children checks, one per state: */}
         <legend className="text-sm font-medium">Working with children checks</legend>{/* its heading, */}
+        {overseas && <p className="rounded-xl bg-zinc-50 p-3 text-sm text-zinc-700">You live outside Australia, so you may not have one of these yet. You can leave them all as &quot;I do not have this&quot;. If you are offered a role, CLG will tell you which check to apply for. You will need it, verified, before you work with any students.</p>}{/* a note for people overseas, */}
         <p className="text-sm text-zinc-600">Each state has its own check, with its own name. For each check you already have, choose &quot;I have this&quot;. If you do not have any, choose &quot;I have applied or am applying for this&quot; for the state you live in. Leave the rest as &quot;I do not have this&quot;.</p>{/* what to do, */}
         {CHILD_CHECK_KINDS.map((kind) => ( // each state's check:
           <div key={kind} className="rounded-xl border border-zinc-200 p-3">{/* a bordered box: */}
@@ -262,7 +269,7 @@ export function ApplyForm({ started }: { started: string }) {
 
       <SubHeading>Two referees</SubHeading>{/* The referees part: */}
       <p className="text-sm text-zinc-600">{/* a note: */}
-        At least one should be a recent supervisor or manager. Ideally, one has seen you work with children or young people. Please do not use family members.{/* who makes a good referee. */}
+        At least one should be a recent supervisor or manager. Ideally, one has seen you work with children or young people. Please do not use family members. Referees can live in any country.{/* who makes a good referee. */}
       </p>{/* End of the note. */}
       {[1, 2].map((n) => ( // For each of the two referees:
         <fieldset key={n} className="space-y-3 rounded-xl border border-zinc-200 p-4">{/* a bordered group: */}
