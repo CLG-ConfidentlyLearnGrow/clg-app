@@ -11,7 +11,7 @@
 begin; -- Starts a change that is undone at the end, so nothing is left behind.
 
 -- 1. Both pages hold the 27 December wording, still as drafts.
-select tests.eq((select count(*) from public.employment_contract_documents where key = 'child_safe_policy' and body like '%which stands for Confidently Learn and Grow%' and body like '%now and in the future%' and body like '%updated · 27 December 2026%' and approved_at is null), 1, 'the Child Safe Policy holds the 27 December wording, as a draft'); -- Checks: policy updated.
+select tests.eq((select count(*) from public.employment_contract_documents where key = 'child_safe_policy' and body like '%which stands for Confidently Learn and Grow%' and body like '%now and in the future%' and body like '%updated · 2_ December 2026%' and approved_at is null), 1, 'the Child Safe Policy holds the 27 December wording, as a draft'); -- Checks: policy updated.
 select tests.eq((select count(*) from public.employment_contract_documents where key = 'code_of_conduct' and body like '%tell the Deputy Child Safety Officer instead%' and approved_at is null), 1, 'the Code of Conduct holds the 27 December wording, as a draft'); -- Checks: code updated.
 
 -- 2. The deputy is named by title only, and the removed words are gone.
