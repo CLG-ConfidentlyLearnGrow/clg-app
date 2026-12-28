@@ -73,7 +73,7 @@ export async function PaySection({
   const length = Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1; // How many days the period has.
 
   const [roles, pay, lines, problems, settings, emails, waitingHours, recentWork, ratesDue, levels] = await Promise.all([ // Reads ten things at once:
-    supabase.from("account_roles").select("account_id, role, account:accounts(full_name)").in("role", ["tutor", "admin"]), // every tutor and admin with their name,
+    supabase.from("account_roles").select("account_id, role, account:accounts!account_roles_account_id_fkey(full_name)").in("role", ["tutor", "admin"]), // every tutor and admin with their name (the link is named because account_roles links to accounts twice, through account_id and granted_by, and an unnamed link is refused),
     supabase.from("billing_staff_pay").select("*"), // everyone's pay details,
     supabase.from("billing_pay_lines").select("*").gte("work_date", start).lte("work_date", end).order("work_date"), // the pay lines in this period, by day,
     supabase.from("billing_pay_problems").select("*").gte("work_date", start).lte("work_date", end), // sessions waiting on a pay rate,
@@ -174,12 +174,12 @@ export async function PaySection({
         </Card> // End of the reminder.
       )}{/* End of that part. */}
       {(waitingHours.data ?? []).length > 0 && ( // if hours are waiting:
-        <Card title="Hours waiting for approval" description="Tutoring work and office admin logged by staff on their My Pay page, and guaranteed hours top-ups added by the app. Approved hours are paid in the next send to Xero.">{/* a card explaining them: */}
+        <Card title="Hours waiting for approval" description="Tutoring work and office admin logged by staff on their My Pay page, plus hours the app adds by itself: paid training modules a person has finished, and guaranteed hours top-ups. Nobody submits a report for the ones the app adds. Approved hours are paid in the next send to Xero.">{/* a card explaining them: */}
           <div className="space-y-4">{/* a block with space between parts: */}
             {(waitingHours.data ?? []).map((h) => ( // for each log:
               <div key={h.id} className="rounded-xl border border-zinc-200 p-4 text-sm">{/* a bordered box: */}
                 <p className="mb-3">{/* a line: */}
-                  <strong>{staff.get(h.account_id) ?? "Staff"}</strong>, {plainDate(h.work_date)}:{" "}{/* who and the day, */}
+                  <strong>{staff.get(h.account_id) ?? "A person who no longer holds a tutor or admin role"}</strong>, {plainDate(h.work_date)}:{" "}{/* who and the day, */}
                   {h.source === "guaranteed" ? "Guaranteed hours top-up" : h.source === "training" ? `Training (${h.work_type === "tutoring" ? "tutor rate" : "admin rate"})` : (workCategoryLabel(h.work_category) ?? (h.work_type === "tutoring" ? "Tutoring work" : "Office admin"))},{" "}{/* the kind of hours, */}
                   {hours(h.minutes)}. {h.note}{/* how long, and the description, */}
                   {h.logged_late && <span className="ml-1 text-xs text-amber-800">(logged late)</span>}{/* marked if logged late. */}
