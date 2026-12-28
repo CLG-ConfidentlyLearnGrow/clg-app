@@ -77,11 +77,11 @@ Where: **Sessions** in the side menu.
 const RUNNING = `
 ## Tutors, checks and applications
 
-Confirm each tutor's child safety checks against the official record. Review tutor applications, record interviews and referee checks, then approve or decline.
+Confirm each tutor's child safety checks against the official record. Review job applications, score interviews, record referee checks, then approve or decline.
 
 Why: A tutor is only matched with students, and only sees sessions, while their checks are confirmed and in date. Careful screening is a core part of being a child safe organisation.
 
-Where: **Tutors and checks** and **Tutor applications** in the side menu.
+Where: **Tutors and checks** and **Job applications** in the side menu.
 
 ## Progress and curriculum
 

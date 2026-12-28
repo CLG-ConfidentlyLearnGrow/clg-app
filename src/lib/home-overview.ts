@@ -38,7 +38,7 @@ const MEANING: Record<string, string> = { // menu item id -> what its number cou
   help: "Help chats waiting for a reply from CLG.", // Help chats (admin help desk).
   reports: "New reports to read.", // Reports (owner).
   problems: "New app issues reported.", // App issues (owner and reviewers).
-  applications: "New tutor applications.", // Tutor applications (Owner and Operations).
+  applications: "New job applications.", // Tutor applications (Owner and Operations).
   "check-ins": "Check-in answers to follow up.", // Check-ins (Owner and Operations).
   lateness: "Tutor late starts to review.", // Tutor lateness (Owner and Operations).
   probation: "Staff probation reviews due.", // Staff probation (owner).
