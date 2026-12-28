@@ -8,6 +8,7 @@ import { Card, Empty, Page, Select, Table, TextArea, TextLink } from "@/componen
 import { requireViewer } from "@/lib/auth"; // Makes sure someone is signed in.
 import { PRIVACY_REQUEST_KINDS, REQUEST_STATUS_LABELS, plainDate, requestKindLabel } from "@/lib/privacy"; // Request kinds and statuses, dates in words, and request names.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { EXPORT_PARTS } from "@/lib/data-export"; // The parts a person can tick in "Download your information".
 
 // "Your privacy": everyone's own privacy controls. Download your
 // information, ask CLG to fix, delete or stop using it, complain, and turn
@@ -71,22 +72,61 @@ export default async function MyPrivacyPage() {
       .map((l) => l.student) // (each child)
       .filter((s): s is { id: string; full_name: string } => Boolean(s)), // leaving out missing ones.
   ]; // End of the list.
+  const children = people.filter((p) => !((own.data ?? []) as { id: string }[]).some((o) => o.id === p.id)); // The children they look after (their own learner profile is part of "Me").
 
   return ( // Shows:
     <Page // a page:
       title="Your privacy" // titled "Your privacy",
       intro="See what CLG holds about you and your children, ask for changes, and choose what we send you. CLG replies to every request within 28 days." // with a short explanation.
     >{/* (end of the page's settings) */}
-      <Card title="Download your information" description="One file with your account, your children's records, sessions, progress notes and consents you can see in the app.">{/* A card for downloading: */}
-        <a // a link styled as a button:
-          href="/my-privacy/download" // to the download,
-          className="inline-block rounded-full bg-teal-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-teal-900 hover:font-bold" // (the button style).
-        >{/* (end of the link's settings) */}
-          Download (JSON file){/* "Download (JSON file)". */}
-        </a>{/* End of the link. */}
+      <Card title="Download your information" description="Tick the parts you want and who they are about. You get one .zip file with an easy-to-read page, the same information as a data file, and any documents.">{/* A card for downloading: */}
+        <form method="get" action="/my-privacy/download" className="space-y-4">{/* a form that asks for the download with the ticks chosen: */}
+          <input type="hidden" name="chosen" value="1" />{/* (tells the download that the ticks were sent) */}
+          <fieldset>{/* A group of tick boxes for the parts: */}
+            <legend className="text-sm font-medium">What to include</legend>{/* its heading, */}
+            <ul className="mt-2 space-y-2">{/* a list: */}
+              {EXPORT_PARTS.map((part) => ( // for each part:
+                <li key={part.id}>{/* a list item: */}
+                  <label className="flex items-start gap-2 text-sm">{/* a line holding: */}
+                    <input type="checkbox" name="part" value={part.id} defaultChecked className="mt-1" />{/* a tick box, ticked to start with, */}
+                    <span>{/* and its words: */}
+                      {part.label}{/* the part's name, */}
+                      <span className="block text-xs text-zinc-500">{part.hint}</span>{/* with a small grey hint. */}
+                    </span>{/* (end of the words) */}
+                  </label>{/* End of the line. */}
+                </li> // (end of the item)
+              ))}{/* End of the loop. */}
+            </ul>{/* End of the list. */}
+          </fieldset>{/* End of the parts. */}
+          <fieldset>{/* A group of tick boxes for the people: */}
+            <legend className="text-sm font-medium">Who it is about</legend>{/* its heading, */}
+            <ul className="mt-2 space-y-2">{/* a list: */}
+              <li>{/* the person themselves: */}
+                <label className="flex items-center gap-2 text-sm">{/* a line holding: */}
+                  <input type="checkbox" name="person" value={viewer.id} defaultChecked />{/* a tick box, ticked to start with, */}
+                  Me (my own account){/* and "Me". */}
+                </label>{/* End of the line. */}
+              </li>{/* (end of the item) */}
+              {children.map((child) => ( // for each child they look after:
+                <li key={child.id}>{/* a list item: */}
+                  <label className="flex items-center gap-2 text-sm">{/* a line holding: */}
+                    <input type="checkbox" name="person" value={child.id} defaultChecked />{/* a tick box, ticked to start with, */}
+                    {child.full_name}{/* and the child's name. */}
+                  </label>{/* End of the line. */}
+                </li> // (end of the item)
+              ))}{/* End of the loop. */}
+            </ul>{/* End of the list. */}
+          </fieldset>{/* End of the people. */}
+          <button // the download button:
+            type="submit" // sends the form,
+            className="inline-block rounded-full bg-teal-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-teal-900 hover:font-bold" // (the button style).
+          >{/* (end of the button's settings) */}
+            Download (.zip file){/* "Download (.zip file)". */}
+          </button>{/* End of the button. */}
+        </form>{/* End of the form. */}
         <p className="mt-3 text-xs text-zinc-500">{/* A small grey note: */}
-          The file opens in any text editor and can be moved to another service. Keep it somewhere safe: it holds your
-          children&apos;s details.{/* to keep it somewhere safe. */}
+          Open your-information.html in a web browser to read or print it. The data file can be moved to another service.
+          Keep the download somewhere safe: it holds personal details.{/* how to open it, and to keep it safe. */}
         </p>{/* End of the note. */}
       </Card>{/* End of the card. */}
 

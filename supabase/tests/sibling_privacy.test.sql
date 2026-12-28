@@ -185,6 +185,7 @@ select tests.eq((select count(*) from public.list_session_requests() where stude
 select tests.eq((select count(*) from public.list_renewals() where booking_id = any (:'kid_bookings'::uuid[]) or student_name = :'kid_name'), 0, 'Kit''s renewals list leaves out the sibling'); -- checks: renewals list
 select tests.eq((select count(*) from public.billing_my_plan_choices()), 0, 'Kit is not offered the family''s billing'); -- checks: no family billing
 select tests.eq((select count(*) from (select public.my_data_export()::text as x) d where position(:'kid'::text in d.x) > 0 or position(:'kid_name' in d.x) > 0), 0, 'Kit''s data download leaves out the sibling'); -- checks: the download has no sibling id or name
+select tests.eq((select count(*) from (select public.my_chosen_data_export(null, array[:'kid']::uuid[])::text as x) d where position(:'kid'::text in d.x) > 0 or position(:'kid_name' in d.x) > 0), 0, 'Kit''s chosen download leaves out the sibling, even when the sibling is named'); -- checks: the tick-box download has no sibling id or name either
 -- Kit makes a private calendar link, and keeps its secret as kit_token.
 select public.reset_family_calendar_link() as kit_token \gset
 reset role; -- back to the test user (access rules off)
@@ -208,6 +209,7 @@ select tests.eq(coalesce((select public.billing_credit_balance(:'fam')), 0), 0, 
 select tests.fails_with(format($$select public.billing_accept_terms(%L, 'test')$$, :'fam'), 'Only the person who pays', 'Ash cannot accept terms for the whole family'); -- checks: refused, with the plain message
 select tests.fails_with(format($$select public.billing_choose_plan(%L, 'monthly')$$, :'fam'), '', 'Ash cannot choose the plan for the whole family'); -- checks: refused
 select tests.eq((select count(*) from (select public.my_data_export()::text as x) d where position(:'kid'::text in d.x) > 0 or position(:'kid_name' in d.x) > 0), 0, 'Ash''s data download leaves out the sibling'); -- checks: the download has no sibling id or name
+select tests.eq((select count(*) from (select public.my_chosen_data_export(null, array[:'kid']::uuid[])::text as x) d where position(:'kid'::text in d.x) > 0 or position(:'kid_name' in d.x) > 0), 0, 'Ash''s chosen download leaves out the sibling, even when the sibling is named'); -- checks: the tick-box download has no sibling id or name either
 reset role; -- back to the test user
 
 -- ---------------------------------------------------------------------------

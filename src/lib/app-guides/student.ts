@@ -209,7 +209,7 @@ Tip: Only you and CLG's admins can read your chats. Your brothers and sisters ca
 - **Report app issue**: tell CLG if something in the app is not working, with a screenshot if you can.
 
 ### Your privacy
-Choose **Your privacy** to download your information, ask CLG to fix or delete something, or choose whether you get CLG news by email. If you are 18 or over, you can also choose whether CLG may quote what you write in its advertising without your name (off unless you turn it on).
+Choose **Your privacy** to download your information (tick the parts you want, such as session summaries, work you uploaded, documents your tutor uploaded or your study plan, then choose **Download (.zip file)**), ask CLG to fix or delete something, or choose whether you get CLG news by email. If you are 18 or over, you can also choose whether CLG may quote what you write in its advertising without your name (off unless you turn it on).
 
 ### Turn on two-step login (recommended)
 Two-step login adds a second check when you sign in: after your password, you enter a 6-digit code from an app on your phone, so someone who learns your password still cannot get in. It is optional, and we recommend it.
