@@ -653,7 +653,7 @@ const PAY = `
 Open **Billing**, then **Staff pay**.
 
 ### Approve logged hours
-1. **Hours waiting for approval** lists work outside sessions logged by staff (with the kind of work, what they did and what they finished or achieved), training, and guaranteed hours top-ups added by the app.
+1. **Hours waiting for approval** lists work outside sessions logged by staff (with the kind of work, what they did and what they finished or achieved). It also lists hours the app adds by itself, with no report from anyone: paid training modules a person has finished (shown as **Training**), and guaranteed hours top-ups. Each entry starts with the person's name.
 2. Choose **Approve**, or **Decline** with a reason. Approved hours are paid in the next send to Xero. **Work during a no-show or late cancel** is already paid with the session, so approving it only marks the work checked.
 3. **Work outside sessions (last 8 weeks)** lists everything each person logged and what they achieved. Open a person to check their entries.
 
