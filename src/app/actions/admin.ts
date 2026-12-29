@@ -128,7 +128,9 @@ const workStateSchema = z.object({
   work_state: z.union([z.enum(STATES), z.literal("")]), // a state, or blank for none.
 }); // End of the rules.
 
-// The state a tutor works from adds that state's check to what they need.
+// Saves the state a tutor works from. It sets their time zone, quiet hours,
+// public holidays and penalty rates. It no longer adds a check (Carla, 29 Dec 2026):
+// tutors need only the checks of the states where their students live.
 export async function setTutorWorkState(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin(); // Makes sure the person is a full admin.
   const parsed = workStateSchema.safeParse(Object.fromEntries(formData)); // Checks the form against the rules.

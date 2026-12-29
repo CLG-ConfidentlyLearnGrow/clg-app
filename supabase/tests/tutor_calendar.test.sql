@@ -102,9 +102,6 @@ select tests.eq((select count(*) from public.tutor_calendar_links where tutor_id
 -- The tutor's own state sets the time zone (a Victorian tutor sees Melbourne time).
 begin; -- Starts a change that will be undone, so T3 stays as before for later tests.
 update public.tutor_work_settings set work_state = 'VIC' where tutor_id = '00000000-0000-0000-0000-000000000013'; -- Sets T3's work state to Victoria.
-insert into public.tutor_checks (tutor_id, kind, reference, expires_on, verified_at) -- Gives T3 any checks Victoria needs of tutors working there (so their sessions still show):
-select '00000000-0000-0000-0000-000000000013', r.kind, 'REF', current_date + 365, now() -- (each needed check, confirmed, in date for a year)
-from public.check_requirements r where r.state = 'VIC' and r.basis = 'tutor_state'; -- (Victoria's tutor-state checks).
 set local role anon; -- Acts as a calendar app (not signed in), just inside this change.
 select tests.eq((select count(*) from public.calendar_feed(:'tok1') where time_zone = 'Australia/Melbourne'), :t3_in_window, 'feed uses the tutor''s own time zone'); -- Checks: feed uses the tutor's own time zone.
 rollback; -- Undoes the change (T3's work state and checks are as before).
