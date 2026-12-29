@@ -76,7 +76,7 @@ export default function PrivacyPage() {
           </li>{/* (end of point) */}
           <li>{/* Point: */}
             <strong>Tutors and staff:</strong> contact details, child safety checks and their expiry dates, subjects,
-            availability, pay rates and hours. To meet child safety law and pay staff.{/* tutors and staff. */}
+            availability, pay rates and hours, and training records, including how many minutes each paid training module took (only the minutes, recorded while the module is open). To meet child safety law, keep training current and pay staff.{/* tutors and staff. */}
           </li>{/* (end of point) */}
           <li>{/* Point (Carla, 16 Nov 2026): */}
             <strong>People applying to tutor:</strong> contact details, state and suburb, subjects, availability,

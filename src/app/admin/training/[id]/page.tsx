@@ -48,7 +48,7 @@ export default async function AdminTrainingModulePage({ params }: PageProps<"/ad
         <ModuleForm m={m} suggested={(suggested.data as number | null) ?? null} />{/* the details form (showing the worked-out time). */}
       </Card>{/* End of the details card. */}
 
-      <Card title="Assign to someone" description="Give this module to a tutor or staff member with a due date. It goes on their To do list, they are told, and it is paid for its set time when they finish it (even if it is optional). Training they choose to do outside this is only paid if you approved it first.">{/* the assign card: */}
+      <Card title="Assign to someone" description="Give this module to a tutor or staff member with a due date. It goes on their To do list, they are told, and it is paid for the time they really spend when they finish it (even if it is optional). Training they choose to do outside this is only paid if you approved it first.">{/* the assign card: */}
         {m.status !== "published" ? ( // not published yet:
           <Empty>Publish the module first, then you can assign it.</Empty> // says so.
         ) : ( // published:

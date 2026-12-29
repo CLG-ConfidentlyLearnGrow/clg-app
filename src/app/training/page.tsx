@@ -37,7 +37,7 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
   return ( // Shows:
     <DashboardFrame role={role} roles={viewer.roles} current="training">{/* the dashboard tabs and menu, with Training open: */}
       <p className="text-sm text-zinc-600">{/* a short explanation: */}
-        CLG training is paid work time. Compulsory modules, and modules CLG assigns to you, are paid automatically for their set time once you finish them. Other training you choose to do in your own time is only paid if CLG approved it first.{" "}{/* what training is paid, */}
+        CLG training is paid work time. Compulsory modules, and modules CLG assigns to you, are paid for the time you really spend on them once you finish them. The app records this while a module is open, and pauses when you leave the page or do nothing for 5 minutes. Each module shows a guide time. Other training you choose to do in your own time is only paid if CLG approved it first.{" "}{/* what training is paid, */}
         If something has happened and you need to know what to do, go to the{" "}<TextLink href={`/handbook?as=${role}`}>tutor handbook</TextLink>.{/* and where the handbook is. */}
       </p>{/* End of the explanation. */}
       {urgent.data && ( // If there's a pinned handbook page:
@@ -79,7 +79,7 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
           <ul className="divide-y divide-zinc-100">{/* a list: */}
             {setWork.map((w) => ( // for each piece:
               <li key={w.id} className="space-y-2 py-4 first:pt-0 last:pb-0">{/* a row: */}
-                <p className="text-sm"><span className="font-medium">{w.title}</span> · {timeText(w.minutes)}{w.due_on ? ` · due ${plainDate(w.due_on)}` : ""}</p>{/* what it is, how long, and when due, */}
+                <p className="text-sm"><span className="font-medium">{w.title}</span> · about {timeText(w.minutes)}{w.due_on ? ` · due ${plainDate(w.due_on)}` : ""}</p>{/* what it is, how long, and when due, */}
                 {w.details && <p className="whitespace-pre-line text-sm text-zinc-700">{w.details}</p>}{/* the details (keeping line breaks), */}
                 <FinishSetWorkForm id={w.id} />{/* and the "mark done" form. */}
               </li> // End of the row.
@@ -117,7 +117,7 @@ function ModuleList({ modules, role }: { modules: MyModule[]; role: Role }) { //
           <div className="min-w-0 flex-1">{/* the left side: */}
             <Link href={`/training/${m.module_id}?as=${role}`} className="font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 hover:decoration-zinc-700">{m.title}</Link>{/* the name, linking to the module, */}
             <p className="mt-0.5 text-xs text-zinc-600">{/* the details: */}
-              {timeText(m.minutes)}{/* its time, */}
+              About {timeText(m.minutes)}{/* its guide time, */}
               {m.required ? " · Compulsory" : ""}{/* compulsory or not, */}
               {m.holds_matching ? " · Needed before new students" : ""}{/* whether new matches wait for it, */}
               {m.renew_months ? ` · Redo every ${m.renew_months} months` : ""}{/* how often it's redone, */}
