@@ -244,9 +244,9 @@ insert into public.tutor_assignments (tutor_id, student_id, subject) -- Assigns 
 insert into public.tutor_assignments (tutor_id, student_id, subject) -- Assigns tutor T1 to Ada:
   select '00000000-0000-0000-0000-000000000011', id, 'English' from public.students where full_name = 'Ada Learner'; -- (English).
 select tests.eq((select count(*) from public.tutor_check_status where status = 'current'), 4, 'check status view'); -- Checks: check status view.
--- T2 works from Victoria: the Victorian check is needed and missing.
+-- T2 works from Victoria. Their own state adds no check (Carla, 29 Dec 2026): only their students' states do.
 update public.tutor_work_settings set work_state = 'VIC' where tutor_id = '00000000-0000-0000-0000-000000000012'; -- Tutor T2 works in Victoria.
-select tests.eq((select count(*) from public.tutor_check_status where tutor_id = '00000000-0000-0000-0000-000000000012' and status = 'missing'), 1, 'T2 VIC check missing (police check not required)'); -- Checks: T2 VIC check missing (police check not required).
+select tests.eq((select count(*) from public.tutor_check_status where tutor_id = '00000000-0000-0000-0000-000000000012' and kind = 'wwc_vic'), 0, 'T2 home state adds no missing check'); -- Checks: no Victorian check is asked for just because T2 lives there (with no students yet, South Australia's checks are asked for instead).
 -- State matching: T1 holds SA checks only, so cannot take a Victorian student.
 update public.parent_student_links set verified_at = now(); -- Confirms all parent links.
 select tests.fails($$insert into public.tutor_assignments (tutor_id, student_id, subject) -- Checks an SA-only tutor can't teach a Victorian student:
@@ -364,20 +364,20 @@ select tests.eq((select count(*) from public.accounts where id = '00000000-0000-
 reset role; -- Goes back to the all-powerful test user (access rules off).
 select tests.claims(null); -- Signs out, so no one is signed in.
 
--- A tutor working from another state also needs that state's check.
+-- A tutor working from another state needs only their students' state checks (Carla, 29 Dec 2026).
 update public.tutor_checks set expires_on = current_date + 365 -- Renews it:
   where tutor_id = '00000000-0000-0000-0000-000000000011' and kind = 'wwcc_sa'; -- (for tutor T1).
 update public.tutor_work_settings set work_state = 'VIC' where tutor_id = '00000000-0000-0000-0000-000000000011'; -- Tutor T1 now works in Victoria.
 select tests.claims('00000000-0000-0000-0000-000000000011', 'aal2'); -- Signs in as test account ...11 with two-step sign-in.
 set role authenticated; -- Acts as a signed-in user, so the access rules apply.
-select tests.eq((select count(*) from public.students), 0, 'interstate tutor needs own state check too'); -- Checks: interstate tutor needs own state check too.
+select tests.eq((select count(*) from public.students), 2, 'interstate tutor needs no own state check'); -- Checks: an interstate tutor still sees their SA students without a Victorian check.
 reset role; -- Goes back to the all-powerful test user (access rules off).
 select tests.claims(null); -- Signs out, so no one is signed in.
-insert into public.tutor_checks (tutor_id, kind, reference, expires_on, verified_at) values -- Adds a confirmed Victorian WWC for tutor T1:
+insert into public.tutor_checks (tutor_id, kind, reference, expires_on, verified_at) values -- Adds a confirmed Victorian WWC for tutor T1 (later tests use it):
   ('00000000-0000-0000-0000-000000000011', 'wwc_vic', 'VIC-1', current_date + 365, now()); -- (for a year).
 select tests.claims('00000000-0000-0000-0000-000000000011', 'aal2'); -- Signs in as test account ...11 with two-step sign-in.
 set role authenticated; -- Acts as a signed-in user, so the access rules apply.
-select tests.eq((select count(*) from public.students), 2, 'access back once both checks held'); -- Checks: access back once both checks held.
+select tests.eq((select count(*) from public.students), 2, 'access unchanged with an extra check'); -- Checks: holding an extra Victorian check changes nothing.
 reset role; -- Goes back to the all-powerful test user (access rules off).
 select tests.claims(null); -- Signs out, so no one is signed in.
 

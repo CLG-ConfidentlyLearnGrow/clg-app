@@ -455,7 +455,7 @@ Open **Tutors and checks** in the side menu.
 Under **Record a check**, choose the tutor and check, enter the number, dates and state, and save.
 
 ### See tutors' states, subjects and work state
-**States each tutor is cleared for**, **What each tutor teaches** and **Tutor work state** show each tutor's details. Tutors add their own subjects in their dashboard.
+**States each tutor is cleared for**, **What each tutor teaches** and **Tutor work state** show each tutor's details. Tutors add their own subjects in their dashboard. A tutor's work state sets their time zone, quiet hours, public holidays and penalty rates. It does not add a check: tutors need only the checks and training of the states and territories where their students live.
 
 ### When a tutor finishes with CLG
 Use **Tutor finished with CLG** to end their matches. Then move their students to a new tutor with **Change tutor on booked sessions** in Sessions.
