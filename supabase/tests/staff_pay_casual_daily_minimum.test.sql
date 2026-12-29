@@ -1,5 +1,5 @@
 -- Summary: tests the casual 2-hour daily minimum that the tutor helps to
--- meet (29 Dec 2026; migration 20261229400100_casual_daily_minimum_warnings.sql).
+-- meet (29 Dec 2026; migration 20261229800100_casual_daily_minimum_warnings.sql).
 -- Runs after scheduling.test.sql and billing_pay.test.sql and reuses their
 -- people: tutor T3 (...13), Sam Three, tutor T1 (...11) and the owner admin
 -- (...a0). Everything is rolled back.
@@ -8,6 +8,7 @@
 --   * a day with only logged work (no lesson or admin) is not topped up;
 --   * a short day warns the tutor and the owner once, and not again;
 --   * work logged but not yet approved counts, so no warning is sent;
+--   * paid training not yet an hours entry counts too;
 --   * a tutor cannot run the check;
 --   * the casual contract draft says 2 hours each day, and the published
 --     version is left as it is.
@@ -17,8 +18,8 @@
 -- Starts a transaction so nothing here is kept.
 begin; -- (nothing is kept)
 -- Runs the change twice (checks it can run more than once).
-\ir ../migrations/20261229400100_casual_daily_minimum_warnings.sql
-\ir ../migrations/20261229400100_casual_daily_minimum_warnings.sql
+\ir ../migrations/20261229800100_casual_daily_minimum_warnings.sql
+\ir ../migrations/20261229800100_casual_daily_minimum_warnings.sql
 
 -- Acts as the database itself, to set up.
 select tests.claims(null); -- signs out, so the test user acts as the database
@@ -61,11 +62,18 @@ select tests.done_session('2026-10-15'); -- the lesson
 insert into public.billing_hour_logs (account_id, work_date, minutes, note, work_type, work_category, achieved) -- the logged hours, waiting for approval:
 values ('00000000-0000-0000-0000-000000000013', '2026-10-15', 45, 'Planned next two lessons', 'tutoring', 'preparation', 'Two lesson plans'); -- 45 minutes of preparation
 
+-- Friday 16 Oct: a 1-hour lesson, and a 45-minute paid training module finished that day that is not an hours entry yet (its time is still waiting to be checked).
+select tests.done_session('2026-10-16'); -- the lesson
+insert into public.training_modules (id, title, audience, required, minutes, status) values ('20000000-0000-0000-0000-0000000000d1', 'Daily minimum test module', 'tutor', true, 45, 'published') -- a 45-minute module,
+  on conflict (id) do nothing; -- (if already there)
+insert into public.training_completions (id, account_id, module_id, module_version, module_title, audience, minutes, paid, counts_toward_certified, completed_at, completed_on, certificate_no) values -- T3 finished it:
+  ('30000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-000000000013', '20000000-0000-0000-0000-0000000000d1', 1, 'Daily minimum test module', 'tutor', 45, true, true, timestamptz '2026-10-16 10:00 Australia/Adelaide', '2026-10-16', 'T-D1'); -- on Friday morning, paid
+
 -- The owner works out pay the way the morning job does: summary time first, then session pay.
 select tests.claims('00000000-0000-0000-0000-0000000000a0', 'aal2'); -- Signs in as the owner with two-step sign-in.
 set local role authenticated; -- With the access rules on.
-select public.billing_build_summary_pay('2026-10-12', '2026-10-15'); -- adds the summary time
-select public.billing_build_pay('2026-10-12', '2026-10-15'); -- works out session pay and top-ups
+select public.billing_build_summary_pay('2026-10-12', '2026-10-16'); -- adds the summary time
+select public.billing_build_pay('2026-10-12', '2026-10-16'); -- works out session pay and top-ups
 reset role; -- Back to the test user.
 
 select tests.eq(tests.t3_pay('summary', '2026-10-12'), 15::bigint, 'Mon: 15 minutes summary time'); -- Checks the summary time.
@@ -82,12 +90,13 @@ reset role; -- Back to the test user.
 -- The owner runs the check for the week up to Thursday.
 select tests.claims('00000000-0000-0000-0000-0000000000a0', 'aal2'); -- Signs in as the owner.
 set local role authenticated; -- With the access rules on.
-select tests.eq(public.billing_warn_short_casual_days('2026-10-15'), 1, 'one short day warned about (Monday)'); -- Checks: only Monday is short.
-select tests.eq(public.billing_warn_short_casual_days('2026-10-15'), 0, 'not warned twice'); -- Checks: running again warns nobody.
+select tests.eq(public.billing_warn_short_casual_days('2026-10-16'), 1, 'one short day warned about (Monday)'); -- Checks: only Monday is short.
+select tests.eq(public.billing_warn_short_casual_days('2026-10-16'), 0, 'not warned twice'); -- Checks: running again warns nobody.
 reset role; -- Back to the test user.
 
 select tests.eq((select worked_minutes from public.billing_short_day_warnings where account_id = '00000000-0000-0000-0000-000000000013' and work_date = '2026-10-12'), 75, 'Monday: 1 hr 15 min recorded'); -- Checks the minutes noted.
 select tests.eq((select count(*) from public.billing_short_day_warnings where account_id = '00000000-0000-0000-0000-000000000013' and work_date = '2026-10-15'), 0::bigint, 'Thursday: logged hours waiting for approval count'); -- Checks Thursday was not warned.
+select tests.eq((select count(*) from public.billing_short_day_warnings where account_id = '00000000-0000-0000-0000-000000000013' and work_date = '2026-10-16'), 0::bigint, 'Friday: training still waiting to become an hours entry counts'); -- Checks Friday was not warned.
 select tests.eq((select count(*) from public.session_notices where account_id = '00000000-0000-0000-0000-000000000013' and title = 'Less than 2 hours recorded for Monday 12 October' and body like '%1 hr 15 min of paid work recorded%' and body like '%Log hours%'), 1::bigint, 'the tutor is told what to do'); -- Checks the tutor's notice.
 select tests.eq((select count(*) from public.session_notices where account_id = '00000000-0000-0000-0000-0000000000a0' and title like '%less than 2 hours recorded for Monday 12 October' and body like '%tops it up%'), 1::bigint, 'the owner is told, with the top-up on'); -- Checks the owner's alert.
 select tests.eq((select count(*) from public.session_notices where account_id = '00000000-0000-0000-0000-000000000011' and title like '%2 hours recorded%'), 0::bigint, 'another tutor is not told'); -- Checks T1 got nothing.

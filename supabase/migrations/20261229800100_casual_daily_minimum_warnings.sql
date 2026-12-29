@@ -30,7 +30,8 @@
 --
 -- Reads scheduling only through pay lines; writes only billing tables and
 -- the contract templates (whose module this change also belongs to).
--- Safe to run more than once. Run after 20261229100100_no_home_state_check.sql.
+-- Safe to run more than once. Run after 20261229100100_no_home_state_check.sql
+-- and after the other 29 Dec 2026 changes (it is numbered to run last).
 
 -- ---------------------------------------------------------------------------
 -- 1. The top-up counts every kind of paid work on the day
@@ -70,8 +71,12 @@ revoke all on public.billing_short_day_warnings from anon, authenticated; -- onl
 
 -- The paid minutes recorded for a person on a day: pay lines for any kind
 -- of work (waiting or already sent to Xero), plus work they logged that CLG
--- has not approved yet (approved work is already a pay line). Work during a
--- no-show is left out, because that time is already paid as the session.
+-- has not approved yet (approved work is already a pay line), plus paid
+-- training finished that day that is not an hours entry yet (training can
+-- wait up to 3 days for the person to check its time), at its guide time.
+-- Work during a no-show is left out, because that time is already paid as
+-- the session. Used for the warnings only: the top-up counts only pay lines,
+-- so nobody is underpaid if an entry is still waiting when pay is sent.
 create or replace function private.billing_day_worked_minutes(p_account uuid, p_day date) -- the person and the day
 returns int -- the minutes
 language sql stable security definer -- reads pay tables
@@ -86,6 +91,10 @@ as $$ -- the answer:
     where h.account_id = p_account and h.work_date = p_day -- for this person on this day
       and h.status = 'submitted' -- still waiting for CLG to approve
       and coalesce(h.work_category, '') <> 'no_show_time' -- that are not work during a no-show (already paid)
+  )::int + ( -- and
+    select coalesce(sum(c.minutes), 0) from public.training_completions c -- the guide minutes of training
+    where c.account_id = p_account and c.completed_on = p_day and c.paid -- this person finished that day, paid
+      and not exists (select 1 from public.billing_hour_logs t where t.training_completion_id = c.id) -- that is not an hours entry yet
   )::int -- as a whole number
 $$; -- end of the function
 revoke all on function private.billing_day_worked_minutes(uuid, date) from public, anon, authenticated; -- only used inside the database
