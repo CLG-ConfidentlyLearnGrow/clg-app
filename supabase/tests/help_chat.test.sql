@@ -17,7 +17,7 @@ begin;
 -- Runs the help chat database change again (checks it can run twice).
 \ir ../migrations/20261119910100_help_chat.sql
 -- Runs the quiet hours change again (it holds the newest quiet hours rules for this feature).
-\ir ../migrations/20261229100100_quiet_hours_personal_real_time.sql
+\ir ../migrations/20261229300100_quiet_hours_personal_real_time.sql
 
 -- ---------------------------------------------------------------------------
 -- Setting up

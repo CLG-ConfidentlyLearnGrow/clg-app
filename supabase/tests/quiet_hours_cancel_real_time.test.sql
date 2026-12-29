@@ -16,9 +16,9 @@
 -- Runs the old 5am change again (it holds the notice rules that use the shared moment).
 \ir ../migrations/20261124711000_quiet_hours_count_from_5am.sql
 -- Runs the change being tested.
-\ir ../migrations/20261229100100_quiet_hours_personal_real_time.sql
+\ir ../migrations/20261229300100_quiet_hours_personal_real_time.sql
 -- Runs it a second time, to check it is safe to run more than once.
-\ir ../migrations/20261229100100_quiet_hours_personal_real_time.sql
+\ir ../migrations/20261229300100_quiet_hours_personal_real_time.sql
 
 begin; -- Starts a change that is undone at the end, so nothing is left behind.
 select tests.claims(null); -- Signs out, so no one is signed in.

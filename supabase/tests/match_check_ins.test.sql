@@ -18,7 +18,7 @@ begin;
 -- Then the end-of-match feedback change, which replaces the answer function and the schedule.
 \ir ../migrations/20261119800200_match_end_feedback.sql
 -- Runs the quiet hours change again (it holds the newest quiet hours rules for this feature).
-\ir ../migrations/20261229100100_quiet_hours_personal_real_time.sql
+\ir ../migrations/20261229300100_quiet_hours_personal_real_time.sql
 
 select tests.claims(null); -- acts as the database itself while setting up
 \set olive '00000000-0000-0000-0000-0000000000a0'

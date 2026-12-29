@@ -14,7 +14,7 @@ begin;
 -- Runs the announcements database change again (checks it can run twice).
 \ir ../migrations/20261127100100_family_announcements.sql
 -- Runs the quiet hours change again (it holds the newest quiet hours rules for this feature).
-\ir ../migrations/20261229100100_quiet_hours_personal_real_time.sql
+\ir ../migrations/20261229300100_quiet_hours_personal_real_time.sql
 
 \set sam '00000000-0000-0000-0000-0000000000b0'
 -- (Sam Staff's account id: operations admin)

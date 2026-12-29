@@ -43,5 +43,5 @@ This replaces the 12 Nov 2026 shared setting (9pm to 5am for everyone, notices h
 
 ## Technical
 
-- Migration `20261229100100_quiet_hours_personal_real_time.sql` (safe to run more than once). It also updates the "Where to go when" training lesson and the two tutor contract templates while they are drafts; contracts already sent or signed are not changed.
+- Migration `20261229300100_quiet_hours_personal_real_time.sql` (safe to run more than once). It also updates the "Where to go when" training lesson and the two tutor contract templates while they are drafts; contracts already sent or signed are not changed.
 - Tests: `supabase/tests/scheduling_quiet_hours.test.sql`, `quiet_hours_cancel_real_time.test.sql`, plus quiet hours checks in `push_notifications`, `help_chat`, `family_announcements`, `match_check_ins` and `scheduling_notices`.
