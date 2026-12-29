@@ -178,7 +178,7 @@ export default async function AdminAnnouncementsPage() { // The page itself.
                     <ActionForm action={sendAnnouncement} submitLabel={`Send to ${people.length} ${people.length === 1 ? "person" : "people"}`}>{/* the send form: */}
                       <input type="hidden" name="id" value={d.id} />{/* (which draft) */}
                       <input type="hidden" name="expected" value={people.length} />{/* (how many people the preview showed) */}
-                      <p className="text-sm text-amber-950">Sending cannot be undone. Emails go out within 5 minutes, or after 5am if it is quiet hours (9pm to 5am) where the person lives.</p>{/* what happens, */}
+                      <p className="text-sm text-amber-950">Sending cannot be undone. The notice shows in the app straight away. Emails go out within 5 minutes, except to anyone who has turned on quiet hours: theirs go when their quiet hours end.</p>{/* what happens, */}
                       <label className="flex items-start gap-2 text-sm text-amber-950"><input type="checkbox" name="confirm" required className="mt-1" /> I have checked the preview, the wording and who it goes to.</label>{/* and the "I have checked" tick. */}
                     </ActionForm>{/* End of the form. */}
                   </div> // End of the box.
@@ -200,7 +200,7 @@ export default async function AdminAnnouncementsPage() { // The page itself.
           return ( // shows:
             <Card key={a.id} title={a.title} description={`Sent ${a.sent_at ? plainDateTime(a.sent_at) : ""} to ${a.recipient_count ?? mine.length} people (${ANNOUNCEMENT_AUDIENCES[a.audience].label.toLowerCase()}).`} collapsible defaultOpen={false}>{/* a closed card with when and to whom: */}
               <ul className="mb-4 space-y-1 text-sm text-zinc-700">{/* the delivery counts: */}
-                {a.send_email && <li>Emails sent: {emailed} of {mine.length}{emailed < mine.length ? " (the rest are waiting for quiet hours to end, or were more than 7 days late)" : ""}.</li>}{/* emails sent, */}
+                {a.send_email && <li>Emails sent: {emailed} of {mine.length}{emailed < mine.length ? " (the rest are waiting for someone's quiet hours to end, or were more than 7 days late)" : ""}.</li>}{/* emails sent, */}
                 {a.send_app && <li>Marked as read in the app: {read} of {mine.length}.</li>}{/* and read in the app. */}
               </ul>{/* End of the counts. */}
               <p className="whitespace-pre-wrap rounded-xl border border-zinc-200 p-4 text-sm">{a.body}</p>{/* the message that was sent. */}

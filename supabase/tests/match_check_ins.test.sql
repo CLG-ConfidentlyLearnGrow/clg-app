@@ -17,6 +17,8 @@ begin;
 \ir ../migrations/20261119800100_match_check_ins.sql
 -- Then the end-of-match feedback change, which replaces the answer function and the schedule.
 \ir ../migrations/20261119800200_match_end_feedback.sql
+-- Runs the quiet hours change again (it holds the newest quiet hours rules for this feature).
+\ir ../migrations/20261229100100_quiet_hours_personal_real_time.sql
 
 select tests.claims(null); -- acts as the database itself while setting up
 \set olive '00000000-0000-0000-0000-0000000000a0'
@@ -42,11 +44,12 @@ insert into public.sessions (student_id, tutor_id, family_id, subject, level_kin
   (:'cara', :'t1', :'fam1', 'General Maths', 'school', 'online', now() - interval '8 days 1 hour', now() - interval '8 days', 'completed'), -- Cara with T1, 8 days ago (so the 1-week check-in is open),
   (:'ada', :'t1', null, 'English', 'tertiary', 'online', now() - interval '15 days 1 hour', now() - interval '15 days', 'completed'); -- Ada with T1, 15 days ago (so the 2-week check-in is open)
 
--- 1. Quiet hours: a check-in opening at 10pm Adelaide waits until 5am.
+-- 1. Check-ins open at their real time, even in quiet hours (Carla, 29 Dec
+-- 2026: requests still arrive; only the pop-up waits for quiet hours).
 select tests.eq( -- checks the time it may be shown:
   (private.check_in_due_at(:'p1', timestamptz '2026-11-20 22:00 Australia/Adelaide') -- opening at 10pm for P1 (an SA parent)
-    = timestamptz '2026-11-21 05:00 Australia/Adelaide')::int, -- is shown from 5am the next morning (1 means yes)
-  1, 'a check-in is held until quiet hours end'); -- expects yes, with the label
+    = timestamptz '2026-11-20 22:00 Australia/Adelaide')::int, -- is shown straight away (1 means yes)
+  1, 'a check-in opening at 10pm is shown straight away'); -- expects yes, with the label
 select tests.eq( -- checks a daytime check-in:
   (private.check_in_due_at(:'p1', timestamptz '2026-11-20 16:00 Australia/Adelaide') -- opening at 4pm
     = timestamptz '2026-11-20 16:00 Australia/Adelaide')::int, -- is shown straight away (1 means yes)

@@ -1,5 +1,7 @@
 # Quiet hours: anything done counts from 5am
 
+> **Replaced 29 Dec 2026.** Carla chose "Use the real time": a cancellation saved late at night now counts from when it was saved. See `quiet-hours-personal.md`.
+
 Carla, 22 Nov 2026: "Quiet hours are implemented, it needs to be noted, anything done during those quiet hours counts to have been done when it is no longer in quiet hours time. Quiet is from 9pm to 5am." The tutor contract update (v1.3) asks for the same: a cancellation saved in quiet hours counts from 5am for the 2-hour late cancellation pay rule.
 
 ## What it is for

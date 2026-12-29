@@ -1,5 +1,7 @@
 # Check-ins after a new match
 
+> **Update 29 Dec 2026.** Check-ins now open at their real time, even during quiet hours; only pop-ups wait. See `quiet-hours-personal.md`.
+
 Requested by Carla, 16 Nov 2026. Asked whether the app should check in 1 and
 2 weeks after a new match, at 6 weeks, or both, Carla answered: "Yes, all of
 these."

@@ -1,5 +1,7 @@
 # Pop-up notifications (web push)
 
+> **Update 29 Dec 2026.** Pop-ups wait for each person's own quiet hours (off unless they turn them on), checked when sending; pop-ups look back 13 hours. See `quiet-hours-personal.md`.
+
 Requested by Carla, 18 Nov 2026: "People need to be able to see the notifications for the app, so the app needs to send pop-up notifications (even when needing to sign back in), if this can not be done, the time out time may need to be turned off."
 
 ## The short answer

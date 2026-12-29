@@ -16,6 +16,8 @@
 begin;
 -- Runs the help chat database change again (checks it can run twice).
 \ir ../migrations/20261119910100_help_chat.sql
+-- Runs the quiet hours change again (it holds the newest quiet hours rules for this feature).
+\ir ../migrations/20261229100100_quiet_hours_personal_real_time.sql
 
 -- ---------------------------------------------------------------------------
 -- Setting up
@@ -157,6 +159,16 @@ select tests.eq((select count(*) from public.help_chat_emails where chat_id = :'
 update public.help_chat_emails set send_after = now() - interval '1 minute' where chat_id = :'chat1'; -- makes the chat's emails due now
 insert into public.help_chat_reads (chat_id, account_id, last_read_at) values (:'chat1', :'sam', now() + interval '1 second') -- Sam has read the chat since
 on conflict (chat_id, account_id) do update set last_read_at = excluded.last_read_at; -- (or moves his read time)
+-- Quiet hours (Carla, 29 Dec 2026): while Olive is in her own quiet hours, her email waits.
+-- Keeps a 12-hour window around the current Adelaide time as qs (start) and qe (end).
+select (date_trunc('hour', now() at time zone 'Australia/Adelaide') - interval '1 hour')::time as qs, (date_trunc('hour', now() at time zone 'Australia/Adelaide') + interval '11 hours')::time as qe \gset
+insert into public.notice_settings (account_id, quiet_on, quiet_starts, quiet_ends) values (:'olive', true, :'qs', :'qe') -- Olive turns on quiet hours covering right now
+  on conflict (account_id) do update set quiet_on = true, quiet_starts = excluded.quiet_starts, quiet_ends = excluded.quiet_ends; -- (or updates her row)
+set role service_role; -- acts as the email sender
+select tests.eq((select count(*) from public.help_chat_emails_claim(50)), 0::bigint, 'no email is sent during the person''s own quiet hours'); -- held
+reset role; -- back to the database itself
+select tests.eq(private.help_chat_emails_waiting()::int::bigint, 0::bigint, 'the sender is not woken while the only email waits for quiet hours'); -- not waiting
+update public.notice_settings set quiet_on = false where account_id = :'olive'; -- Olive turns quiet hours off again
 set role service_role; -- acts as the email sender
 create temp table claimed as select * from public.help_chat_emails_claim(50); -- collects the due emails
 reset role; -- back to the database itself

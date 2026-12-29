@@ -13,6 +13,8 @@
 begin;
 -- Runs the announcements database change again (checks it can run twice).
 \ir ../migrations/20261127100100_family_announcements.sql
+-- Runs the quiet hours change again (it holds the newest quiet hours rules for this feature).
+\ir ../migrations/20261229100100_quiet_hours_personal_real_time.sql
 
 \set sam '00000000-0000-0000-0000-0000000000b0'
 -- (Sam Staff's account id: operations admin)
@@ -126,8 +128,12 @@ select tests.eq((select count(*) from public.announcement_emails_claim(100)), (s
 update public.announcement_recipients set emailed_at = null, email_id = null, email_due_at = now() - interval '8 days' where announcement_id = :'a1' and account_id = :'extra'; -- makes Eli's email more than a week late
 select tests.eq((select count(*) from public.announcement_emails_claim(100)), 0::bigint, 'an email more than a week late is not sent'); -- dropped
 
--- 7. Quiet hours: an announcement sent late at night emails at 5am.
-select tests.eq((select count(*) from (select private.outside_quiet_hours_for(:'court', ((current_date) + time '22:30') at time zone 'Australia/Adelaide') as t) q where (q.t at time zone 'Australia/Adelaide')::time = time '05:00'), 1::bigint, 'an email due at 10:30pm waits until 5am'); -- held
+-- 7. Quiet hours (Carla, 29 Dec 2026): off unless the person turns them on.
+-- With them off, a 10:30pm email is not held; with them on, it waits until 5am.
+select tests.eq((select count(*) from (select private.outside_quiet_hours_for(:'court', ((current_date) + time '22:30') at time zone 'Australia/Adelaide') as t) q where (q.t at time zone 'Australia/Adelaide')::time = time '22:30'), 1::bigint, 'with quiet hours off, a 10:30pm email is not held'); -- not held
+insert into public.notice_settings (account_id, quiet_on) values (:'court', true) on conflict (account_id) do update set quiet_on = true; -- Courtney turns quiet hours on (suggested 10pm to 5am)
+select tests.eq((select count(*) from (select private.outside_quiet_hours_for(:'court', ((current_date) + time '22:30') at time zone 'Australia/Adelaide') as t) q where (q.t at time zone 'Australia/Adelaide')::time = time '05:00'), 1::bigint, 'with quiet hours on, an email due at 10:30pm waits until 5am'); -- held
+delete from public.notice_settings where account_id = :'court'; -- puts Courtney back to the default (off)
 
 -- 8. Pop-ups: no details, and only for unread notices shown in the app.
 insert into public.push_subscriptions (account_id, endpoint, p256dh, auth_secret) values (:'extra', 'https://push.example.com/eli', repeat('k', 87), repeat('a', 22)); -- Eli has pop-ups turned on

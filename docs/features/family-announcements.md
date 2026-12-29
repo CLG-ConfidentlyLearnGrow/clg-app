@@ -1,5 +1,7 @@
 # Announcements to all families, and the family contact list
 
+> **Update 29 Dec 2026.** Announcement emails wait only for people who have turned on quiet hours, checked when sending. See `quiet-hours-personal.md`.
+
 Asked for by Carla, 30 Nov 2026: "I want to set up the excel list of names
 and emails. Which would be something that can be extracted from the app, or
 better yet do these emails from the app (and maybe also have an app

@@ -2,8 +2,9 @@
 // dashboards (Carla, 16 Nov 2026). After a new match, each person is asked
 // how it is going 1 week, 2 weeks and 6 weeks after the first session, and
 // how it went (and how the ending was handled) once the match ends. A
-// card shows only while a check-in is waiting for them (never during quiet
-// hours, 9pm to 5am their time), and disappears once they answer or skip it.
+// card shows while a check-in is waiting for them (from the moment it opens,
+// even during quiet hours, Carla 29 Dec 2026), and disappears once they
+// answer or skip it.
 // The answers are private: only the owner and operations admins read them.
 // See docs/features/match-check-ins.md.
 //

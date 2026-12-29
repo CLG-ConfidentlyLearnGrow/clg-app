@@ -119,7 +119,7 @@ Asking for another time gives up the booked time, and a new time is not guarante
 2. Choose a reason, and pick up to three of your tutor's free times within 7 days after the session. Your tutor accepts one by 2 hr before the session. If none suit, tick that box: your tutor is asked whether they can offer an extra time (not guaranteed).
 3. Choose **Cancel this session**.
 
-Credit: more than 24 hr before gets full credit. 24 to 2 hr before: nothing extra to pay if your tutor accepts a new time in time, otherwise half credit. Under 2 hr gets none, and the session cannot be moved. A cancel saved in quiet hours (9pm to 5am Adelaide time) counts from 5am.
+Credit: more than 24 hr before gets full credit. 24 to 2 hr before: nothing extra to pay if your tutor accepts a new time in time, otherwise half credit. Under 2 hr gets none, and the session cannot be moved. Notice counts from when you save the cancel, at any time of day or night.
 
 ### Pick or confirm a make-up time, or a change
 If your tutor or CLG cancels a session, or CLG needs to change your tutor or time, a card shows at the top of the **Overview** (**Pick a make-up time**, **Confirm a make-up time** or **Please confirm a change**). Choose an answer, or say why it does not work. If the change is still waiting 24 hr before a session, that session is cancelled, with no charge, and a **Session cancelled: please choose what happens** card shows. Choose **Confirm the change**, **Offer other times** or **Keep it cancelled**. You or your parent can answer. The first answer counts.
@@ -149,7 +149,7 @@ About 3 weeks before your book-till date, you get a notice called **Book again?*
 Tip: Most libraries are closed on public holidays, so a library session that falls on one does not go ahead. **Requests** shows **library closed** for those weeks, and you can ask for a one-off at another time that week.
 
 ### Notices and reminders
-In **Sessions**, choose **Notices** to read reminders and news. Under a notice, choose **Mark as seen** once you have read it, or **Mark as done** once you have dealt with it (it moves to the **Done** list at the bottom). You get a reminder 24 hr before each session and another 1 hr before. Nothing is sent between 9pm and 5am your time.
+In **Sessions**, choose **Notices** to read reminders and news. Under a notice, choose **Mark as seen** once you have read it, or **Mark as done** once you have dealt with it (it moves to the **Done** list at the bottom). You get a reminder 24 hr before each session and another 1 hr before. Quiet hours are off unless you turn them on under **Your quiet hours** in **Notices** (10pm to 5am is suggested). During your quiet hours, notices and requests still arrive in the app straight away; only pop-ups and emails wait until they end.
 
 ### Get pop-up notifications on your phone or computer
 Pop-ups tell you straight away about reminders, booking news and help chat replies, even when the app is closed or you have been signed out. They never show names or details.
