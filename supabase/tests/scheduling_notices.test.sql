@@ -56,7 +56,7 @@ select tests.eq((select count(*) from public.session_notices where session_id = 
   and deliver_at = :'morning'::timestamptz - interval '1 hour'), 2, '6am session: final reminder at 5am, its real time'); -- (two, one each for parent and tutor; quiet hours are off unless someone turns them on).
 select tests.eq((select count(*) from public.session_notices where session_id = :'s_am' and kind = 'reminder_first' -- Checks the first reminder for the 6am session stays at 6am:
   and account_id = '00000000-0000-0000-0000-000000000003' -- (for the parent)
-  and deliver_at = ((current_date + 2) + time '06:00') at time zone 'Australia/Adelaide'), 1, 'first reminder 24 hr before a 6am session is at its real time'); -- (6am, as planned).
+  and deliver_at = :'morning'::timestamptz - interval '24 hours'), 1, 'first reminder 24 hr before a 6am session is at its real time'); -- (exactly 24 hours before, not moved; usually 6am the day before, but 5am or 7am when daylight saving starts or ends in between).
 select private.queue_reminders(); -- Queues the reminders again (should not repeat).
 select tests.eq((select count(*) from public.session_notices where session_id in (:'s_pm', :'s_am')), 8, 'queued only once'); -- Checks: queued only once.
 

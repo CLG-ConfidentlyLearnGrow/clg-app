@@ -112,7 +112,16 @@ select tests.eq((select (state = 'passed' and decided_at is not null)::int from 
 select tests.eq(public.staff_probation_due_count(), 0, 'nobody else is due'); -- the menu number (T2 extended, T1 passed, Sam not at 3 months)
 reset role; -- back to the test runner
 -- The extension date arrives: the owner is reminded again.
-update public.staff_probations set extended_to = :'today'::date - 1 where id = :'t2'; -- pretends the week has passed
+-- Pretends the week has passed by moving T2's dates one week earlier, so
+-- the extended date (a week from today) becomes today. Moving every date
+-- together keeps the earlier reminder's date different from the extended
+-- date on any day the tests run (on some days, such as 31 December, the
+-- 3-month date and "yesterday" are the same day).
+update public.staff_probations -- T2's probation record:
+set started_on = started_on - 7, -- started a week earlier,
+    reminded_on = reminded_on - 7, -- was first reminded a week earlier,
+    extended_to = extended_to - 7 -- and the extended date is now today
+where id = :'t2'; -- (only T2's record)
 select tests.claims(null); -- acts as the daily run
 select tests.eq(public.staff_probation_daily(), 1, 'reminded again on the extended date'); -- reminder
 select tests.eq((select count(*) from public.session_notices where body like '%extended probation ends on%'), 1::bigint, 'the reminder mentions the extension'); -- the notice
