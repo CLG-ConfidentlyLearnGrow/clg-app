@@ -8,6 +8,10 @@
 \set QUIET on
 -- Starts a transaction so nothing here is kept.
 begin;
+-- Casual staff can only do training on a day they are booked to work (Carla, 30 Dec 2026), so every staff member gets an hour of admin work logged for today.
+insert into public.billing_hour_logs (account_id, work_date, minutes, note, work_type, source) -- adds the hours entries:
+select a.id, private.training_today(), 60, 'Admin work booked today, so training is allowed', 'admin', 'staff' -- an hour of admin work today
+from public.accounts a where private.is_staff_account(a.id); -- for every staff member
 -- Runs the training database change again (checks it can run twice).
 \ir ../migrations/20261116300100_training.sql
 -- Runs the automatic safety-hours change again too (the training file above replaced its step).

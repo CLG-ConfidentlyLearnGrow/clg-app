@@ -246,11 +246,12 @@ export function SmallAction({ action, fields, label, confirm }: { // Takes:
 } // End of SmallAction.
 
 // The training settings form.
-export function SettingsForm({ graceDays, quarterMinutes, videoMaxMb }: { graceDays: number; quarterMinutes: number; videoMaxMb: number }) { // Takes the current settings.
+export function SettingsForm({ graceDays, quarterMinutes, videoMaxMb, timeCheckDays }: { graceDays: number; quarterMinutes: number; videoMaxMb: number; timeCheckDays: number }) { // Takes the current settings.
   return ( // Shows:
     <ActionForm action={saveTrainingSettings} submitLabel="Save settings">{/* a form that saves them: */}
       <Field label="Days allowed to finish a compulsory module" name="grace_days" type="number" min={0} max={180} defaultValue={graceDays} hint="Counted from when someone joins, or when the module becomes compulsory or is changed in a big way. 28 days is 4 weeks." />{/* days allowed, */}
       <Field label="Training hours needed each quarter to stay CLG certified" name="quarter_hours" type="number" min={0} max={40} step={0.25} defaultValue={quarterMinutes / 60} hint="Safety modules do not count towards these hours." />{/* hours each quarter, */}
+      <Field label="Extra days to check training time" name="time_check_days" type="number" min={0} max={7} defaultValue={timeCheckDays} hint="0 means staff check the minutes recorded on a module by the end of the day they finish it (Adelaide time). Pay waits until then." />{/* days to check the time, */}
       <Field label="Largest video or PDF upload (MB)" name="video_max_mb" type="number" min={1} max={5000} defaultValue={videoMaxMb} hint="Supabase's own upload limit (Storage settings) must be at least this big." />{/* largest upload. */}
     </ActionForm> // End of the form.
   ); // End of what's shown.

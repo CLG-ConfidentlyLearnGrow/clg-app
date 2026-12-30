@@ -38,7 +38,7 @@ export default async function AdminTrainingPage({ searchParams }: PageProps<"/ad
     supabase.rpc("training_progress"), // everyone's progress on compulsory modules,
     supabase.rpc("training_people"), // everyone's certification,
     supabase.from("handbook_pages").select("id, title, urgent, audience, status, position, updated_at").order("urgent", { ascending: false }).order("position").order("title"), // the handbook pages,
-    supabase.from("training_settings").select("grace_days, quarter_minutes, video_max_mb").eq("id", true).maybeSingle(), // the settings,
+    supabase.from("training_settings").select("grace_days, quarter_minutes, video_max_mb, time_check_days").eq("id", true).maybeSingle(), // the settings,
     supabase.from("training_attempts").select("module_id, score, total").gte("created_at", new Date(Date.parse(`${adelaideToday()}T00:00:00Z`) - 90 * 86400000).toISOString()), // quiz tries in the last 90 days (86,400,000 ms is one day),
     supabase.rpc("training_job_readiness"), // each tutor's readiness for drafting, term reviews and study plans,
     supabase.from("training_task_submissions").select("id, account_id, module_id, answer, updated_at").eq("status", "submitted").order("updated_at"), // practice tasks waiting to be checked (oldest first),
@@ -62,7 +62,7 @@ export default async function AdminTrainingPage({ searchParams }: PageProps<"/ad
     if (t.length === 0) return null; // none: nothing to show,
     return Math.round((t.filter((a) => a.score === a.total).length / t.length) * 100); // otherwise the share of tries with everything right.
   }; // End of firstTryRate.
-  const s = settings.data ?? { grace_days: 28, quarter_minutes: 180, video_max_mb: 500 }; // The settings (or the starting values).
+  const s = settings.data ?? { grace_days: 28, quarter_minutes: 180, video_max_mb: 500, time_check_days: 0 }; // The settings (or the starting values).
   const short = (shortRes.data ?? []) as ShortRow[]; // Tutors short of set work.
   const openWork = (setWorkRes.data ?? []) as SetWorkRow[]; // Open set work.
   const tutors = persons.filter((p) => p.is_tutor).map((p) => ({ id: p.account_id, name: p.full_name })); // The tutors, for the "set work" form.
@@ -216,7 +216,7 @@ export default async function AdminTrainingPage({ searchParams }: PageProps<"/ad
 
       {section === "settings" && ( // The settings section:
         <Card title="Training settings">{/* the settings card: */}
-          <SettingsForm graceDays={s.grace_days} quarterMinutes={s.quarter_minutes} videoMaxMb={s.video_max_mb} />{/* the form. */}
+          <SettingsForm graceDays={s.grace_days} quarterMinutes={s.quarter_minutes} videoMaxMb={s.video_max_mb} timeCheckDays={s.time_check_days} />{/* the form. */}
         </Card> // End of the card.
       )}{/* End of the settings section. */}
     </DashboardFrame> // End of the frame.
