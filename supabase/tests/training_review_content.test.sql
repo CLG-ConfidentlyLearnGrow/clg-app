@@ -34,11 +34,11 @@ select tests.eq((select count(*) from public.handbook_pages where id = '7b000000
 select tests.eq((select count(*) from public.handbook_pages where id = '7b000000-0000-4000-8000-000000000005' and body like '%under 12 are dropped off and collected by a parent%'), 1::bigint, 'under-12s collected by a parent'); -- answer 5
 select tests.eq((select count(*) from public.handbook_pages where id = '7b000000-0000-4000-8000-000000000008' and body like '%Lauren, CLG''s Student Success Coordinator, is your first point of contact%'), 1::bigint, 'Lauren first point of contact'); -- answer 6
 select tests.eq((select count(*) from public.training_lessons where module_id = '7a000000-0000-4000-8000-000000000004' and title = 'Honest work' and body like '%Not a sentence, a paragraph or a conclusion%'), 1::bigint, 'never write the work'); -- integrity rule
-select tests.eq((select count(*) from public.training_lessons where module_id = '7a000000-0000-4000-8000-000000000012' and body like '%within 6 hours of the session ending%'), 1::bigint, 'summary within 6 hours'); -- Carla's later rule
+select tests.eq((select count(*) from public.training_lessons where module_id = '7a000000-0000-4000-8000-000000000012' and body like '%before your next session with that student, or within 24 hours%'), 1::bigint, 'summary due by the next session or within 24 hours'); -- Carla's later rule (27 Dec 2026, put in the lesson 30 Dec 2026)
 select tests.eq((select count(*) from public.training_lessons where body like '%9pm and 6am%'), 0::bigint, 'quiet hours say 5am'); -- answer 7
 
--- Carla's later rules reached the quiz too: 6 hours, and the essay-writing question sits in module 4.
-select tests.eq((select count(*) from public.training_questions where 'Within 6 hours of the session ending' = any(options) and module_id = '7a000000-0000-4000-8000-000000000012'), 1::bigint, 'summary question says 6 hours'); -- checks the 6-hour answer
+-- Carla's later rules reached the quiz too: the due time, and the essay-writing question sits in module 4.
+select tests.eq((select count(*) from public.training_questions where 'Before your next session with that student, or within 24 hours, whichever is first' = any(options) and module_id = '7a000000-0000-4000-8000-000000000012'), 1::bigint, 'summary question gives the current due time'); -- checks the due-time answer
 select tests.eq((select count(*) from public.training_questions where options::text like '%within 48 hours%'), 0::bigint, 'no quiz answer says 48 hours'); -- checks the old answer is gone
 select tests.eq((select count(*) from public.training_questions where module_id = '7a000000-0000-4000-8000-000000000004'), 2::bigint, 'module 4 has its 2 questions'); -- checks the honest-work quiz
 

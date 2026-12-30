@@ -16,6 +16,9 @@ begin; -- starts a transaction, so nothing here is kept
 -- Runs the change again (checks it can run twice, and puts back the term review
 -- change that an earlier test removed by re-running the paid term reviews file).
 \ir ../migrations/20261124710900_student_success_program.sql
+-- Puts back the rule that a no-show summary does not start a term review
+-- (Carla, 30 Dec 2026), which re-running the paid term reviews file also removed.
+\ir ../migrations/20261230500100_no_show_session_summary.sql
 
 select tests.claims(null); -- acts as the database itself while setting up
 select id as cara, family_id as fam from public.students where full_name = 'Cara One' \gset

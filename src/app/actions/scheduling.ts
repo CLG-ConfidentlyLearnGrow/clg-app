@@ -482,7 +482,7 @@ export async function recordOutcome(_prev: FormState, formData: FormData): Promi
     if (after?.cancel_reason_kind === "change_pending") { // A change to the session was waiting for approval:
       return done("A change to this session was waiting for approval, so it is not a no-show for you or the family. CLG has been told and will follow up and rebook it."); // explains what happened instead.
     } // End of the change case.
-    return done(`Saved as a no-show. ${await setWorkWords(supabase, parsed.data.id)}`); // Says how long to work on set work.
+    return done(`Saved as a no-show. It shows as this session's summary, so you do not need to write one, and your last plan carries over to the next session. ${await setWorkWords(supabase, parsed.data.id)}`); // Says no summary is needed (Carla, 30 Dec 2026) and how long to work on set work.
   } // End of the no-show check.
   return done("Saved."); // Refreshes, updates Teams, and confirms it.
 } // End of recordOutcome.
