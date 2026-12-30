@@ -1002,9 +1002,14 @@ export function AwayForm({ // Its settings:
   today: string; // today is text,
   isTutor?: boolean; // tutor is optional yes or no.
 }) { // End of the settings.
+  const [who, setWho] = useState(choices[0]?.value ?? ""); // Who is chosen (the first choice to start).
+  const [kind, setKind] = useState(""); // Full time off or still tutoring online (none chosen yet).
+  const [hours, setHours] = useState(""); // Usual online times or different ones (none chosen yet).
+  const [rows, setRows] = useState(1); // How many different-time rows are shown (one to start).
+  const ownTimeOff = isTutor && who === "me"; // Whether this is the tutor's own time off (the online choice is only for that).
   return ( // Shows:
     <ActionForm action={addAwayDates} submitLabel="Save away dates">{/* the form, sending to addAwayDates, with a "Save away dates" button, */}
-      <Select label="Who will be away?" name="who" defaultValue={choices[0]?.value}>{/* a drop-down for who, starting at the first choice: */}
+      <Select label="Who will be away?" name="who" value={who} onChange={(e) => setWho(e.target.value)}>{/* a drop-down for who, remembering the choice: */}
         {choices.map((c) => ( // for each choice:
           <option key={c.value} value={c.value}>{/* a choice: */}
             {c.label}{/* its words. */}
@@ -1016,18 +1021,66 @@ export function AwayForm({ // Its settings:
         <Field label="Last day away" name="to_date" type="date" min={today} required />{/* and the last day away. */}
       </div>{/* End of the block. */}
       <Field label="Reason (optional)" name="reason" maxLength={300} hint="For example: family holiday, school camp." />{/* The reason (optional), with examples. */}
-      {isTutor && ( // For tutors:
+      {ownTimeOff && ( // For a tutor's own time off (Carla, 30 Dec 2026):
         <>{/* (a group) */}
+          <fieldset className="space-y-2">{/* a group box: */}
+            <legend className="mb-1 text-sm font-medium text-zinc-800">Is this full time off?</legend>{/* its question, */}
+            <label className="flex items-start gap-2 text-sm">{/* a label: */}
+              <input type="radio" name="time_off_kind" value="full" required onChange={() => setKind("full")} className="mt-1" />{" "}{/* a round "full" choice (one must be picked), then a space, */}
+              Yes, full time off: no tutoring at all{/* its words. */}
+            </label>{/* End of the label. */}
+            <label className="flex items-start gap-2 text-sm">{/* A label: */}
+              <input type="radio" name="time_off_kind" value="online" onChange={() => setKind("online")} className="mt-1" />{" "}{/* a round "online" choice, then a space, */}
+              No, I am still available for online tutoring{/* its words. */}
+            </label>{/* End of the label. */}
+          </fieldset>{/* End of the group box. */}
+          {kind === "online" && ( // If still tutoring online:
+            <fieldset className="space-y-2">{/* a group box: */}
+              <legend className="mb-1 text-sm font-medium text-zinc-800">When can you tutor online during this time?</legend>{/* its question, */}
+              <label className="flex items-start gap-2 text-sm">{/* a label: */}
+                <input type="radio" name="online_hours" value="usual" required onChange={() => setHours("usual")} className="mt-1" />{" "}{/* a round "usual" choice (one must be picked), then a space, */}
+                In my usual online times (from Hours and availability){/* its words. */}
+              </label>{/* End of the label. */}
+              <label className="flex items-start gap-2 text-sm">{/* A label: */}
+                <input type="radio" name="online_hours" value="different" onChange={() => setHours("different")} className="mt-1" />{" "}{/* a round "different" choice, then a space, */}
+                In different times{/* its words. */}
+              </label>{/* End of the label. */}
+              {hours === "different" && ( // If different times:
+                <div className="space-y-2">{/* a block of rows: */}
+                  <p className="text-xs text-zinc-600">Each day and time you can tutor online, every week of this time off (Adelaide time).</p>{/* what to enter, */}
+                  {Array.from({ length: rows }, (_, i) => ( // for each row:
+                    <div key={i} className="grid grid-cols-1 gap-2 sm:grid-cols-3">{/* a row of three boxes: */}
+                      <Select label="Day" name="online_day" defaultValue="1">{/* the day, Monday to start: */}
+                        {WEEKDAY_NAMES.map((d, n) => ( // for each day of the week:
+                          <option key={d} value={n + 1}>{/* a choice (1 is Monday): */}
+                            {d}{/* its name. */}
+                          </option> // End of the choice.
+                        ))}{/* End of the loop. */}
+                      </Select>{/* End of the drop-down. */}
+                      <Field label="From" name="online_start" type="time" step={900} />{/* the start time (quarter-hour steps), */}
+                      <Field label="To" name="online_end" type="time" step={900} />{/* and the end time. */}
+                    </div> // End of the row.
+                  ))}{/* End of the loop. */}
+                  {rows < 21 && ( // Up to 21 rows:
+                    <button type="button" onClick={() => setRows(rows + 1)} className="text-xs text-brand underline">{/* a button to add a row: */}
+                      Add another day or time{/* its words. */}
+                    </button> // End of the button.
+                  )}{/* End of this part. */}
+                </div> // End of the block.
+              )}{/* End of the different times. */}
+            </fieldset> // End of the group box.
+          )}{/* End of the online part. */}
           <TextArea // a big text box:
             label="Times you could offer instead (optional, for your own away dates)" // labelled for other times,
             name="tutor_offer" // sent as tutor_offer,
             maxLength={1000} // up to 1000 letters,
             rows={2} // two rows high,
-            hint="Shared with the families whose sessions are cancelled. For example: I could do Thursday 4pm that week instead." // with a note on who sees it.
+            hint="Shared with families if CLG cancels one of your sessions. For example: I could do Thursday 4pm that week instead." // with a note on who sees it.
           />{/* (end of the element) */}
           <p className="text-xs text-zinc-600">{/* A small note: */}
-            Your sessions on these dates are cancelled 2 hours after you save, so you can remove the dates if you made a
-            mistake. Families and CLG are then told politely, and families can ask for another time or a different tutor.{/* (when sessions are cancelled, and who is told) */}
+            Nothing is cancelled straight away. {kind === "online" ? "Online sessions in your online times stay booked. " : ""}After
+            2 hours (so you can remove the dates if you made a mistake), CLG is told about your other booked sessions on these
+            dates and offers each family another time, an online session or another tutor, or cancels.{/* (what happens to their sessions) */}
           </p>{/* End of the paragraph. */}
         </> // End of the group.
       )}{/* End of this part. */}

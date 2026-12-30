@@ -1223,8 +1223,28 @@ type TutorAwaySession = { // A session:
   away_from: string; // the first day away,
   away_to: string; // the last day away,
   reason: string | null; // the tutor's reason (if any),
-  tutor_offer: string | null; // and what the tutor can offer instead (if anything).
+  tutor_offer: string | null; // what the tutor can offer instead (if anything),
+  delivery: string; // where the session happens (online, library, home or school),
+  online_text: string | null; // and the tutor's online offer in words, such as "Still tutoring online: Mon 4:00pm to 6:00pm" (none for full time off).
 }; // End of TutorAwaySession.
+
+// A tutor's time off in words, for the Away dates list (Carla, 30 Dec 2026):
+// "Full time off", "Still tutoring online, usual online times", or
+// "Still tutoring online: Monday 4:00pm to 6:00pm". Nothing for a student.
+function timeOffWords(a: { // Takes the away entry:
+  tutor_id: string | null; // whose it is (a tutor's, or none for a student's),
+  online_ok: boolean; // whether the tutor is still tutoring online,
+  online_hours: string | null; // usual or different online times,
+  away_online_times?: { weekday: number; starts_at: string; ends_at: string }[] | null; // and the different times.
+}): string | null { // Gives back the words, or nothing.
+  if (!a.tutor_id) return null; // A student's away dates: no words.
+  if (!a.online_ok) return "Full time off"; // Full time off.
+  if (a.online_hours === "usual") return "Still tutoring online, usual online times"; // Usual online times.
+  const times = [...(a.away_online_times ?? [])] // The different times,
+    .sort((x, y) => x.weekday - y.weekday || x.starts_at.localeCompare(y.starts_at)) // Monday first, earliest first,
+    .map((t) => `${WEEKDAY_NAMES[t.weekday - 1]} ${clockTime(t.starts_at)} to ${clockTime(t.ends_at)}`); // each as "Monday 4:00pm to 6:00pm".
+  return `Still tutoring online: ${times.join("; ") || "no times entered"}`; // Joined with semicolons.
+} // End of timeOffWords.
 
 async function AwaySection({ // The away dates section, given:
   viewerId, // the signed-in person,
@@ -1241,7 +1261,7 @@ async function AwaySection({ // The away dates section, given:
   const [awayRes, studentsRes, linksRes, tutorsRes, teachesRes, tutorAwayRes] = await Promise.all([ // Reads six things at once:
     supabase // the away dates:
       .from("away_dates") // from away_dates,
-      .select("id, tutor_id, student_id, from_date, to_date, reason") // these details,
+      .select("id, tutor_id, student_id, from_date, to_date, reason, online_ok, online_hours, away_online_times(weekday, starts_at, ends_at)") // these details (with a tutor's online times),
       .gte("to_date", localToday()) // not yet over,
       .order("from_date"), // earliest first.
     supabase.from("students").select("id, full_name, account_id").order("full_name"), // the students, by name,
@@ -1287,7 +1307,7 @@ async function AwaySection({ // The away dates section, given:
       {isAdmin && ( // For owner and Operations admins:
         <Card // the tutor away sessions card (Carla, 22 Nov 2026):
           title="Sessions during tutor away dates" // its title,
-          description="A tutor's away dates no longer cancel sessions on their own. Contact each family to offer another time or tutor. Changing the session to another time or tutor takes it off this list. If nothing suits, choose Cancel session: the family gets full credit and is told." // what to do.
+          description="A tutor's away dates do not cancel sessions on their own. Contact each family to offer another time or tutor (or, if the tutor is still tutoring online, an online session in their online times). Changing the session takes it off this list. If nothing suits, choose Cancel session: the family gets full credit and is told." // what to do.
         >{/* (end of the card's settings) */}
           {tutorAway.length === 0 ? ( // if none:
             <Empty>No booked sessions fall on a tutor&apos;s away dates.</Empty> // says so.
@@ -1300,6 +1320,7 @@ async function AwaySection({ // The away dates section, given:
                     <span className="block text-zinc-600">{/* in grey: */}
                       {sessionWhen(t.starts_at)} with {t.tutor_name}, away {t.away_from === t.away_to ? shortDate(t.away_from) : `${shortDate(t.away_from)} to ${shortDate(t.away_to)}`}{t.reason ? ` (${t.reason})` : ""}{/* when, the tutor and their away dates, */}
                     </span>{/* End of the grey part. */}
+                    {t.online_text && <span className="block text-zinc-600">{t.online_text}. This session is {t.delivery === "online" ? "online but outside those times" : "in person"}.</span>}{/* the tutor's online offer (if any), and why this session is listed, */}
                     {t.tutor_offer && <span className="block text-zinc-600">The tutor can offer instead: {t.tutor_offer}</span>}{/* and what the tutor offered (if anything). */}
                   </span>{/* End of the group. */}
                   <form action={cancelForTutorAway}>{/* the cancel form: */}
@@ -1318,7 +1339,7 @@ async function AwaySection({ // The away dates section, given:
         title="Away dates" // its title,
         description={ // its help text:
           isTutor // for tutors,
-            ? "Holidays, camps or exams. New bookings skip these dates. For booked sessions on your own away dates, CLG offers each family another time or tutor, or cancels." // what happens to their sessions (Carla, 22 Nov 2026),
+            ? "Holidays, camps, exams or other time off. Choose full time off, or still available for online tutoring (in your usual online times or different times). New bookings skip these dates, except online sessions in your online times. For your other booked sessions on these dates, CLG offers each family another time or tutor, or cancels." // what happens to their sessions (Carla, 22 Nov and 30 Dec 2026),
             : "Holidays, camps or exams. A student's booked sessions on these dates are cancelled, and new bookings skip them. For a tutor's away dates, CLG offers each family another time or tutor, or cancels." // otherwise the general wording.
         } // (end of the help text)
       >{/* (end of the card's settings) */}
@@ -1336,7 +1357,8 @@ async function AwaySection({ // The away dates section, given:
                     <span className="text-zinc-600">{/* in grey: */}
                       {" "}{/* a space, */}
                       · {a.from_date === a.to_date ? shortDate(a.from_date) : `${shortDate(a.from_date)} to ${shortDate(a.to_date)}`}{/* the date or dates, */}
-                      {a.reason && ` · ${a.reason}`}{/* and the reason (if any). */}
+                      {a.reason && ` · ${a.reason}`}{/* the reason (if any), */}
+                      {timeOffWords(a) && ` · ${timeOffWords(a)}`}{/* and, for a tutor, full time off or their online times. */}
                     </span>{/* End of the grey part. */}
                   </span>{/* End of the group. */}
                   {canRemove && ( // If they can remove it:
