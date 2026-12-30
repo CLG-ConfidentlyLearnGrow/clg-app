@@ -24,6 +24,7 @@ import { // The scheduling actions these forms send to:
   setMyQuietHours, // set the person's own quiet hours.
 } from "@/app/actions/scheduling-extra"; // End of the list.
 import { ActionForm } from "@/components/action-form"; // A shared form that shows a save button and messages.
+import { FreeTimePicker } from "@/components/free-time-picker"; // Picks up to three of the tutor's free times.
 import { Field, Select, TextArea } from "@/components/ui"; // Shared page parts: a field, a drop-down and a text area.
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]; // Short weekday names, Monday first.
@@ -86,17 +87,24 @@ export function SessionRequestForm({ students, today }: { students: Child[]; tod
   const [kind, setKind] = useState("extra"); // Which kind of request is chosen (extra to start).
   const [student, setStudent] = useState(students[0]?.id ?? ""); // Which child is chosen (the first to start).
   const subjects = students.find((s) => s.id === student)?.subjects ?? []; // That child's subjects.
+  const [subject, setSubject] = useState(subjects[0] ?? ""); // Which subject is chosen (the first to start).
+  const [eventOn, setEventOn] = useState(""); // The significant date (blank until chosen).
+  const lastDay = kind === "extra" && eventOn ? new Date(new Date(`${eventOn}T00:00:00Z`).getTime() - 86400000).toISOString().slice(0, 10) : null; // For an extra session: the day before the significant date (or none).
+  const pickChild = (next: string) => { // When the child changes:
+    setStudent(next); // keeps the child,
+    setSubject(students.find((s) => s.id === next)?.subjects[0] ?? ""); // and starts with their first subject.
+  }; // End of pickChild.
   return ( // Shows:
     <ActionForm action={makeSessionRequest} submitLabel="Send request">{/* the form, saving with makeSessionRequest: */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{/* two columns on wider screens: */}
-        <Select label="Child" name="student_id" value={student} onChange={(e) => setStudent(e.target.value)}>{/* the child drop-down (changing it updates the subjects): */}
+        <Select label="Child" name="student_id" value={student} onChange={(e) => pickChild(e.target.value)}>{/* the child drop-down (changing it updates the subjects): */}
           {students.map((s) => ( // for each child:
             <option key={s.id} value={s.id}>{/* an option: */}
               {s.name}{/* their name, */}
             </option> // end of the option.
           ))}{/* End of the loop. */}
         </Select>{/* End of the drop-down. */}
-        <Select label="Subject" name="subject" defaultValue={subjects[0] ?? ""} key={student} required>{/* the subject drop-down (reset when the child changes): */}
+        <Select label="Subject" name="subject" value={subject} onChange={(e) => setSubject(e.target.value)} required>{/* the subject drop-down (reset when the child changes): */}
           {subjects.map((s) => ( // for each subject:
             <option key={s} value={s}>{/* an option: */}
               {s}{/* its name, */}
@@ -111,7 +119,7 @@ export function SessionRequestForm({ students, today }: { students: Child[]; tod
       </Select>{/* End of the drop-down. */}
       {kind === "extra" && ( // For an extra session:
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{/* two columns: */}
-          <Field label="Significant date" name="event_on" type="date" min={today} required hint="The day of the test or exam, or the day the assignment is due." />{/* the significant date (today or later), */}
+          <Field label="Significant date" name="event_on" type="date" min={today} required value={eventOn} onChange={(e) => setEventOn(e.target.value)} hint="The day of the test or exam, or the day the assignment is due." />{/* the significant date (today or later; free times stop the day before), */}
           <Field label="What is it?" name="event_label" maxLength={200} placeholder="For example: algebra test, English essay due, or Year 12 exam" />{/* what the significant date is for. */}
         </div> // End of the columns.
       )}{/* End of this part. */}
@@ -126,9 +134,10 @@ export function SessionRequestForm({ students, today }: { students: Child[]; tod
           </Select>{/* End of the drop-down. */}
         </> // End of the group.
       )}{/* End of this part. */}
-      <TextArea label="Times that suit, or anything else (optional)" name="note" maxLength={1000} rows={2} />{/* a note box for times that suit. */}
+      {student && subject && <FreeTimePicker source={{ kind: "request", student, subject, lastDay }} />}{/* up to three of the tutor's free times (Carla, 30 Dec 2026), */}
+      <TextArea label="Other times that suit, or anything else (optional)" name="note" maxLength={1000} rows={2} />{/* a note box for other times that suit. */}
       <p className="text-xs text-zinc-600">{/* a help line: */}
-        Your tutor or CLG will offer a time if one is available. A one-off session is charged at the usual hourly rate.{/* what happens next and the cost. */}
+        Your tutor or CLG will offer a time if one is available, and you approve it. A one-off session is charged at the usual hourly rate.{/* what happens next and the cost. */}
       </p>{/* End of the help line. */}
     </ActionForm> // End of the form.
   ); // End of what's shown.

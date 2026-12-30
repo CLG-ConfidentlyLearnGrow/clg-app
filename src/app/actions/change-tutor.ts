@@ -12,6 +12,7 @@ import { z } from "zod"; // The form-checking library.
 import { requireViewer } from "@/lib/auth"; // Makes sure someone is signed in.
 import type { FormState } from "@/lib/forms"; // The form reply shape.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { newestOwnRequest, readWantedTimes, saveWantedTimes, wantedTimesText } from "@/lib/wanted-times"; // Reads, writes in words, and saves the times a family picked from the tutor's free times.
 
 // Turns a database refusal into a plain message: the database's own words
 // when it wrote them for people, otherwise the general message given.
@@ -97,16 +98,26 @@ export async function answerTutorChange(_prev: FormState, formData: FormData): P
 // other times (the days and times that suit are needed), or keep it
 // cancelled. Confirming the change uses answerTutorChange above.
 export async function answerChangeCancelledSession(_prev: FormState, formData: FormData): Promise<FormState> { // Takes the form; gives back a message or an error.
-  await requireViewer(); // Makes sure someone is signed in.
+  const viewer = await requireViewer(); // Makes sure someone is signed in (and keeps who).
   const parsed = z // Checks the form:
     .object({ session: z.uuid(), choice: z.enum(["other_times", "kept_cancelled"]), note: z.string().trim().max(1000, "Please keep it under 1,000 characters.").optional() }) // the session, the choice, and the times that suit,
     .safeParse(Object.fromEntries(formData)); // from the form values.
   if (!parsed.success) return { error: parsed.error.issues[0].message }; // Shows the first rule that failed.
   const { session, choice, note } = parsed.data; // The checked answers.
-  if (choice === "other_times" && !note) return { error: "Please say which days and times suit, so CLG can rebook the session." }; // Other times need the times.
+  const wanted = choice === "other_times" ? readWantedTimes(formData) : null; // The times picked from the new tutor's free times (if any).
+  const askText = note || (wanted ? wantedTimesText(wanted.times) : ""); // The words for the request: their own, or the picked times in words.
+  if (choice === "other_times" && !askText) return { error: "Please pick a time or say which days and times suit, so CLG can rebook the session." }; // Other times need the times.
   const supabase = await createClient(); // Connects to the database as the signed-in person.
-  const { error } = await supabase.rpc("answer_change_cancelled_session", { p_session: session, p_choice: choice, p_note: note || null }); // Sends the choice.
+  const { error } = await supabase.rpc("answer_change_cancelled_session", { p_session: session, p_choice: choice, p_note: askText || null }); // Sends the choice.
   if (error) return { error: plainError(error, "Sorry, your choice could not be saved. Please try again.") }; // The database said no.
+  if (wanted) { // Times were picked:
+    const requestId = await newestOwnRequest(supabase, viewer.id, session); // the request just made,
+    const problem = requestId ? await saveWantedTimes(supabase, requestId, wanted) : null; // saves the times on it.
+    if (problem) { // A time was just taken:
+      refresh(); // refreshes the pages,
+      return { message: `Thanks. ${problem} CLG has your times in words and will be in touch to rebook the session.` }; // and says so.
+    } // End of the problem case.
+  } // End of the picked times.
   refresh(); // Refreshes the pages.
   if (choice === "other_times") return { message: "Thanks. CLG has your times and will be in touch to rebook the session." }; // Other times: says what happens next.
   return { message: "Thanks. The session stays cancelled." }; // Kept cancelled: says so.

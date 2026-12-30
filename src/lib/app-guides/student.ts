@@ -122,7 +122,7 @@ Asking for another time gives up the booked time, and a new time is not guarante
 Credit: more than 24 hr before gets full credit. 24 to 2 hr before: nothing extra to pay if your tutor accepts a new time in time, otherwise half credit. Under 2 hr gets none, and the session cannot be moved. Notice counts from when you save the cancel, at any time of day or night.
 
 ### Pick or confirm a make-up time, or a change
-If your tutor or CLG cancels a session, or CLG needs to change your tutor or time, a card shows at the top of the **Overview** (**Pick a make-up time**, **Confirm a make-up time** or **Please confirm a change**). Choose an answer, or say why it does not work. If the change is still waiting 24 hr before a session, that session is cancelled, with no charge, and a **Session cancelled: please choose what happens** card shows. Choose **Confirm the change**, **Offer other times** or **Keep it cancelled**. You or your parent can answer. The first answer counts.
+If your tutor or CLG cancels a session, or CLG needs to change your tutor or time, a card shows at the top of the **Overview** (**Pick a make-up time**, **Confirm a make-up time** or **Please confirm a change**). Choose an answer, or say why it does not work. If the change is still waiting 24 hr before a session, that session is cancelled, with no charge, and a **Session cancelled: please choose what happens** card shows. Choose **Confirm the change**, **Offer other times** (pick from the new tutor's free times, or write the times that suit) or **Keep it cancelled**. You or your parent can answer. The first answer counts.
 
 ### Tell CLG which times suit, and for how long
 1. In **Sessions**, choose **Preferred times**. Tick the days and parts of the day that suit, then **Save preferences**.
@@ -138,14 +138,15 @@ If your tutor or CLG cancels a session, or CLG needs to change your tutor or tim
 ### When your tutor is away but can tutor online
 If your tutor takes time off but can still tutor online, and you have an in-person session at a time they can do online, a **Your tutor is away: online instead?** card shows in **Sessions**, **Overview**, and you get a notice.
 1. Choose **Yes, online with the same tutor** to keep the session at the same day and time on Teams. The Teams link shows on the session.
-2. Or choose **No, not online**. Then choose **Cancel this session**. There is no charge. If you would like a different time instead, type it in the box first, and CLG will contact you to arrange it.
+2. Or choose **No, not online**. Then choose **Cancel this session**. There is no charge. If you would like a different time instead, first pick up to three of your tutor's free times, or write the days and times that suit, and CLG will contact you to arrange it.
 
 Tip: Please answer by the time shown on the card (24 hr before the session). If there is no answer by then, the session is cancelled with no charge, and you can ask for another time under **Sessions**, **Requests**.
 
 ### Ask for an extra session
 1. In **Sessions**, choose **Requests**, then **Ask for a session**.
-2. Choose the subject and what you would like (for example an extra session before a significant date, such as a test, exam or assignment due date), the **Significant date**, and times that suit.
-3. Choose **Send request**.
+2. Choose the subject and what you would like (for example an extra session before a significant date, such as a test, exam or assignment due date) and the **Significant date**.
+3. Under **Pick from your tutor's free times**, choose **In person** or **Online** and the length, then pick up to three times. Each time says **online or in person**, **online only** or **in person only**. Or write other times that suit in the box.
+4. Choose **Send request**. Your tutor or CLG offers a time for you or your parent to approve.
 
 ### Answer a check-in about your tutor
 When you start with a new tutor, a card on your dashboard asks how it is going 1 week, 2 weeks and 6 weeks after your first session. Choose how it is going (1 to 5), whether you would like to keep working with them, and add a comment if you like. Tick **Please contact me about this** if you would like CLG to get in touch, then choose **Send** (or **Skip this check-in**). Only CLG's office team sees your answers, not your tutor. When you finish with a tutor, a card also asks how the sessions went and how well the ending was handled.

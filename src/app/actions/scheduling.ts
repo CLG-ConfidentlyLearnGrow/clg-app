@@ -13,6 +13,7 @@ import { ADDRESS_NOT_FOUND, findMapPoint } from "@/lib/geocode"; // Finds an add
 import { clockTime, localClock } from "@/lib/scheduling"; // A time of day in words, and a moment's Adelaide clock time.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { runTeamsSyncQuietly } from "@/lib/teams/sync"; // Updates Teams meeting links, without stopping on errors.
+import { newestOwnRequest, readWantedTimes, saveWantedTimes, wantedTimesText } from "@/lib/wanted-times"; // Reads, writes in words, and saves the times a family picked from the tutor's free times.
 
 // The database explains most refusals in plain words (see the scheduling
 // migration). Pass those on; hide anything technical.
@@ -682,17 +683,24 @@ export async function addAwayDates(_prev: FormState, formData: FormData): Promis
 // tutor?" during a tutor's time off (Carla, 30 Dec 2026): online, or cancel
 // with no charge, with an optional different time for CLG's Requests list.
 export async function answerAwayOnlineOffer(_prev: FormState, formData: FormData): Promise<FormState> { // Takes the form; gives back a message or an error.
-  await requireViewer(); // Makes sure someone is signed in.
+  const viewer = await requireViewer(); // Makes sure someone is signed in (and keeps who).
   const parsed = z // Checks the form:
     .object({ session: z.uuid(), choice: z.enum(["online", "cancel"]), note: z.string().trim().max(1000, "Please keep it under 1,000 characters.").optional() }) // the session, the choice, and a different time wanted,
     .safeParse(Object.fromEntries(formData)); // from the form values.
   if (!parsed.success) return { error: parsed.error.issues[0].message }; // Shows the first rule that failed.
   const { session, choice, note } = parsed.data; // The checked answers.
+  const wanted = choice === "cancel" ? readWantedTimes(formData) : null; // The times picked from the tutor's free times (if any; only when cancelling).
+  const askText = note || (wanted ? wantedTimesText(wanted.times) : ""); // The words for the request: their own, or the picked times in words.
   const supabase = await createClient(); // Connects to the database.
-  const { error } = await supabase.rpc("answer_away_online_offer", { p_session: session, p_choice: choice, p_note: note || null }); // Sends the answer (the database checks it is their family).
+  const { error } = await supabase.rpc("answer_away_online_offer", { p_session: session, p_choice: choice, p_note: askText || null }); // Sends the answer (the database checks it is their family).
   if (error) return { error: plainError(error, "Sorry, your answer could not be saved. Please try again.") }; // The database said no.
   if (choice === "online") return done("Thank you. The session is now online with the same tutor. The Teams link will show on the session."); // Online: refreshes, updates Teams, and says so.
-  return done(note ? "Thank you. The session is cancelled with no charge. CLG has the time you asked for and will be in touch." : "Thank you. The session is cancelled with no charge."); // Cancelled: refreshes and says so.
+  if (wanted) { // Times were picked:
+    const requestId = await newestOwnRequest(supabase, viewer.id, session); // the request just made,
+    const problem = requestId ? await saveWantedTimes(supabase, requestId, wanted) : null; // saves the times on it.
+    if (problem) return done(`Thank you. The session is cancelled with no charge. ${problem} CLG has your times in words and will be in touch.`); // A time was just taken: says so.
+  } // End of the picked times.
+  return done(askText ? "Thank you. The session is cancelled with no charge. CLG has the time you asked for and will be in touch." : "Thank you. The session is cancelled with no charge."); // Cancelled: refreshes and says so.
 } // End of answerAwayOnlineOffer.
 
 // Removes away dates.

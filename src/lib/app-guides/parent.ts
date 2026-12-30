@@ -193,7 +193,7 @@ Sometimes CLG needs to move sessions to a new tutor or a new day and time. A **P
 2. Choose **Confirm**, or **Decline** and say why it does not suit.
 3. Nothing changes until you and the new tutor have both confirmed.
 
-Tip: If the change is still waiting 24 hr before a session, that session is cancelled, with no charge. A **Session cancelled: please choose what happens** card shows. Choose **Confirm the change** (the session comes back with the new tutor if everyone confirms in time), **Offer other times** (say which days and times suit, and CLG rebooks it), or **Keep it cancelled**. The first answer from you or your child counts.
+Tip: If the change is still waiting 24 hr before a session, that session is cancelled, with no charge. A **Session cancelled: please choose what happens** card shows. Choose **Confirm the change** (the session comes back with the new tutor if everyone confirms in time), **Offer other times** (pick up to three of the new tutor's free times, or write which days and times suit, and CLG rebooks it), or **Keep it cancelled**. The first answer from you or your child counts.
 
 ### Stop a booking
 1. In **Sessions**, choose **Bookings**.
@@ -211,15 +211,24 @@ Tip: Adding away dates early gets you full credit for those sessions.
 ### When your tutor is away but can tutor online
 If your tutor takes time off but can still tutor online, and you have an in-person session at a time they can do online, a **Your tutor is away: online instead?** card shows in **Sessions**, **Overview**, and you get a notice.
 1. Choose **Yes, online with the same tutor** to keep the session at the same day and time on Teams. The Teams link shows on the session.
-2. Or choose **No, not online**. Then choose **Cancel this session**. There is no charge. If you would like a different time instead, type it in the box first, and CLG will contact you to arrange it.
+2. Or choose **No, not online**. Then choose **Cancel this session**. There is no charge. If you would like a different time instead, first pick up to three of your tutor's free times (see **Pick from your tutor's free times** below), or write the days and times that suit, and CLG will contact you to arrange it.
 
 Tip: Please answer by the time shown on the card (24 hr before the session). If there is no answer by then, the session is cancelled with no charge, and you can ask for another time under **Sessions**, **Requests**.
 
 ### Ask for an extra or one-off session
 1. In **Sessions**, choose **Requests**, then **Ask for a session**.
 2. Choose your child, the subject and what you would like: an extra session before a significant date (a test, exam or assignment due date), a one-off in a public holiday week, or another time or tutor while your tutor is away.
-3. For an extra session, enter the **Significant date** (the day of the test or exam, or the day the assignment is due) and what it is for. The extra session is booked before that day. Add any times that suit.
-4. Choose **Send request**. CLG or your tutor offers a time for you to approve.
+3. For an extra session, enter the **Significant date** (the day of the test or exam, or the day the assignment is due) and what it is for. The extra session is booked before that day.
+4. Under **Pick from your tutor's free times**, pick up to three times (see below), or write other times that suit in the box.
+5. Choose **Send request**. CLG or your tutor offers a time for you to approve.
+
+### Pick from your tutor's free times
+When you ask for a different or extra time, you can pick from your tutor's free times over the next 4 weeks.
+1. Choose **In person** or **Online**. For a request, also choose the **Length**.
+2. Pick a **First choice**, and a second and third if you like. Each time says **online or in person**, **online only** or **in person only**. Times that do not suit the place you chose are greyed out: choose the other place to pick them.
+3. Send the form as usual. Picking a time does not book it: your tutor or CLG offers a time, and you approve it.
+
+Tip: Only your tutor's free times show. If none suit, or none show, write the days and times that suit in the box instead.
 
 ### Skip public holidays
 1. In **Sessions**, choose **Requests**.
