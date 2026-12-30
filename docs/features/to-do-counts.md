@@ -58,6 +58,21 @@ term reviews (no "done" step yet), staff invitations that haven't run out
 yet (waiting on the invitee), and the Teams and Materials pages (they keep
 their own numbers on their own menus).
 
+Notices counted elsewhere (Carla, 30 Dec 2026): a staff notice about a job
+that already has its own menu number is still shown in Sessions > Notices,
+and still sends its email and pop-up, but does not add to the Sessions
+number. Otherwise one new tutoring enquiry showed as 1 on Tutoring
+enquiries and 1 more on Sessions. A rule marks these notices as they are
+saved (`session_notices.counted_elsewhere`, set from the title list in
+`private.notice_counted_elsewhere`): New tutoring enquiry, New family
+profile, Library to confirm, Library opening hours needed, New award pay
+rates are due, Learning suggested for the team, Meeting request, Urgent
+meeting request, and Probation review due: (name). When a new staff notice
+is about a job with its own number, add its title to that list. Research
+basis: the same as the rest of this brief (one clear count per job keeps
+the number meaningful, so staff act on it rather than tune it out). Legal
+rules: none new; no personal information is added or shared.
+
 ## 2. What the evidence says
 
 The education evidence bases (EEF, AERO, Evidence for Learning) don't

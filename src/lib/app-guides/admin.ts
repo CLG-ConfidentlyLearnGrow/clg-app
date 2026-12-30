@@ -74,6 +74,8 @@ Open **Sessions** in the side menu. Its sections include **Overview**, **Booking
 2. Under a notice, choose **Mark as seen** once you have read it, or **Mark as done** once you have dealt with it (for example, confirmed a library). Done notices move to the **Done** list at the bottom.
 3. Ticked by mistake? Open **Done** and choose **Not done yet: put it back**. **Mark all as read** marks every notice as seen at once.
 
+Tip: A notice about something that already has its own number in the side menu (a new tutoring enquiry or family profile, a library to confirm, award rates to load, a probation review, a suggested learning or a meeting request) still shows in **Notices**, but does not add to the **Sessions** number, so the same job is not counted twice.
+
 ### Book a session for a family
 1. In **Sessions**, choose **Book a session**.
 2. Choose who it is for, the subject, how long (1 hr minimum, in half-hour steps) and the first week. Narrow the days and times if you like.
