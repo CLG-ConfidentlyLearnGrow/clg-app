@@ -31,12 +31,17 @@ facts page, "Applications", 12 Dec 2026: owned by the CLG App project.)
 1. Who is filling it in: a parent or carer, or the learner aged 16 or over
    (under-16s are asked to get a parent or carer to fill it in).
 2. Contact details: first and last name, email, phone, state, suburb.
-3. For each learner (1 to 4): first name, year level, subjects (Mathematics,
-   English, Physics or Engineering at university or TAFE, or something
-   else), and optionally what would help most.
-4. Where (online, library or either), when to start, and what they are
-   interested in (weekly, a whole term, the Student Success Program, or
-   not sure). Optional: days and times, anything else, how they heard.
+3. For each learner (1 to 4; extra learners can be removed, but never the
+   first): first name, year level, subjects (Mathematics, English, Physics,
+   Engineering, or something else, which must then be typed in), and a
+   required educational goal (for example, more confidence in maths, or
+   lifting a grade from a D to an A).
+4. When to start (as soon as possible, from the start of next term, later,
+   or not sure) and what they are interested in (Student Success Program,
+   Home Education Program, Tutoring paid per term, Tutoring paid per week).
+   Optional: days and times (marked "not guaranteed"), anything else, and
+   how they heard about CLG from a list. Choosing **Referral** asks for the
+   name of the person who referred them.
 5. A declaration, and a separate, unticked opt-in for news and offers.
 
 Front-desk admins (owner, Operations, Support) see enquiries under
@@ -45,6 +50,14 @@ and Operations admins also get a **New tutoring enquiry** app notice (no
 names or details in it). Each enquiry moves from New to Contacted, Joined
 (they created a profile) or Closed, with private notes. The person who
 asked gets a short "we have received it" email.
+
+Changes after Carla tested the form (30 Dec 2026, migration
+`20261230400100_interest_form_changes.sql`): Physics is for school
+students too, so neither Physics nor Engineering says "(university or
+TAFE)"; the "where would you like sessions" question is gone; "Term 1"
+became "next term" so it never goes out of date; the goal is required;
+"how did you hear" is a list; the news opt-in reads "Email me CLG news
+and offers".
 
 ## Why (research)
 
@@ -87,7 +100,7 @@ asked gets a short "we have received it" email.
 ## Legal notes
 
 - **Collect only what is needed (APP 3).** Only the learner's first name,
-  year level and subjects are asked. No date of birth, school, address,
+  year level, subjects and educational goal are asked. No date of birth, school, address,
   health or learning needs. The form asks people not to include health or
   other sensitive details, which are only collected later, with consent,
   in the profile.
@@ -120,6 +133,10 @@ asked gets a short "we have received it" email.
   day per connection (using a scrambled copy of the address, never the
   address itself) and 200 a day in total. No third-party CAPTCHA, so no
   extra data goes to another company.
+- **Referrer's name.** The name of the person who referred them is a third
+  party's personal information. It is optional (only shown when Referral
+  is chosen), kept to 100 characters, used only to thank that person, and
+  deleted with the enquiry.
 - **No decision by computer program.** Nothing about the person is decided
   automatically, so the privacy policy's automated decisions section does
   not change.
