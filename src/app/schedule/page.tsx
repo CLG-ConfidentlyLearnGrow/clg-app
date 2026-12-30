@@ -77,6 +77,7 @@ import { // The scheduling forms:
 } from "./forms"; // End of the forms.
 import { BusyButton } from "@/components/busy-button"; // A button that shows it's busy while sending.
 import { TutorChangeAnswerBox } from "@/components/tutor-change-answer-box"; // The "Please confirm a change" box for tutor changes.
+import { AwayOnlineOfferBox, type AwayOnlineOffer } from "@/components/away-online-offer-box"; // The "Your tutor is away: online instead?" box for families (Carla, 30 Dec 2026).
 
 // The scheduling module's one page. Each person sees the sections that fit
 // their roles; the database decides which bookings and sessions they see.
@@ -244,13 +245,15 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
         .maybeSingle() // if any.
     : null; // otherwise none.
   const myCheck = myCheckRes?.data as { id: string } | null | undefined; // The check (if any).
-  const [bookingsRes, sessionsRes, requestTimesRes, makeupRes, moveRes] = await Promise.all([ // Reads five things at once:
+  const [bookingsRes, sessionsRes, requestTimesRes, makeupRes, moveRes, onlineAskRes] = await Promise.all([ // Reads six things at once:
     supabase.rpc("list_bookings"), // the bookings they can see,
     supabase.rpc("list_sessions", { p_from: addDays(localToday(), -14), p_to: addDays(localToday(), 70) }), // sessions from 2 weeks ago to 10 weeks ahead,
     supabase.rpc("booking_request_times"), // when each booking was asked for (to show the newest first),
     supabase.rpc("list_makeup_offers"), // make-up times offered after cancels (open ones and the last 30 days),
-    supabase.rpc("list_session_moves"), // and offers to move a session (open ones and the last 30 days).
+    supabase.rpc("list_session_moves"), // offers to move a session (open ones and the last 30 days),
+    isFamily ? supabase.rpc("my_away_online_offers") : Promise.resolve({ data: [] }), // and, in a family dashboard, sessions to move online during a tutor's time off.
   ]); // End of the reads.
+  const onlineAsks = (onlineAskRes.data ?? []) as AwayOnlineOffer[]; // The online questions for this family (the database only gives the person's own family).
   // Each dashboard shows only its own: all of them for admins, the tutor's
   // own in the tutor dashboard, and the family's children in a family one
   // (so an admin who is also a parent sees just their own children there).
@@ -376,8 +379,8 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
         ...s, // its details,
         href: here(s.id), // its address in this dashboard,
         count: // its number:
-          s.id === "sessions" && makeupsToPick.length + makeupsToConfirm.length + movesToAnswer.length // for the overview, make-up times to pick or confirm and moves to answer,
-            ? makeupsToPick.length + makeupsToConfirm.length + movesToAnswer.length // that number,
+          s.id === "sessions" && makeupsToPick.length + makeupsToConfirm.length + movesToAnswer.length + onlineAsks.length // for the overview, make-up times to pick or confirm, moves to answer and online questions,
+            ? makeupsToPick.length + makeupsToConfirm.length + movesToAnswer.length + onlineAsks.length // that number,
             : s.id === "bookings" && waitingForMe.length + familyToApprove.length // for bookings, requests and offers waiting,
             ? waitingForMe.length + familyToApprove.length // that number,
             : s.id === "notices" && unread // for notices, unread ones,
@@ -389,6 +392,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
     >{/* (end of the frame's settings) */}
       {section === "sessions" && ( // The sessions section:
         <>{/* (a group) */}
+          {isFamily && <AwayOnlineOfferBox rows={onlineAsks} />}{/* sessions to move online during a tutor's time off (shows nothing if none), */}
           {(isTutor || isFamily) && <TutorChangeAnswerBox />}{/* tutor changes CLG has asked this tutor or family to confirm (shows nothing if none), */}
           {myCheck && ( // If the tutor has an availability check:
             <Card // a card:

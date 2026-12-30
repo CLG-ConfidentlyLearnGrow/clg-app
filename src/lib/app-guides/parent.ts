@@ -208,6 +208,13 @@ Tip: If the change is still waiting 24 hr before a session, that session is canc
 
 Tip: Adding away dates early gets you full credit for those sessions.
 
+### When your tutor is away but can tutor online
+If your tutor takes time off but can still tutor online, and you have an in-person session at a time they can do online, a **Your tutor is away: online instead?** card shows in **Sessions**, **Overview**, and you get a notice.
+1. Choose **Yes, online with the same tutor** to keep the session at the same day and time on Teams. The Teams link shows on the session.
+2. Or choose **No, not online**. Then choose **Cancel this session**. There is no charge. If you would like a different time instead, type it in the box first, and CLG will contact you to arrange it.
+
+Tip: Please answer by the time shown on the card (24 hr before the session). If there is no answer by then, the session is cancelled with no charge, and you can ask for another time under **Sessions**, **Requests**.
+
 ### Ask for an extra or one-off session
 1. In **Sessions**, choose **Requests**, then **Ask for a session**.
 2. Choose your child, the subject and what you would like: an extra session before a significant date (a test, exam or assignment due date), a one-off in a public holiday week, or another time or tutor while your tutor is away.

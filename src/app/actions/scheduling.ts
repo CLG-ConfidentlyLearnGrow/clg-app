@@ -678,6 +678,23 @@ export async function addAwayDates(_prev: FormState, formData: FormData): Promis
   return done(n ? `Saved. ${n} booked session${n === 1 ? " was" : "s were"} cancelled.` : "Saved. No booked sessions were affected."); // Refreshes, updates Teams, and says how many (or none).
 } // End of addAwayDates.
 
+// The family answers "Would you like this session online with the same
+// tutor?" during a tutor's time off (Carla, 30 Dec 2026): online, or cancel
+// with no charge, with an optional different time for CLG's Requests list.
+export async function answerAwayOnlineOffer(_prev: FormState, formData: FormData): Promise<FormState> { // Takes the form; gives back a message or an error.
+  await requireViewer(); // Makes sure someone is signed in.
+  const parsed = z // Checks the form:
+    .object({ session: z.uuid(), choice: z.enum(["online", "cancel"]), note: z.string().trim().max(1000, "Please keep it under 1,000 characters.").optional() }) // the session, the choice, and a different time wanted,
+    .safeParse(Object.fromEntries(formData)); // from the form values.
+  if (!parsed.success) return { error: parsed.error.issues[0].message }; // Shows the first rule that failed.
+  const { session, choice, note } = parsed.data; // The checked answers.
+  const supabase = await createClient(); // Connects to the database.
+  const { error } = await supabase.rpc("answer_away_online_offer", { p_session: session, p_choice: choice, p_note: note || null }); // Sends the answer (the database checks it is their family).
+  if (error) return { error: plainError(error, "Sorry, your answer could not be saved. Please try again.") }; // The database said no.
+  if (choice === "online") return done("Thank you. The session is now online with the same tutor. The Teams link will show on the session."); // Online: refreshes, updates Teams, and says so.
+  return done(note ? "Thank you. The session is cancelled with no charge. CLG has the time you asked for and will be in touch." : "Thank you. The session is cancelled with no charge."); // Cancelled: refreshes and says so.
+} // End of answerAwayOnlineOffer.
+
 // Removes away dates.
 export async function removeAwayDates(formData: FormData) {
   await requireViewer(); // Makes sure someone is signed in.

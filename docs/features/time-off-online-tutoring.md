@@ -97,3 +97,41 @@ they did not need to lose, and admins did work they did not need to do.
 - **Time zones**: online times are Adelaide time, like the rest of
   **Sessions**, and are compared with the session on the student's clock,
   in the same way as usual availability.
+
+## Asking in-person families to go online (added 30 Dec 2026)
+
+Carla, 30 Dec 2026: "If tutors say away but still available online, a
+request gets sent to their current in-person students to agree to online
+sessions or agree to the cancellation and give them a space to ask for a
+different time (only after they say no to the online tutoring with the same
+tutor)." Migration
+`supabase/migrations/20261230900100_away_online_ask_families.sql`; tests in
+`supabase/tests/scheduling_away_online_ask.test.sql`.
+
+- **Evidence**: the same tutor at the same time keeps the routine and the
+  tutoring relationship, which the EEF and the National Student Support
+  Accelerator both link to impact (see above). Asking first, rather than
+  switching a child online without a yes, respects that online is not the
+  right fit for every learner, and keeps the family in the decision
+  (EEF parental engagement guidance: specific, easy-to-act-on asks).
+- **Who is asked**: each in-person session (library, home or school) on the
+  tutor's time off whose same day and time fits the tutor's online times,
+  when it is far enough away to answer (24 hr answer-by time plus at least
+  12 hr to answer). Other sessions go to CLG's list as before.
+- **The two steps**: "Yes, online with the same tutor" turns it into an
+  online session at the same time (the Teams job adds the link). "No, not
+  online" opens the second step: cancel with no charge, with an optional box
+  to ask for a different time, which goes to CLG's Requests list.
+- **No answer** (Carla chose 30 Dec 2026): 24 hr before the session it is
+  cancelled with full credit, the family is told and can ask for another
+  time, and CLG is told. This matches the existing rule that a change still
+  waiting 24 hr before a session cancels it with full credit. The 24 hr
+  uses the same "change waiting" setting.
+- **Credit and pay**: cancellations here count as cancels for the tutor's
+  time off from when the time off was entered, so the family always gets
+  full credit and the tutor is not paid for the session.
+- **Privacy and child safety**: the family is told only that the tutor is
+  away, never the tutor's reason. The question and answer are seen only by
+  the family, the tutor and CLG's admins. A session is never moved online
+  without a yes from the family (a parent, or the student with their own
+  login), so a parent can still say no for a child who should not be online.
