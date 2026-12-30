@@ -8,9 +8,9 @@
 // sibling's details.
 //
 // Each Overview is in two parts: one reads the person's own information,
-// and one shows it. The owner's profile preview (src/app/preview) uses the
-// showing part with made-up example information, so the preview always
-// looks the same as the real Overview (Carla, 27 Dec 2026).
+// and one shows it. The example Family and Student profiles (src/app/example)
+// use the showing part with made-up example information, so they always
+// look the same as the real Overview (Carla, 27 and 30 Dec 2026).
 //
 import type { ReactNode } from "react"; // The type for "anything that can be shown" (for type checking only).
 import { Card, Empty, TextLink } from "@/components/ui"; // Shared page parts: a card, an empty-state line and a text link.
@@ -81,7 +81,7 @@ async function BillingCard({ supabase, viewerId, setUp }: { supabase: Client; vi
 
 // What the Billing card shows, given the due dates of the invoices to pay
 // (soonest first) and how many things are still to set up. Kept apart from
-// the reading, so the owner's preview shows the same card with example
+// the reading, so the example profiles show the same card with example
 // information (Carla, 27 Dec 2026).
 export function BillingSummary({ dueDates, setUp }: { dueDates: string[]; setUp: number }) { // Takes the due dates and the number still to set up.
   return ( // Shows:
@@ -96,7 +96,7 @@ export function BillingSummary({ dueDates, setUp }: { dueDates: string[]; setUp:
 } // End of BillingSummary.
 
 // Everything the parent Overview shows, already read. The real page reads
-// it from the database; the owner's preview fills it with example
+// it from the database; the example profiles fill it with example
 // information. Both then show it the same way.
 export type ParentOverviewData = { // It has:
   onHold: boolean; // whether the family's sessions are on hold,
@@ -193,7 +193,7 @@ export async function ParentOverview({ viewerId, roles }: { viewerId: string; ro
 } // End of ParentOverview.
 
 // Everything the student Overview shows, already read (from the database,
-// or example information in the owner's preview).
+// or example information in the example profiles).
 export type StudentOverviewData = { // It has:
   onHold: boolean; // whether their sessions are on hold,
   studentId: string | null; // their own student record (none if they have no learner profile),
@@ -208,7 +208,7 @@ export type StudentOverviewData = { // It has:
 
 // Shows the student Overview from information already read. Only the
 // student's own record is used, so a sibling's details never show.
-// "canTick" lets them tick off steps (never in the owner's preview).
+// "canTick" lets them tick off steps (never in the example profiles).
 export function StudentOverviewView({ data, canTick }: { data: StudentOverviewData; canTick: boolean }) { // Takes the information and whether steps can be ticked.
   const { next, steps, studentId } = data; // The parts used most below.
   const tiles: Tile[] = [ // The quick-look tiles:

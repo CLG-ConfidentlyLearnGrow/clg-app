@@ -4,22 +4,36 @@
 // due to renew. Only the tutor's own sessions, students and checks are
 // shown (need-to-know: no family billing or contact details).
 //
+// Like the family Overviews, it is in two parts: one reads the tutor's own
+// information, and one shows it. The example Tutor profile (src/app/example)
+// uses the showing part with made-up information (Carla, 30 Dec 2026).
+//
 import { Card, TextLink } from "@/components/ui"; // Shared page parts: a card and a text link.
 import type { Role } from "@/lib/auth"; // The role type (for type checking only).
 import { getDashboardMenu, sessionsHref } from "@/lib/dashboard-menu"; // The side menu (shared with the page frame), and the Sessions page address.
 import { getToDoCounts } from "@/lib/to-do-counts"; // The to-do numbers.
-import { attentionLines, comingUp, plural, totalMinutes, weekOfSessions } from "@/lib/home-overview"; // Overview helpers.
+import { attentionLines, comingUp, plural, totalMinutes, weekOfSessions, type AttentionLine, type OverviewSession } from "@/lib/home-overview"; // Overview helpers, and the shapes of an attention line and a session.
 import { checkName } from "@/lib/checks"; // A check's name in words.
 import { currentTime, lengthLabel, sessionWhen, shortDate } from "@/lib/scheduling"; // The time now, lengths in hours, session times and short dates in words.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { AttentionCard, ComingUpCard, Tiles, type Tile } from "./overview-parts"; // The Overview building blocks.
 
-type CheckStatus = { kind: string; expires_on: string | null; status: string }; // One of the tutor's checks: which, when it expires, and its standing.
+export type CheckStatus = { kind: string; expires_on: string | null; status: string }; // One of the tutor's checks: which, when it expires, and its standing.
 
 // The words for each check standing.
 const STANDING: Record<string, string> = { expired: "Expired", expiring_soon: "Renew soon", missing: "Missing", current: "Current" }; // standing -> words.
 
-// Shows the tutor Overview.
+// Everything the tutor Overview shows, already read (from the database, or
+// example information in the example Tutor profile).
+export type TutorOverviewData = { // It has:
+  next: OverviewSession[]; // their own sessions still to come in the next 7 days, soonest first,
+  studentCount: number; // how many students they are matched with,
+  checks: CheckStatus[]; // their checks' standing,
+  attention: AttentionLine[]; // the "Needs your attention" lines,
+  focusBySession: Map<string, string>; // and the plan focus of each of the next sessions (by session id).
+}; // End of TutorOverviewData.
+
+// Reads and shows the tutor Overview.
 export async function TutorOverview({ viewerId, roles }: { viewerId: string; roles: Role[] }) { // Takes the tutor's id and all of their roles.
   const supabase = await createClient(); // Connects to the database.
   const [menu, todo, sessions, checksRes, studentsRes] = await Promise.all([ // Reads, at once:
@@ -31,30 +45,42 @@ export async function TutorOverview({ viewerId, roles }: { viewerId: string; rol
   ]); // End of the reads.
   const mine = sessions.filter((s) => s.tutor_id === viewerId); // Only their own sessions (an admin who also tutors can see others).
   const next = comingUp(mine, currentTime()); // Their sessions still to come in the next 7 days.
-  const minutes = totalMinutes(next); // How long those add up to.
-  const checks = (checksRes.data ?? []) as CheckStatus[]; // Their checks.
-  const needsAction = checks.filter((c) => c.status !== "current").sort((a, b) => (a.expires_on ?? "").localeCompare(b.expires_on ?? "")); // Checks missing, expired or due within 60 days, soonest first.
-  const nextExpiry = checks.filter((c) => c.expires_on).sort((a, b) => a.expires_on!.localeCompare(b.expires_on!))[0]; // The check that expires soonest.
-  const studentCount = new Set((studentsRes.data ?? []).map((r) => r.student_id)).size; // How many students they are matched with.
   // Which of the coming sessions already have a plan (Carla, 21 Nov 2026),
   // read for at most the 5 shown, using the index on the plan's session.
   const shown = next.slice(0, 5); // The next 5 sessions at most.
   const plansRes = shown.length > 0 // If there are any:
     ? await supabase.from("session_plans").select("next_session_id, focus").in("next_session_id", shown.map((s) => s.id)) // reads their plans' focus,
     : null; // otherwise nothing.
-  const focusBySession = new Map((plansRes?.data ?? []).map((p) => [p.next_session_id as string, p.focus as string])); // Each session's plan focus, looked up by session id.
+  return ( // Shows the Overview, from:
+    <TutorOverviewView data={{ // the information read:
+      next, // their coming sessions,
+      studentCount: new Set((studentsRes.data ?? []).map((r) => r.student_id)).size, // how many students they are matched with,
+      checks: (checksRes.data ?? []) as CheckStatus[], // their checks,
+      attention: attentionLines("tutor", menu, todo), // what needs them now,
+      focusBySession: new Map((plansRes?.data ?? []).map((p) => [p.next_session_id as string, p.focus as string])), // and each coming session's plan focus.
+    }} /> // End of the Overview.
+  ); // End of what is shown.
+} // End of TutorOverview.
+
+// Shows the tutor Overview from information already read.
+export function TutorOverviewView({ data }: { data: TutorOverviewData }) { // Takes the information.
+  const { next, checks, focusBySession } = data; // The parts used most below.
+  const minutes = totalMinutes(next); // How long the coming sessions add up to.
+  const needsAction = checks.filter((c) => c.status !== "current").sort((a, b) => (a.expires_on ?? "").localeCompare(b.expires_on ?? "")); // Checks missing, expired or due within 60 days, soonest first.
+  const nextExpiry = checks.filter((c) => c.expires_on).sort((a, b) => a.expires_on!.localeCompare(b.expires_on!))[0]; // The check that expires soonest.
+  const shown = next.slice(0, 5); // The next 5 sessions at most.
 
   const tiles: Tile[] = [ // The quick-look tiles:
     { label: "Next 7 days", value: plural(next.length, "session"), note: minutes ? lengthLabel(minutes) : undefined, href: "/dashboard/tutor/calendar" }, // sessions and hours in the coming week,
     { label: "Next session", value: next[0] ? sessionWhen(next[0].starts_at) : "None booked", note: next[0] ? `${next[0].student_name}, ${next[0].subject}` : undefined, href: sessionsHref("tutor") }, // the next session,
-    { label: "Your students", value: String(studentCount), href: "/dashboard/tutor?section=students" }, // how many students,
+    { label: "Your students", value: String(data.studentCount), href: "/dashboard/tutor?section=students" }, // how many students,
     { label: "Child safety checks", value: needsAction.length ? `${needsAction.length} to fix` : "All current", note: !needsAction.length && nextExpiry?.expires_on ? `Next expiry ${shortDate(nextExpiry.expires_on)}` : undefined, href: "/dashboard/tutor?section=checks", warn: needsAction.length > 0 }, // and their checks.
   ]; // End of the tiles.
 
   return ( // Shows:
     <>{/* (a group) */}
       <Tiles tiles={tiles} role="tutor" />{/* the quick-look tiles, */}
-      <AttentionCard lines={attentionLines("tutor", menu, todo)} />{/* what needs them now, */}
+      <AttentionCard lines={data.attention} />{/* what needs them now, */}
       <ComingUpCard sessions={next} show="student" sessionsHref={sessionsHref("tutor")} empty="No sessions in the coming week." />{/* their next sessions, */}
       {shown.length > 0 && ( // If they have sessions coming up:
         <Card title="Plans for your coming sessions" description="Your plan from the last session summary, with its materials, is on each student's Progress page.">{/* a card: */}
@@ -89,4 +115,4 @@ export async function TutorOverview({ viewerId, roles }: { viewerId: string; rol
       )}{/* End of the checks card. */}
     </> // End of the group.
   ); // End of what is shown.
-} // End of TutorOverview.
+} // End of TutorOverviewView.
