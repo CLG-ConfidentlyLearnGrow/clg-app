@@ -173,7 +173,8 @@ If CLG wants to move a student's sessions to you (or change the day and time), a
 4. If you are still tutoring online, choose **In my usual online times (from Hours and availability)**, or **In different times**. For different times, choose a day, a **From** time and a **To** time for each time you can tutor online, every week of this time off. Choose **Add another day or time** for more.
 5. Add times you could offer instead that week, if any. CLG uses them when it contacts the families.
 6. Choose **Save away dates**. New bookings skip those days, except online sessions in your online times. If you made a mistake, choose **Remove** within 2 hours.
-7. After 2 hours, CLG is told about your other booked sessions on those days (sessions in person, or online sessions outside your online times). Online sessions in your online times stay booked as normal. CLG contacts each family to offer another time, an online session or another tutor, or cancels the session.
+7. After 2 hours, if you are still tutoring online, each family with an in-person session at a time you can do online is asked whether they would like it online with you instead. If they say yes, the session becomes an online session with a Teams link and you are told. If they say no, or do not answer by 24 hr before the session, it is cancelled and you are told.
+8. CLG is told about your other booked sessions on those days (sessions in person at times you cannot do online, or online sessions outside your online times). Online sessions in your online times stay booked as normal. CLG contacts each family to offer another time, an online session or another tutor, or cancels the session.
 
 Tip: Tutoring online during time off is your choice. Only tick it if you really want to work then.
 
