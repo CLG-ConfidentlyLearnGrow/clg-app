@@ -3,8 +3,8 @@
 // subjects CLG offers, when to start, what they are interested in, how they
 // heard about CLG, where an enquiry is up to, and the collection notice
 // version. Used by the public form, the server action and the admin page.
-// Each fixed list matches the database (migrations 20261212400100 and
-// 20261230400100_interest_form_changes.sql).
+// Each fixed list matches the database (migrations 20261212400100,
+// 20261230400100 and 20261230950100_interest_tutoring_choice.sql).
 // See docs/features/tutoring-enquiries.md.
 
 // Who is sending the enquiry.
@@ -41,15 +41,15 @@ export const START_WHEN_NAMES: Record<StartWhen, string> = { // choice -> words:
   not_sure: "Not sure yet", // or not sure.
 }; // End of the words.
 
-// What they are interested in (Carla's list and order, 30 Dec 2026; names
-// follow the CLG Packages document; prices are not shown here).
-export const INTERESTED_IN = ["student_success", "home_education", "termly", "weekly"] as const; // The fixed list.
+// What they are interested in: the programs first, then plain tutoring
+// (Carla, 30 Dec 2026: no payment method is needed at the interest stage).
+// Names follow the CLG Packages document; prices are not shown here.
+export const INTERESTED_IN = ["student_success", "home_education", "tutoring"] as const; // The fixed list.
 export type InterestedIn = (typeof INTERESTED_IN)[number]; // One of those (for type checking).
 export const INTERESTED_IN_NAMES: Record<InterestedIn, string> = { // choice -> words:
   student_success: "Student Success Program", // the Student Success Program,
   home_education: "Home Education Program", // the Home Education Program,
-  termly: "Tutoring, paid per term", // tutoring paid each term,
-  weekly: "Tutoring, paid per week", // tutoring paid each week.
+  tutoring: "Tutoring", // or tutoring.
 }; // End of the words.
 
 // How they heard about CLG (a drop-down; Carla 30 Dec 2026). Choosing
