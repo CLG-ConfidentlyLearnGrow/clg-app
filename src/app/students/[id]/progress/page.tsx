@@ -24,6 +24,9 @@ import { AddGoalForm, FamilyNoteForm, PlanForm, ReflectionForm, SessionFileForm,
 import { AFTER_SESSION_MINUTES, PLAN_MINUTES, SESSION_CHANGE_DAYS, SUMMARY_MINUTES } from "@/lib/session-plans"; // The 15-minute guide and the 7 days a tutor can still make changes.
 import { StudentMaterialsCard, type StudentMaterial } from "./materials"; // The materials card, and the type for a material.
 import { BusyButton } from "@/components/busy-button"; // A button that shows it's busy while it sends.
+import { LearnerNotes } from "@/components/learner-notes"; // The list of learner notes (Carla, 30 Dec 2026).
+import { LearnerNoteForm } from "@/components/learner-notes-form"; // The form for adding a learner note.
+import type { LearnerNote } from "@/lib/tutoring-enquiries"; // The shape of a learner note.
 
 // A student as the database gives it.
 type StudentRow = { // (the shape)
@@ -192,6 +195,18 @@ export default async function ProgressPage({ params, searchParams }: PageProps<"
   const adminLevel = isStaff && tertiary && viewer.roles.includes("admin") ? await getAdminLevel() : null; // The viewer's admin level (only looked up when it's needed).
   const canWriteOverview = adminLevel !== null && FRONT_DESK.includes(adminLevel); // True if that level may write overviews.
   const isFamily = familyView; // True when showing the family view.
+  // Learner notes (Carla, 30 Dec 2026): front-desk admins see every note and
+  // choose who can see new ones; the learner's current tutors see and add
+  // notes that tutors can see. The database only gives each person the notes
+  // they may read, and never any to the family.
+  const notesLevel = isStaff && viewer.roles.includes("admin") ? (adminLevel ?? (await getAdminLevel())) : null; // The viewer's admin level (only looked up for admins).
+  const isDeskAdmin = notesLevel !== null && FRONT_DESK.includes(notesLevel); // True for the owner, Operations and Support admins.
+  const isTheirTutor = isStaff && (myAssignment.data ?? []).length > 0; // True for one of the learner's tutors.
+  const showNotes = isDeskAdmin || isTheirTutor; // Whether to show the notes card.
+  const learnerNotesRes = showNotes // For those who may see them:
+    ? await supabase.from("learner_notes").select("id, student_id, enquiry_id, learner_index, seen_by, body, written_by, written_at").eq("student_id", id).order("written_at", { ascending: false }).limit(100) // reads this learner's notes, newest first (at most 100),
+    : null; // (none for anyone else)
+  const learnerNotes = (learnerNotesRes?.data ?? []) as LearnerNote[]; // The notes.
   // Planning the roadmap: the student, a parent who manages them, or staff.
   const canPlan = isStaff || student.data.account_id === viewer.id || Boolean(familyLink.data?.can_manage); // True if the viewer may plan the roadmap.
 
@@ -554,6 +569,15 @@ export default async function ProgressPage({ params, searchParams }: PageProps<"
       </Card>{/* End of the card. */}
 
       {isStaff && <StudentMaterialsCard materials={studentMaterials} skillNames={skillNameById} />}{/* For staff: the materials card. */}
+
+      {showNotes && ( // For front-desk admins and the learner's tutors:
+        <Card collapsible title="Learner notes" description={isDeskAdmin ? "Notes from CLG admins and tutors, including notes from their enquiry. Tutors see only the notes marked Tutors and admins. The family does not see these notes in the app." : "Notes from CLG and other tutors about this learner, such as goals and what works well. The family does not see these notes in the app."}>{/* a card that can fold away: */}
+          <div className="space-y-4">{/* (a group:) */}
+            <LearnerNoteForm studentId={id} tutorOnly={!isDeskAdmin} />{/* the add form (tutors add notes tutors can see), */}
+            <LearnerNotes notes={learnerNotes} canRemove={(n) => isDeskAdmin || n.written_by === viewer.id} back={`/students/${id}/progress`} />{/* and the notes. */}
+          </div>{/* End of the group. */}
+        </Card> // End of the card.
+      )}{/* End of the notes part. */}
 
       {isStaff && ( // For staff: the plan for the next session, ready to use.
         <Card // a card:

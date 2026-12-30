@@ -155,10 +155,18 @@ People who are interested in tutoring fill in the short public form **app.clgtut
 ### Follow up a new enquiry
 1. Open **Tutoring enquiries** in the side menu. A number shows how many are new. The owner and Operations admins also get a **New tutoring enquiry** notice.
 2. Choose **Open** to see the contact details, each learner's first name, year level, subjects and educational goal, what they are interested in, and how they heard about CLG (with the name of anyone who referred them). Tap the email or phone number to get in touch.
-3. After you contact them, set the status to **Contacted**, add a short private note, and choose **Save**.
-4. When the family creates their profile in the app, set it to **Joined**. If they decide not to go ahead, or stop replying, set it to **Closed**.
+3. After you contact them, set the status to **Contacted** and choose **Save status**.
+4. Under **Learner notes**, add anything worth keeping, such as goals they mentioned or what works for the learner. Choose **Admins only**, or **Tutors and admins** so the learner's tutor sees it once they are matched, then choose **Add note**. Families do not see these notes in the app.
+5. When the family creates their profile with the same email and confirms it, the enquiry connects to it by itself. The status changes to **Has a profile**, followed by where each learner is up to in Matching (for example **Needs a tutor**, **Waitlist** or **Matched, sessions running**). Each learner connects to the child with the same first name, and their notes move onto that child's progress page, so nothing is written twice.
+6. If they decide not to go ahead, or stop replying, set it to **Closed**.
 
-Tip: Only email CLG news and offers to people whose enquiry says **News and offers: Yes**. Enquiries are deleted 12 months after they were last saved.
+### Connect an enquiry to a profile by hand
+If the family used a different email for their profile, or already had a profile before they sent the form, open the enquiry and type their profile's email under **Their profile**, then choose **Connect profile**. If a learner did not connect (for example the child's name is spelled differently), choose the right child in the list for that learner and choose **Save**. If the app connected the wrong profile, choose **Disconnect profile**: the notes go back onto the enquiry and the app will not connect it again by itself.
+
+### Follow up a new profile made without an enquiry
+When a family or learner creates a profile without sending the interest form first, they show in the same **Tutoring enquiries** list as **Profile, no form**, and the owner and Operations admins get a **New family profile** notice. Open it to see their email, phone and learners, contact them, then set the status to **Contacted** and choose **Save status**. You can add learner notes there too. Every new family or learner also gets a **Welcome to CLG Tutoring** email 5 minutes after they confirm their email.
+
+Tip: Only email CLG news and offers to people whose enquiry says **News and offers: Yes**. Enquiries are deleted 12 months after they were last saved. Learner notes that moved onto a profile stay with the learner's record.
 
 ## Families
 
@@ -507,6 +515,7 @@ Open **Progress** in the side menu.
 - **Recent notes to spot-check**: is the next step specific, and the tip for home a small habit?
 - **How progress tracking is going** shows the measures for any dates you choose.
 - Each tutor sends a session summary and a plan for the next session together, in the 15 paid minutes after the session. To read a plan, open the student's progress page: **Plan for the next session** shows the newest one with its materials, and older plans sit under **Recent sessions**. You can correct a plan or remove a session file at any time; tutors can for 7 days.
+- **Learner notes**: on the student's progress page, owner, Operations and Support admins see every note about the learner, including notes from their enquiry, and choose **Admins only** or **Tutors and admins** for new ones. The learner's current tutors see and add only **Tutors and admins** notes. Families do not see them in the app.
 - **Yearly study plan**: on the student's progress page, the tutor (or you) writes the plan for the year, term by term, linking roadmap goals and assessments. Every save is kept as a dated version and the family is told. It is part of the study plans add-on, and tutors need the study plan training first.
 
 ### Record a family's term review answer

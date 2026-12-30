@@ -89,29 +89,32 @@ set role authenticated; -- as a signed-in person
 select tests.eq((select count(*) from public.tutoring_enquiries), 4::bigint, 'operations admin sees enquiries'); -- checks Operations admins see them
 reset role; -- back to the test user
 
+-- Runs the 30 Dec 2026 profile connections and learner notes change again (it replaces the save function, so it comes after the files above).
+\ir ../migrations/20261230960100_enquiries_follow_profiles_and_learner_notes.sql
+
 select tests.claims('00000000-0000-0000-0000-0000000007c1', 'aal2'); -- acting as the support admin
 set role authenticated; -- as a signed-in person
 select tests.eq((select count(*) from public.tutoring_enquiries), 4::bigint, 'support admin sees enquiries'); -- checks Support admins (front desk) see them
-select public.tutoring_enquiry_save(:'enq1', 'contacted', 'Called Jo on Monday. Booking a chat.'); -- marks it contacted with a note
+select public.tutoring_enquiry_save(:'enq1', 'contacted'); -- marks it contacted
 reset role; -- back to the test user
 select tests.eq((select count(*) from public.tutoring_enquiries where id = :'enq1' and status = 'contacted' and contacted_at is not null and reviewed_by = '00000000-0000-0000-0000-0000000007c1'), 1::bigint, 'contacted saved with when and who'); -- checks the save
 
 select tests.claims('00000000-0000-0000-0000-0000000007c1', 'aal1'); -- the same admin without two-step login
 set role authenticated; -- as a signed-in person
 select tests.eq((select count(*) from public.tutoring_enquiries), 0::bigint, 'admin without two-step login sees nothing'); -- checks two-step login is needed
-select tests.fails(format($$select public.tutoring_enquiry_save(%L, 'closed', '')$$, :'enq1'), 'admin without two-step login updates'); -- checks they cannot update
+select tests.fails(format($$select public.tutoring_enquiry_save(%L, 'closed')$$, :'enq1'), 'admin without two-step login updates'); -- checks they cannot update
 reset role; -- back to the test user
 
 select tests.claims('00000000-0000-0000-0000-0000000007c2', 'aal2'); -- acting as the finance admin
 set role authenticated; -- as a signed-in person
 select tests.eq((select count(*) from public.tutoring_enquiries), 0::bigint, 'finance admin sees nothing'); -- checks Finance admins do not see enquiries
-select tests.fails(format($$select public.tutoring_enquiry_save(%L, 'closed', '')$$, :'enq1'), 'finance admin updates'); -- checks they cannot update
+select tests.fails(format($$select public.tutoring_enquiry_save(%L, 'closed')$$, :'enq1'), 'finance admin updates'); -- checks they cannot update
 reset role; -- back to the test user
 
 select tests.claims('00000000-0000-0000-0000-000000000011', 'aal2'); -- acting as tutor T1
 set role authenticated; -- as a signed-in person
 select tests.eq((select count(*) from public.tutoring_enquiries), 0::bigint, 'tutor sees nothing'); -- checks tutors cannot see enquiries
-select tests.fails(format($$select public.tutoring_enquiry_save(%L, 'closed', '')$$, :'enq1'), 'tutor updates'); -- checks tutors cannot update
+select tests.fails(format($$select public.tutoring_enquiry_save(%L, 'closed')$$, :'enq1'), 'tutor updates'); -- checks tutors cannot update
 reset role; -- back to the test user
 
 select tests.claims('00000000-0000-0000-0000-000000000001'); -- acting as a parent
@@ -122,11 +125,12 @@ reset role; -- back to the test user
 -- Status rules.
 select tests.claims('00000000-0000-0000-0000-0000000000a0', 'aal2'); -- acting as the owner
 set role authenticated; -- as a signed-in person
-select tests.fails(format($$select public.tutoring_enquiry_save(%L, 'won', '')$$, :'enq1'), 'status not on the list'); -- checks only listed statuses
-select tests.fails($$select public.tutoring_enquiry_save('00000000-0000-0000-0000-000000000999', 'closed', '')$$, 'enquiry that does not exist'); -- checks a missing enquiry is reported
-select public.tutoring_enquiry_save(:'enq1', 'joined', ''); -- marks it joined and clears the note
+select tests.fails(format($$select public.tutoring_enquiry_save(%L, 'won')$$, :'enq1'), 'status not on the list'); -- checks only listed statuses
+select tests.fails($$select public.tutoring_enquiry_save('00000000-0000-0000-0000-000000000999', 'closed')$$, 'enquiry that does not exist'); -- checks a missing enquiry is reported
+select tests.fails(format($$select public.tutoring_enquiry_save(%L, 'joined')$$, :'enq1'), 'has a profile chosen by hand with no profile connected'); -- checks "Has a profile" only comes from connecting a profile
+select public.tutoring_enquiry_save(:'enq1', 'closed'); -- marks it closed
 reset role; -- back to the test user
-select tests.eq((select count(*) from public.tutoring_enquiries where id = :'enq1' and status = 'joined' and admin_notes is null and contacted_at is not null), 1::bigint, 'joined keeps the first contacted time and clears the note'); -- checks the save
+select tests.eq((select count(*) from public.tutoring_enquiries where id = :'enq1' and status = 'closed' and contacted_at is not null), 1::bigint, 'closed keeps the first contacted time'); -- checks the save
 
 -- ---------------------------------------------------------------------------
 -- The nightly tidy-up.
