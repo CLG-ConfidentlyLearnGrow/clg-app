@@ -16,6 +16,8 @@
 begin;
 -- Runs the change again (checks it can run twice).
 \ir ../migrations/20261230970100_enquiries_follow_profiles_and_learner_notes.sql
+-- Runs the approved welcome email wording again too (it replaces the pick-up, so it comes after).
+\ir ../migrations/20261230995100_welcome_email_wording.sql
 
 -- Makes sure the two staff_levels.test.sql admins are at the levels this test needs (later tests may change them).
 insert into public.account_roles (account_id, role) values ('00000000-0000-0000-0000-0000000007c1', 'admin'), ('00000000-0000-0000-0000-0000000007c2', 'admin') on conflict do nothing; -- both hold the admin role
@@ -145,19 +147,19 @@ reset role; -- back to the test user
 
 -- Welcome emails: sent once, after the wait, and without the contact promise when CLG already called.
 set role service_role; -- as the email sender
-select tests.eq((select count(*) from public.welcome_emails_claim(50) where email in ('robin.family@example.com', 'solo.parent@example.com')), 0::bigint, 'nothing sent before the 5 minutes are up'); -- checks the wait
+select tests.eq((select count(*) from public.welcome_emails_collect(50) where email in ('robin.family@example.com', 'solo.parent@example.com')), 0::bigint, 'nothing sent before the 5 minutes are up'); -- checks the wait
 reset role; -- back to the test user
 update public.welcome_emails set due_at = now() - interval '1 minute' where account_id in ('00000000-0000-0000-0000-00000000e001', '00000000-0000-0000-0000-00000000e002'); -- pretends the 5 minutes have passed
 set role service_role; -- as the email sender
-create temp table sent_welcome as select * from public.welcome_emails_claim(50) where email in ('robin.family@example.com', 'solo.parent@example.com'); -- collects the due emails
+create temp table sent_welcome as select * from public.welcome_emails_collect(50) where email in ('robin.family@example.com', 'solo.parent@example.com'); -- collects the due emails
 reset role; -- back to the test user
 select tests.eq((select count(*) from sent_welcome), 2::bigint, 'two welcome emails sent'); -- checks both went
-select tests.eq((select count(*) from sent_welcome where email = 'robin.family@example.com' and subject = 'Welcome to CLG Tutoring' and first_name = 'Robin' and body not like '%two business days%' and button = 'Open my profile'), 1::bigint, 'already contacted family gets no contact promise'); -- checks the contact line is left out
-select tests.eq((select count(*) from sent_welcome where email = 'solo.parent@example.com' and body like '%within two business days%' and footer like 'ABN 61 247 841 912.%'), 1::bigint, 'new family gets the contact promise'); -- checks the contact line is there
+select tests.eq((select count(*) from sent_welcome where email = 'robin.family@example.com' and subject = 'Welcome to CLG Tutoring' and first_name = 'Robin' and greeting = 'Hello Robin,' and body not like '%two business days%' and body like '%(please note you are not guaranteed these days and times)%' and button = 'Open my profile'), 1::bigint, 'already contacted family gets no contact promise'); -- checks the contact line is left out
+select tests.eq((select count(*) from sent_welcome where email = 'solo.parent@example.com' and body like '%within two business days%' and footer like 'CLG Tutoring. ABN 61 247 841 912.%'), 1::bigint, 'new family gets the contact promise'); -- checks the contact line is there
 set role service_role; -- as the email sender
-select tests.eq((select count(*) from public.welcome_emails_claim(50) where email in ('robin.family@example.com', 'solo.parent@example.com')), 0::bigint, 'each welcome email is sent once'); -- checks no repeat
+select tests.eq((select count(*) from public.welcome_emails_collect(50) where email in ('robin.family@example.com', 'solo.parent@example.com')), 0::bigint, 'each welcome email is sent once'); -- checks no repeat
 reset role; -- back to the test user
-select tests.fails($$set local role authenticated; select public.welcome_emails_claim(50)$$, 'signed-in person collects welcome emails'); -- checks only the server can
+select tests.fails($$set local role authenticated; select public.welcome_emails_collect(50)$$, 'signed-in person collects welcome emails'); -- checks only the server can
 reset role; -- back to the test user (in case the line above changed it)
 
 -- Concerning words in learner notes are checked like other notes.
