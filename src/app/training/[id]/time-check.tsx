@@ -1,7 +1,7 @@
 // Summary: after finishing a paid training module, the person checks the
 // time the app recorded, or changes it with a reason (for example reading
 // offline, or a connection fault). Pay uses this time. It can be checked
-// once, within 3 days of finishing (Carla, 29 Dec 2026).
+// once, until the end of the day they finish (Carla, 29 and 30 Dec 2026).
 //
 "use client"; // Runs in the browser, so the form can show its reply straight away.
 
@@ -19,7 +19,7 @@ export function TimeCheck({ completionId, offered, recorded }: { completionId: s
       <input type="hidden" name="completion_id" value={completionId} />{/* the completion's id (hidden), */}
       <p className="text-sm text-zinc-700">{/* what was recorded: */}
         {recorded > 0 ? `The app recorded ${recorded} min on this module.` : "The app did not record any time on this module (for example you started it before times were recorded), so its guide time is shown."}{" "}
-        If you spent longer or shorter, for example reading part of it offline, change the minutes and say why. If you do nothing, this time is used in 3 days.
+        If you spent longer or shorter, for example reading part of it offline, change the minutes and say why. Please check it today: if you do nothing, this time is used at the end of the day.
       </p>{/* End of the explanation. */}
       <Field label="Minutes you spent" name="minutes" type="number" min={1} max={480} required defaultValue={offered} />{/* the minutes, */}
       <TextArea label="Why it is different (only if you changed it)" name="reason" rows={2} maxLength={300} hint="For example: I read the lessons offline first, or the page lost its connection." />{/* the reason, */}
