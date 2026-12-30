@@ -92,7 +92,7 @@ Where: **Your students**, then **Progress and notes**. Then **CLG materials**.
 
 ## Cancelling and changes
 
-Cancel in the app, never by text: choose **Cancel**, pick a reason, and offer two other times that week for a make-up. Add away dates as early as you can.
+Cancel in the app, never by text: choose **Cancel**, pick a reason, and offer two other times that week for a make-up. Add away dates as early as you can, and say whether it is full time off or you can still tutor online.
 
 If CLG needs to change a student's tutor or time, everyone confirms before anything moves.
 

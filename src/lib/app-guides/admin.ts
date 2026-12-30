@@ -137,9 +137,9 @@ When a family blocks a tutor, or a tutor blocks a student, it shows in **Session
 In **Sessions**, choose **Away dates**, choose who will be away and the dates, and choose **Save away dates**. A student's booked sessions on those days are cancelled. A tutor's are not: see below.
 
 ### Sort out sessions when a tutor is away
-A tutor's away dates do not cancel sessions on their own. Two hours after a tutor adds away dates, you get a **Tutor away** notice listing the booked sessions on those days, and a number shows on **Away dates**.
-1. In **Sessions**, choose **Away dates**. **Sessions during tutor away dates** lists each one, with any times the tutor can offer instead.
-2. Contact the family and offer another time or another tutor. Changing the session to another time or tutor takes it off the list.
+A tutor's away dates do not cancel sessions on their own. A tutor chooses full time off, or time off while still tutoring online (in their usual online times, or in different times they enter). Two hours after a tutor adds away dates, you get a **Tutor away** notice listing the booked sessions on those days that need sorting out, and a number shows on **Away dates**. Online sessions in the tutor's online times stay booked and are not listed.
+1. In **Sessions**, choose **Away dates**. **Sessions during tutor away dates** lists each one, with the tutor's online times (if they are still tutoring online) and any times the tutor can offer instead. The **Away dates** list shows each tutor's entry as **Full time off** or **Still tutoring online**.
+2. Contact the family and offer another time or another tutor, or, if the tutor is still tutoring online, an online session in their online times. Changing the session to another time or tutor takes it off the list.
 3. If nothing suits, choose **Cancel session**. The family gets full credit and is told, with the tutor's other times and how to ask for another time or tutor.
 
 ### Book again answers
