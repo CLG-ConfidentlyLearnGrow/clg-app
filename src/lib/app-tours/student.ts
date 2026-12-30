@@ -89,7 +89,7 @@ Why: You should always be able to speak up, and know someone will listen.
 
 ## You are all set
 
-That is the tour. Whenever you need a refresher, choose **Show me how** next to the page heading to see the steps for that page. For anything else, open **App guide** in the side menu and search, for example "cancel" or "roadmap".
+That is the tour. Whenever you need a refresher, choose **Show me how** next to the page heading to see the steps for that page. For anything else, open **App guide** in the side menu and search, for example "calendar" or "progress".
 
 After an app update, a **What is new** box shows what has changed for you.
 `, // End of the tour's text.

@@ -56,7 +56,7 @@ export default async function GuidePage({ searchParams }: PageProps<"/guide">) {
         <input type="hidden" name="as" value={role} />{/* keeps the dashboard (hidden), */}
         <input type="hidden" name="g" value={id} />{/* keeps the guide (hidden), */}
         <label className="sr-only" htmlFor="guide-q">Search this guide</label>{/* a label for screen readers, */}
-        <input id="guide-q" name="q" defaultValue={q} placeholder="Search, e.g. cancel, invoice, password" className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm shadow-sm focus:border-brand focus:ring-2 focus:ring-teal-100 focus:outline-none" />{/* the box, */}
+        <input id="guide-q" name="q" defaultValue={q} placeholder="Search, e.g. calendar, progress, password" className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm shadow-sm focus:border-brand focus:ring-2 focus:ring-teal-100 focus:outline-none" />{/* the box, */}
         <button type="submit" className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white">Search</button>{/* and the button. */}
       </form>{/* End of the search. */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-5 text-sm shadow-sm">{/* a card for the app tour: */}
