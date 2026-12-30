@@ -259,6 +259,11 @@ For 7 days after the summary, open the student's progress page. Under **Recent s
 2. Under **Add a goal**, write the goal, choose the curriculum skills it covers, and an aim-by date if you like.
 3. Choose **Add goal**. As the student improves, move the skill levels up on **Goals and skills**.
 
+### Read and add learner notes
+1. Open the student's **Progress and notes** and open **Learner notes**.
+2. Read what CLG has noted, such as goals the family mentioned when they first got in touch, and what works well for the learner.
+3. To add a note (for example a goal you agreed with the learner), write it and choose **Add note**. CLG admins and the learner's other tutors can see it. The family cannot.
+
 ### Look at work the family uploaded
 When a family uploads a school report, a school learning plan or marked work, it shows under **New uploads from families**. Choose **Have a look**, then **Look at it and link skills** to add a comment and link any skills it shows.
 

@@ -117,12 +117,19 @@ async function newApplications(): Promise<number | undefined> {
 } // End of newApplications.
 
 // How many tutoring enquiries from the public "Register tutoring interest"
-// form are new (Carla, 12 Dec 2026), for the menu number. The database only
-// lets front-desk admins (owner, Operations, Support) count them; anyone
-// else (or a problem) gets no number.
+// form are new (Carla, 12 Dec 2026), plus new profiles made without an
+// enquiry that nobody has contacted yet (Carla, 30 Dec 2026), for the menu
+// number. The database only lets front-desk admins (owner, Operations,
+// Support) count them; anyone else (or a problem) gets no number.
 async function newEnquiries(): Promise<number | undefined> { // No inputs: it counts for the signed-in admin.
-  const { count, error } = await (await createClient()).from("tutoring_enquiries").select("id", { count: "exact", head: true }).eq("status", "new"); // Counts the new ones without reading them.
-  return error || !count ? undefined : count; // No number if none, or if it could not be counted.
+  const supabase = await createClient(); // Connects to the database as the signed-in person.
+  const [enquiries, profiles] = await Promise.all([ // Counts, at the same time, without reading them:
+    supabase.from("tutoring_enquiries").select("id", { count: "exact", head: true }).eq("status", "new"), // the new enquiries,
+    supabase.from("profile_follow_ups").select("account_id", { count: "exact", head: true }).eq("status", "new"), // and the new profiles to contact.
+  ]); // End of the counts.
+  if (enquiries.error || profiles.error) return undefined; // Could not count: no number.
+  const total = (enquiries.count ?? 0) + (profiles.count ?? 0); // Both together.
+  return total || undefined; // No number if none.
 } // End of newEnquiries.
 
 // How many check-in answers need follow-up (a low rating, "not a good fit",

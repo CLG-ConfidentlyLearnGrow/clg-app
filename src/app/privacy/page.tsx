@@ -90,7 +90,10 @@ export default function PrivacyPage() {
             and what they are interested in; and how they heard about CLG, including the name of the person who referred
             them if they choose to give it (only to thank that person). To reply to the enquiry and talk about tutoring. No
             account is needed, and only CLG&apos;s admin team can see enquiries. News and offers are emailed only to people
-            who ask for them.{/* people who register interest (form changes, Carla 30 Dec 2026). */}
+            who ask for them. If you later create a profile with the same email address, your enquiry is connected to it,
+            and notes CLG staff wrote about each learner move onto that learner&apos;s record, so you do not have to tell us
+            the same things twice. Those notes are seen only by CLG&apos;s admin team and, where marked, the learner&apos;s
+            current tutors. You can ask to see them at any time.{/* people who register interest (form changes, Carla 30 Dec 2026; enquiries connect to profiles, Carla 30 Dec 2026). */}
           </li>{/* (end of point) */}
           <li>{/* Point (Carla, 16 Nov 2026; who can read chats made plain, 21 Dec 2026): */}
             <strong>Help chat:</strong> the questions you ask CLG and CLG&apos;s answers, with who wrote them and when. To
@@ -217,7 +220,7 @@ export default function PrivacyPage() {
           <li>Invoices and payment records: 7 years (tax law).</li>{/* invoices, */}
           <li>Tutor records and child safety checks: 7 years after the tutor leaves.</li>{/* tutor records, */}
           <li>Job applications not offered a role (or withdrawn): 12 months after the decision. Successful applications: 7 years.</li>{/* tutor applications, */}
-          <li>Tutoring enquiries: 12 months after CLG last updates them, then deleted automatically.</li>{/* tutoring enquiries (Carla, 12 Dec 2026), */}
+          <li>Tutoring enquiries: 12 months after CLG last updates them, then deleted automatically. Notes that moved onto a learner&apos;s record are kept with that record.</li>{/* tutoring enquiries (Carla, 12 Dec 2026; notes follow the learner, 30 Dec 2026), */}
           <li>{/* help chats (Carla, 16 Nov 2026): */}
             Help chats: 2 years after the last message, then deleted automatically. Chats that may hold a child safety
             concern are kept as safety records. CLG may also keep a chat for staff training or to follow a concern, and,

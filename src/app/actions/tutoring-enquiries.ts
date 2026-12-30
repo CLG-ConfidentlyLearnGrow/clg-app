@@ -1,8 +1,11 @@
 // Summary: the server actions for tutoring enquiries (Carla, 12 Dec 2026).
 // Anyone can send an enquiry from the public "Register tutoring interest"
 // page with no account (with spam checks). Front-desk admins (owner,
-// Operations and Support) mark each enquiry as contacted, joined or closed,
-// and keep private notes. See docs/features/tutoring-enquiries.md.
+// Operations and Support) mark each enquiry as contacted or closed, connect
+// it to the family's profile when the app has not done so by itself, follow
+// up new profiles made without an enquiry, and keep learner notes that move
+// onto the profile (Carla, 30 Dec 2026). See docs/features/tutoring-enquiries.md
+// and docs/features/enquiry-to-profile.md.
 //
 "use server"; // Marks every function in this file as a server action (it runs only on the server).
 
@@ -10,7 +13,7 @@ import { randomUUID } from "node:crypto"; // Makes a fresh id for the thank-you 
 import { revalidatePath } from "next/cache"; // Refreshes pages after a change, so they show the new data.
 import { z } from "zod"; // The form-checking library.
 import { checkFormStamp, scrambleAddress, senderAddress } from "@/lib/apply-token"; // The spam checks: the signed form stamp, the sender's address and its scrambled form.
-import { FRONT_DESK, requireAdminLevel } from "@/lib/auth"; // The front-desk admin group, and the check that the person is one.
+import { FRONT_DESK, requireAdminLevel, requireViewer } from "@/lib/auth"; // The front-desk admin group, the check that the person is one, and the signed-in check.
 import { STATES } from "@/lib/checks"; // The Australian states.
 import { emailIsSetUp, sendEmails } from "@/lib/email/send"; // Checks email is set up, and sends emails.
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
@@ -23,14 +26,16 @@ import {
   ENQUIRY_STATUSES, // Where an enquiry can be up to.
   HEARD_FROM, // How they heard about CLG.
   INTERESTED_IN, // What kind of tutoring.
+  MANUAL_STATUSES, // The statuses an admin can choose by hand.
   MAX_LEARNERS, // The most learners on one enquiry.
+  NOTE_AUDIENCES, // Who can see a learner note.
   START_WHEN, // When they would like to start.
   SUBJECTS, // The subjects CLG offers.
 } from "@/lib/tutoring-enquiries"; // (shared words for enquiries)
 
 // The plain database messages that are safe to show as they are (they start
 // with these words); anything else gets a general message.
-const PLAIN = /^(Please|Too many|We are|Choose|Only |That )/; // The starts of the database's own plain messages.
+const PLAIN = /^(Please|Too many|We are|Choose|Only |That |Connect |This enquiry|No family)/; // The starts of the database's own plain messages.
 
 // A short text answer that must be filled in, with plain messages.
 const needed = (label: string, max: number, min = 1) => // Takes the question's name, the longest and shortest lengths:
@@ -143,18 +148,128 @@ export async function submitTutoringEnquiry(_prev: FormState, formData: FormData
 // The rules for an admin's update.
 const saveSchema = z.object({
   id: z.uuid(), // which enquiry,
-  status: z.enum(ENQUIRY_STATUSES, "Choose New, Contacted, Joined or Closed."), // where it is up to,
-  admin_notes: z.string().trim().max(4000, "Please keep the notes under 4,000 characters.").default(""), // private notes.
+  status: z.enum(ENQUIRY_STATUSES, "Choose New, Contacted or Closed."), // where it is up to.
 }); // End of the rules.
 
-// Saves an enquiry's status and notes (front-desk admins).
+// A database error in plain words, or a general message (never internal details).
+function plainError(message: string, fallback = "Could not save. Please try again."): string {
+  return PLAIN.test(message) ? message : fallback; // The database's own plain message, or the general one.
+} // End of plainError.
+
+// Saves an enquiry's status (front-desk admins). "Has a profile" is set by
+// connecting a profile, not from this form (Carla, 30 Dec 2026).
 export async function saveTutoringEnquiry(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireAdminLevel(FRONT_DESK); // Makes sure the person is a front-desk admin (the database checks again).
   const parsed = saveSchema.safeParse(Object.fromEntries(formData)); // Checks the form against the rules.
   if (!parsed.success) return { error: parsed.error.issues[0].message }; // Shows the first rule that failed.
-  const { id, status, admin_notes } = parsed.data; // The enquiry, its status and notes.
-  const { error } = await (await createClient()).rpc("tutoring_enquiry_save", { p_id: id, p_status: status, p_notes: admin_notes }); // Saves it as the signed-in admin.
-  if (error) return { error: PLAIN.test(error.message) ? error.message : "Could not save. Please try again." }; // Failed: the plain message, or a general one.
+  const { error } = await (await createClient()).rpc("tutoring_enquiry_save", { p_id: parsed.data.id, p_status: parsed.data.status }); // Saves it as the signed-in admin.
+  if (error) return { error: plainError(error.message) }; // Failed: the plain message, or a general one.
   revalidatePath("/admin/enquiries"); // Refreshes the list.
   return { message: "Saved." }; // Confirms it.
 } // End of saveTutoringEnquiry.
+
+// The rules for connecting an enquiry to a profile by email.
+const connectSchema = z.object({
+  id: z.uuid(), // which enquiry,
+  email: z.email("Enter the email address of their CLG profile.").trim().toLowerCase(), // the profile's email.
+}); // End of the rules.
+
+// Connects an enquiry to the family or learner profile with this email
+// (front-desk admins), for families who signed up with another email or
+// already had a profile.
+export async function connectTutoringEnquiry(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdminLevel(FRONT_DESK); // Makes sure the person is a front-desk admin (the database checks again).
+  const parsed = connectSchema.safeParse(Object.fromEntries(formData)); // Checks the form against the rules.
+  if (!parsed.success) return { error: parsed.error.issues[0].message }; // Shows the first rule that failed.
+  const { error } = await (await createClient()).rpc("tutoring_enquiry_connect", { p_id: parsed.data.id, p_email: parsed.data.email }); // Connects it as the signed-in admin.
+  if (error) return { error: plainError(error.message, "Could not connect the profile. Please try again.") }; // Failed: the plain message, or a general one.
+  revalidatePath("/admin/enquiries"); // Refreshes the list and the enquiry.
+  return { message: "Connected. The status now follows their profile." }; // Confirms it.
+} // End of connectTutoringEnquiry.
+
+// Disconnects an enquiry from its profile (front-desk admins), for example
+// when the app connected the wrong one.
+export async function disconnectTutoringEnquiry(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdminLevel(FRONT_DESK); // Makes sure the person is a front-desk admin (the database checks again).
+  const id = z.uuid().safeParse(formData.get("id")); // Checks the enquiry's id.
+  if (!id.success) return { error: "That enquiry was not found." }; // Not an id: says so.
+  const { error } = await (await createClient()).rpc("tutoring_enquiry_disconnect", { p_id: id.data }); // Disconnects it as the signed-in admin.
+  if (error) return { error: plainError(error.message) }; // Failed: the plain message, or a general one.
+  revalidatePath("/admin/enquiries"); // Refreshes the list and the enquiry.
+  return { message: "Disconnected. The app will not connect it again by itself." }; // Confirms it.
+} // End of disconnectTutoringEnquiry.
+
+// The rules for connecting one learner on an enquiry to a child in the profile.
+const connectLearnerSchema = z.object({
+  id: z.uuid(), // which enquiry,
+  learner: z.coerce.number().int().min(0).max(MAX_LEARNERS - 1), // which learner on it (0 is the first),
+  student_id: z.union([z.uuid(), z.literal("")]), // the child chosen, or empty for "not connected".
+}); // End of the rules.
+
+// Connects (or disconnects) one learner on an enquiry (front-desk admins).
+export async function connectEnquiryLearner(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdminLevel(FRONT_DESK); // Makes sure the person is a front-desk admin (the database checks again).
+  const parsed = connectLearnerSchema.safeParse(Object.fromEntries(formData)); // Checks the form against the rules.
+  if (!parsed.success) return { error: "Choose a learner from the list." }; // Problem: asks again.
+  const { id, learner, student_id } = parsed.data; // The enquiry, the learner and the child.
+  const { error } = await (await createClient()).rpc("tutoring_enquiry_connect_learner", { p_id: id, p_learner: learner, p_student: student_id || null }); // Saves it as the signed-in admin.
+  if (error) return { error: plainError(error.message) }; // Failed: the plain message, or a general one.
+  revalidatePath("/admin/enquiries"); // Refreshes the enquiry.
+  return { message: student_id ? "Connected. Their notes are now on their profile." : "Disconnected. Their notes are back on the enquiry." }; // Confirms it.
+} // End of connectEnquiryLearner.
+
+// The rules for a new-profile follow-up's status.
+const followUpSchema = z.object({
+  account_id: z.uuid(), // which profile,
+  status: z.enum(MANUAL_STATUSES, "Choose New, Contacted or Closed."), // where it is up to.
+}); // End of the rules.
+
+// Saves a new-profile follow-up's status (front-desk admins).
+export async function saveProfileFollowUp(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdminLevel(FRONT_DESK); // Makes sure the person is a front-desk admin (the database checks again).
+  const parsed = followUpSchema.safeParse(Object.fromEntries(formData)); // Checks the form against the rules.
+  if (!parsed.success) return { error: parsed.error.issues[0].message }; // Shows the first rule that failed.
+  const { error } = await (await createClient()).rpc("profile_follow_up_save", { p_account: parsed.data.account_id, p_status: parsed.data.status }); // Saves it as the signed-in admin.
+  if (error) return { error: plainError(error.message) }; // Failed: the plain message, or a general one.
+  revalidatePath("/admin/enquiries"); // Refreshes the list.
+  return { message: "Saved." }; // Confirms it.
+} // End of saveProfileFollowUp.
+
+// The rules for a learner note: on a learner's profile (student_id), or on an
+// enquiry learner (enquiry_id and learner).
+const noteSchema = z.object({
+  student_id: z.union([z.uuid(), z.literal("")]).default(""), // the learner's student record (or empty),
+  enquiry_id: z.union([z.uuid(), z.literal("")]).default(""), // the enquiry (or empty),
+  learner: z.coerce.number().int().min(0).max(MAX_LEARNERS - 1).optional(), // which learner on the enquiry,
+  seen_by: z.enum(NOTE_AUDIENCES, "Choose who can see the note."), // who can see it,
+  body: z.string().trim().min(1, "Write the note first.").max(4000, "Please keep the note under 4,000 characters."), // the words.
+}); // End of the rules.
+
+// Adds a learner note (Carla, 30 Dec 2026). Front-desk admins add either
+// kind anywhere; a learner's current tutor adds notes that tutors can see.
+export async function addLearnerNote(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireViewer(); // Makes sure someone is signed in (the database decides who may add what).
+  const parsed = noteSchema.safeParse(Object.fromEntries(formData)); // Checks the form against the rules.
+  if (!parsed.success) return { error: parsed.error.issues[0].message }; // Shows the first rule that failed.
+  const v = parsed.data; // The checked values.
+  const { error } = await (await createClient()).rpc("learner_note_add", { // Saves the note as the signed-in person:
+    p_student: v.student_id || null, // on the learner's profile,
+    p_enquiry: v.enquiry_id || null, // or on the enquiry,
+    p_learner: v.enquiry_id ? (v.learner ?? 0) : null, // about this learner on it,
+    p_seen_by: v.seen_by, // seen by these people,
+    p_body: v.body, // with these words.
+  }); // End of the save.
+  if (error) return { error: plainError(error.message, "Could not save the note. Please try again.") }; // Failed: the plain message, or a general one.
+  revalidatePath("/admin/enquiries"); // Refreshes the enquiries pages,
+  if (v.student_id) revalidatePath(`/students/${v.student_id}/progress`); // and the learner's page.
+  return { message: "Note saved." }; // Confirms it.
+} // End of addLearnerNote.
+
+// Removes a learner note (front-desk admins, or the tutor who wrote it).
+export async function removeLearnerNote(formData: FormData) {
+  await requireViewer(); // Makes sure someone is signed in (the database decides who may remove it).
+  const parsed = z.object({ id: z.uuid(), back: z.string().startsWith("/") }).safeParse(Object.fromEntries(formData)); // Checks the note's id and the page to refresh.
+  if (!parsed.success) return; // Problem: does nothing.
+  await (await createClient()).rpc("learner_note_remove", { p_id: parsed.data.id }); // Removes it (the database checks who may).
+  revalidatePath(parsed.data.back.split("?")[0]); // Refreshes the page it was removed from.
+} // End of removeLearnerNote.

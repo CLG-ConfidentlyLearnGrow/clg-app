@@ -30,6 +30,7 @@ const SOURCE_LABELS: Record<string, { place: string; fields: Record<string, stri
   session_staff_notes: { place: "Staff note on a session", fields: { body: "Note" } }, // private staff notes,
   student_reflections: { place: "Student reflection", fields: { what_was_hard: "What was hard", what_i_will_try: "What I will try" } }, // student reflections,
   family_notes: { place: "Family note", fields: { body: "Note" } }, // family notes,
+  learner_notes: { place: "Learner note (admins and tutors)", fields: { body: "Note" } }, // learner notes from admins and tutors (Carla, 30 Dec 2026),
   learning_evidence: { place: "Uploaded work", fields: { title: "Title", note: "Note", tutor_comment: "Tutor comment" } }, // uploaded work,
   session_requests: { place: "Session request", fields: { note: "Family note", staff_note: "Staff note" } }, // requests for extra sessions,
   bookings: { place: "Booking", fields: { family_note: "Family note", tutor_note: "Tutor note" } }, // bookings,

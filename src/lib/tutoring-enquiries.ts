@@ -73,9 +73,47 @@ export type EnquiryStatus = (typeof ENQUIRY_STATUSES)[number]; // One of those (
 export const ENQUIRY_STATUS_NAMES: Record<EnquiryStatus, string> = { // status -> words:
   new: "New", // not yet looked at,
   contacted: "Contacted", // CLG has been in touch,
-  joined: "Joined", // the family created a profile in the app,
+  joined: "Has a profile", // the family created a profile in the app (set by itself when the profile connects; Carla, 30 Dec 2026),
   closed: "Closed", // not going ahead (or no reply).
 }; // End of the words.
+
+// The statuses an admin can choose by hand. "Has a profile" is only set by
+// connecting a profile, so it is never chosen from the list (Carla, 30 Dec 2026).
+export const MANUAL_STATUSES = ["new", "contacted", "closed"] as const; // The fixed list.
+export type ManualStatus = (typeof MANUAL_STATUSES)[number]; // One of those (for type checking).
+
+// Where a learner with a profile is up to in matching, in words. These are
+// the Matching page's stages (the least far along subject counts), plus a
+// profile with no learner or no subject yet.
+export const STAGE_NAMES: Record<string, string> = { // stage -> words:
+  profile: "Profile made, no learner connected yet", // a profile, but no learner on the enquiry is connected,
+  no_subjects: "No subjects added yet", // a learner with no subjects,
+  needs_tutor: "Needs a tutor", // asked for a subject, nothing offered yet,
+  waitlist: "Waitlist", // waiting for a suitable tutor,
+  tutor_to_confirm: "Offer waiting for a reply", // an offer waits for the tutor or the family,
+  assigned: "Matched, no time booked yet", // a tutor is assigned, no weekly time yet,
+  active: "Matched, sessions running", // weekly sessions are running.
+}; // End of the words.
+
+// Who can see a learner note (Carla, 30 Dec 2026).
+export const NOTE_AUDIENCES = ["admins", "tutors"] as const; // The fixed list.
+export type NoteAudience = (typeof NOTE_AUDIENCES)[number]; // One of those (for type checking).
+export const NOTE_AUDIENCE_NAMES: Record<NoteAudience, string> = { // audience -> words:
+  admins: "Admins only", // the owner, Operations and Support admins,
+  tutors: "Tutors and admins", // the same admins, and the learner's current tutors.
+}; // End of the words.
+
+// One learner note, as the pages read it.
+export type LearnerNote = {
+  id: string; // its id,
+  student_id: string | null; // the learner's student record (empty while it sits on an enquiry),
+  enquiry_id: string | null; // the enquiry it sits on (until the learner has a profile),
+  learner_index: number | null; // which learner on the enquiry it is about,
+  seen_by: NoteAudience; // who can see it,
+  body: string; // the words,
+  written_by: string | null; // who wrote it,
+  written_at: string; // and when.
+}; // End of the shape.
 
 // The version of the collection notice on the form. Change it when the notice changes.
 export const ENQUIRY_NOTICE_VERSION = "2026-12-30";

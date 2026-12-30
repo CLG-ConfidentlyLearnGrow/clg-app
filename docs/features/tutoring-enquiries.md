@@ -48,9 +48,11 @@ facts page, "Applications", 12 Dec 2026: owned by the CLG App project.)
 Front-desk admins (owner, Operations, Support) see enquiries under
 **Admin, Tutoring enquiries**, with new ones counted in the menu. The owner
 and Operations admins also get a **New tutoring enquiry** app notice (no
-names or details in it). Each enquiry moves from New to Contacted, Joined
-(they created a profile) or Closed, with private notes. The person who
-asked gets a short "we have received it" email.
+names or details in it). Each enquiry moves from New to Contacted or
+Closed, and to Has a profile by itself when the family creates a profile with
+the same email (30 Dec 2026, see enquiry-to-profile.md, which also covers
+learner notes, new profiles made without an enquiry and the welcome email).
+The person who asked gets a short "we have received it" email.
 
 Changes after Carla tested the form (30 Dec 2026, migration
 `20261230400100_interest_form_changes.sql`): Physics is for school
