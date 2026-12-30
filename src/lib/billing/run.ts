@@ -86,14 +86,11 @@ export async function runBilling(): Promise<Summary> {
   if (pauses.error) summary.problems.push(`Pauses: ${pauses.error.message}`); // Notes any problem,
   else summary.pausesChanged = pauses.data ?? 0; // or records how many changed.
 
-  // Tutor pay for the last two weeks, from confirmed worked times. Lines
+  // Tutor pay for the last two weeks, from confirmed worked times and the
+  // time added for summaries, preparation, training and term reviews. Lines
   // already sent to Xero stay as they are.
   const from = new Date(Date.parse(`${today}T00:00:00Z`) - 14 * 86400000).toISOString().slice(0, 10); // The date 14 days ago (86,400,000 ms is one day).
   const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - 86400000).toISOString().slice(0, 10); // Yesterday's date.
-  const pay = await db.rpc("billing_build_pay", { p_from: from, p_to: yesterday }); // Asks the database to build pay lines for that fortnight.
-  if (pay.error) summary.problems.push(`Tutor pay: ${pay.error.message}`); // Notes any problem,
-  else summary.payLines = pay.data ?? 0; // or records how many lines were built.
-
   // New award rates that start today: raise any staff rate below the minimum (before pay is worked out).
   const award = await db.rpc("billing_apply_award_rates"); // Asks the database to apply award rates in force today.
   if (award.error) summary.problems.push(`Award rates: ${award.error.message}`); // Notes any problem.
@@ -114,6 +111,17 @@ export async function runBilling(): Promise<Summary> {
   // Term reviews CLG approved in the fortnight: 1 hour each at the tutor's rate (Carla, 19 Nov 2026).
   const reviews = await db.rpc("billing_build_term_review_pay", { p_from: from, p_to: yesterday }); // Asks the database to add term review pay for the fortnight.
   if (reviews.error) summary.problems.push(`Term review pay: ${reviews.error.message}`); // Notes any problem.
+
+  // Session pay last of the pay lines, so the casual 2 hr daily minimum
+  // counts the summary, first-session preparation, training and term review
+  // time added above (Carla, 29 Dec 2026).
+  const pay = await db.rpc("billing_build_pay", { p_from: from, p_to: yesterday }); // Asks the database to build pay lines for that fortnight.
+  if (pay.error) summary.problems.push(`Tutor pay: ${pay.error.message}`); // Notes any problem,
+  else summary.payLines = pay.data ?? 0; // or records how many lines were built.
+
+  // Casual days with less than 2 hr of paid work recorded: warns the tutor (to record the other work they did) and the owner and Finance (Carla, 29 Dec 2026).
+  const shortDays = await db.rpc("billing_warn_short_casual_days", { p_day: yesterday }); // Asks the database to warn about short casual days up to yesterday.
+  if (shortDays.error) summary.problems.push(`Casual 2 hr minimum warnings: ${shortDays.error.message}`); // Notes any problem.
 
   // Part-time and full-time staff: top up to their agreed hours once a pay
   // period ends. Top-ups wait for an admin to approve them.
