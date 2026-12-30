@@ -18,6 +18,8 @@ select tests.eq((select count(*) from public.employment_contract_documents where
 select tests.eq((select count(*) from public.employment_contract_documents where key in ('child_safe_policy', 'code_of_conduct') and (body like '%the state the worker works from%' or body like '%plus the state you work from%' or body like '%If a WWCC is barred%' or body like '%| WWCC |%' or body like '%Job ad and%' or body like '%NAPLAN%')), 0, 'no home-state rule, WWCC-only row or old wording'); -- Checks: Carla's 28 December changes.
 
 -- 3. Running it again changes nothing.
+-- Runs it once first, because a later file (29 December quiet hours) has changed the pages since.
+\ir ../migrations/20261228730100_child_safe_wording_28_dec.sql
 create temporary table before_run as select key, body, updated_at from public.employment_contract_documents where key in ('child_safe_policy', 'code_of_conduct'); -- Notes the pages as they are now.
 \ir ../migrations/20261228730100_child_safe_wording_28_dec.sql
 select tests.eq((select count(*) from public.employment_contract_documents d join before_run b on b.key = d.key where d.body = b.body and d.updated_at = b.updated_at), 2, 'running it again leaves both pages untouched'); -- Checks: nothing rewritten.
