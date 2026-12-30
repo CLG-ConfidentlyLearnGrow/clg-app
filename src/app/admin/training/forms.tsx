@@ -22,7 +22,7 @@ export type ModuleRow = { // its details:
   required: boolean; // compulsory or not,
   holds_matching: boolean; // whether new matches wait for it,
   counts_toward_certified: boolean; // whether it counts towards the quarter's hours,
-  minutes: number; // set time,
+  minutes: number; // guide time,
   renew_months: number | null; // redo period (if any),
   status: string; // draft, published or retired,
   position: number; // order,
@@ -57,11 +57,11 @@ function ModuleFields({ m, suggested }: { m?: ModuleRow; suggested?: number | nu
         <Select label="Where it sits" name="stage" defaultValue={m?.stage ?? "ongoing"}>{/* the stage: */}
           {STAGES.map((s) => <option key={s} value={s}>{STAGE_NAMES[s]}</option>)}{/* each choice. */}
         </Select>{/* End of the choice. */}
-        <Field label="Set time (minutes)" name="minutes" type="number" min={5} max={480} required defaultValue={m?.minutes ?? 30} hint={suggested ? `What it takes, and what is paid for compulsory modules. Worked out from the lessons, quiz and task: ${suggested} minutes.` : "What it takes, and what is paid for compulsory modules."} />{/* the set time, with the worked-out time when there is one, */}
+        <Field label="Guide time (minutes)" name="minutes" type="number" min={5} max={480} required defaultValue={m?.minutes ?? 30} hint={`About how long it takes, shown to staff. It counts towards the training hours each quarter. Pay is for the time each person really spends.${suggested ? ` Worked out from the lessons, quiz and task: ${suggested} minutes.` : ""}`} />{/* the guide time, with the worked-out time when there is one, */}
         <Field label="Redo every (months)" name="renew_months" type="number" min={1} max={60} defaultValue={m?.renew_months ?? ""} hint="Leave blank if it never needs redoing. Child safety and privacy: 12." />{/* the redo period, */}
         <Field label="Order" name="position" type="number" min={0} max={9999} defaultValue={m?.position ?? 100} hint="Smaller numbers show first." />{/* the order. */}
       </div>{/* End of the columns. */}
-      <Tick name="required" label="Compulsory" hint="Everyone it is for must finish it. It is paid automatically for the set time." defaultChecked={m?.required} />{/* compulsory, */}
+      <Tick name="required" label="Compulsory" hint="Everyone it is for must finish it. It is paid for the time each person really spends." defaultChecked={m?.required} />{/* compulsory, */}
       <Tick name="holds_matching" label="Needed before new students (safety)" hint="Tutors cannot be matched with new students once it is overdue. Only works if it is compulsory." defaultChecked={m?.holds_matching} />{/* holds matches, */}
       <Tick name="in_order" label="Must be done in order" hint="It can only be finished once every module above it with this ticked is done. Used for the safety modules 1 to 8." defaultChecked={m?.in_order} />{/* done in order, */}
       <Select label="Needed before a job" name="needed_for" defaultValue={m?.needed_for ?? ""}>{/* a job it is needed before: */}

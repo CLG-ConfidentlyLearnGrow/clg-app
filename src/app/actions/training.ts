@@ -115,6 +115,34 @@ export async function submitTask(_prev: FormState, formData: FormData): Promise<
   return { message: "Sent. CLG will check it and you will get a notice." }; // Says it is sent.
 } // End of submitTask.
 
+// Adds a minute of time spent on a module (Carla, 29 Dec 2026). The module
+// page calls this once a minute while the person is active on it. The
+// database never adds more time than has really passed.
+export async function recordTrainingTime(moduleId: string): Promise<number | null> { // Takes the module; gives back the minutes so far (or nothing).
+  const id = uuid.safeParse(moduleId); // Checks the module's id.
+  if (!id.success) return null; // Odd id: records nothing.
+  const supabase = await createClient(); // Connects to the database as the signed-in person.
+  const { data, error } = await supabase.rpc("training_tick", { p_module: id.data }); // Asks the database to add the time.
+  if (error) return null; // Failed (for example signed out): records nothing this minute.
+  return (data as number | null) ?? null; // The minutes so far.
+} // End of recordTrainingTime.
+
+// Checks the recorded time after finishing a module, or changes it with a
+// reason (Carla, 29 Dec 2026). Pay uses this time.
+export async function confirmTrainingTime(_prev: FormState, formData: FormData): Promise<FormState> { // Gets the last reply and the form.
+  await requireViewer(); // Must be signed in.
+  const id = uuid.safeParse(formData.get("completion_id")); // Reads and checks the completion's id.
+  if (!id.success) return { error: "Something went wrong. Please reload the page." }; // Problem: asks to reload.
+  const minutes = whole(formData.get("minutes")); // The minutes they entered.
+  if (minutes === null) return { error: "Please enter the minutes you spent, as a whole number." }; // Not a number: asks again.
+  const reason = String(formData.get("reason") ?? "").trim(); // Why it is different (if it is).
+  const supabase = await createClient(); // Connects to the database.
+  const { error } = await supabase.rpc("training_confirm_time", { p_completion: id.data, p_minutes: minutes, p_reason: reason || null }); // Asks the database to save it.
+  if (error) return plain(error, "Could not save the time. Please try again."); // Failed: plain message.
+  revalidatePath("/training", "layout"); // Refreshes the training pages.
+  return { message: "Thank you. This time will be sent to CLG for approval." }; // Says it is saved.
+} // End of confirmTrainingTime.
+
 // ---------------------------------------------------------------------------
 // Admin: modules
 // ---------------------------------------------------------------------------

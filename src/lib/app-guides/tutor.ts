@@ -272,12 +272,14 @@ When a family uploads a school report, a school learning plan or marked work, it
 1. In the side menu, choose **Training**. **To do now** lists your compulsory and due modules.
 2. Open a module, read each lesson, then do the quiz. You need 100%, and you can try as often as you like.
    - Short of time? Choose **Done, save my place** under each lesson you finish, or **Save my answers and finish later** in the quiz. Next time, **Carry on from lesson** takes you back to where you were.
-   - Compulsory modules, and modules CLG assigns to you, are paid for their set time once you finish, however long you take. Each module shows its set time (most take 5 to 10 minutes, and modules with a practice task take about 25 minutes). Other modules you choose to do in your own time are only paid if CLG approved it first.
+   - Compulsory modules, and modules CLG assigns to you, are paid for the time you really spend on them, once you finish. While one of these modules is open, the page shows **Time recorded so far**. The time pauses when you leave the page or do nothing for 5 minutes (a lesson video playing counts as active), and it adds up over several visits. Only the minutes are recorded, nothing about what you click or type. Each module also shows a guide time (most take about 5 to 10 minutes, and modules with a practice task about 25 minutes): take as long as you need. Other modules you choose to do in your own time are only paid if CLG approved it first.
+   - When you finish, **Check your time** shows the recorded minutes. If they are wrong (for example you read part of the module offline, or the page lost its connection), change them and say why, then choose **Save my time**. You can do this once, within 3 days. After that, the recorded time is used. CLG approves the time before it is paid, and may ask you about a time that is much longer than usual.
+   - Going back over a module you have already finished is not recorded or paid again.
    - Some quiz questions show a screenshot of the app and ask what you would press or where you would write.
    - Some modules end with a **Practice task (checked by CLG)**, for example a session summary for a made-up student. Write it in the box and choose **Send to CLG to check**. Lauren or Carla approves it or sends it back with what to change. The module is finished once the quiz is passed and the task is approved. Never write about a real student in a practice task.
    - The safety modules (1 to 8) are done in order. If an earlier one is not finished, the module tells you which one to do first.
    - Before your first term review or drafting job, finish the modules for it. If you are given a term review before you have done them, they are added to your To do list and you are told.
-   - If you teach a student whose family pays for study plans, the study plan module is added to your To do list, due before your next session with them, and you are told. It is paid for its set time.
+   - If you teach a student whose family pays for study plans, the study plan module is added to your To do list, due before your next session with them, and you are told. It is paid for the time you spend on it.
 3. When you finish, download your certificate from the module. Compulsory safety modules must be done before new students are matched with you.
 
 ### Do your set work
