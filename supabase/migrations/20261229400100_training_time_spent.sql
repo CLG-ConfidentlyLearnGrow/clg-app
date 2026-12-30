@@ -15,9 +15,11 @@
 --      (in whole minutes, rounded up) and the running total is deleted, so
 --      only what pay needs is kept.
 --   4. public.training_confirm_time lets the person check the recorded time
---      within 3 days of finishing, and change it with a reason (for
---      example reading offline, or a connection fault). Pay waits for this,
---      or for the 3 days to pass.
+--      until the end of the day they finish (Adelaide time), and change it
+--      with a reason (for example reading offline, or a connection fault).
+--      Pay waits for this, or for that day to end. Carla (30 Dec 2026)
+--      chose the end of the day. Admins can give more days in Training
+--      setup ("Days to check the time"), so it is easy to change.
 --   5. The set time on a module is now a guide only ("about 10 min"). It
 --      still counts towards the 3 hours each quarter for CLG certified, so
 --      certification is the same for everyone however fast they read.
@@ -57,6 +59,21 @@ alter table public.training_completions add column if not exists claimed_minutes
 alter table public.training_completions add column if not exists claim_reason text check (claim_reason is null or char_length(claim_reason) between 5 and 300); -- why they changed it
 alter table public.training_completions add column if not exists time_confirmed_at timestamptz; -- when they checked the time (blank if they have not)
 grant select (recorded_minutes, claimed_minutes, claim_reason, time_confirmed_at) on public.training_completions to authenticated; -- people who can see the completion can see its time (the access rules still apply)
+
+-- How long after finishing the person can check the time: 0 means until the
+-- end of the day they finish; 1 means until the end of the next day, and so on.
+alter table public.training_settings add column if not exists time_check_days int not null default 0 check (time_check_days between 0 and 7); -- days after the finishing day (0: the same day only)
+grant select (time_check_days) on public.training_settings to authenticated; -- staff can read it (the access rules still apply)
+grant update (time_check_days) on public.training_settings to authenticated; -- full admins can change it (the access rules still apply)
+
+-- Whether the time of a module finished on a day can still be checked.
+create or replace function private.training_time_check_open(p_completed_on date) -- takes the day it was finished (Adelaide)
+returns boolean language sql stable security definer -- true or false; reads the settings with the owner's rights
+set search_path = '' -- uses full names only, so nothing can be swapped in
+as $$ -- the answer:
+  select private.training_today() <= p_completed_on + coalesce((select s.time_check_days from public.training_settings s where s.id), 0) -- today is still within the days allowed
+$$; -- end of the function
+revoke all on function private.training_time_check_open(date) from public, anon, authenticated; -- only used inside the database
 
 -- The time a completion is paid for: the changed time, else the recorded
 -- time, else (nothing recorded) the module's guide time.
@@ -147,7 +164,7 @@ begin -- start of the steps
   if not found or not c.paid or c.recorded_minutes is null then -- not theirs, not paid, or from before times were recorded:
     raise exception 'There is no time to check for this module' using errcode = '22023'; -- refuses, in plain words
   end if; -- end of that check
-  if c.time_confirmed_at is not null or c.completed_at < now() - interval '3 days' then -- already checked, or more than 3 days ago:
+  if c.time_confirmed_at is not null or not private.training_time_check_open(c.completed_on) then -- already checked, or the day to check it has ended:
     raise exception 'The time for this module can no longer be changed. Please ask CLG if it is wrong' using errcode = '22023'; -- refuses, in plain words
   end if; -- end of that check
   if p_minutes is null or p_minutes < 1 or p_minutes > 480 then -- no time, or an odd one:

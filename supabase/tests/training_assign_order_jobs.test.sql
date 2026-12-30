@@ -11,6 +11,10 @@
 \set QUIET on
 -- Starts a transaction so nothing here is kept.
 begin;
+-- Casual staff can only do training on a day they are booked to work (Carla, 30 Dec 2026), so every staff member gets an hour of admin work logged for today.
+insert into public.billing_hour_logs (account_id, work_date, minutes, note, work_type, source) -- adds the hours entries:
+select a.id, private.training_today(), 60, 'Admin work booked today, so training is allowed', 'admin', 'staff' -- an hour of admin work today
+from public.accounts a where private.is_staff_account(a.id); -- for every staff member
 -- Runs this change again (an earlier test may have re-run the training file, and it must run twice).
 -- Module 29 is needed before study plans, which the older file's rule does not know yet, so it is cleared while that file runs again.
 update public.training_modules set needed_for = null where needed_for = 'study_plan'; -- clears it for now

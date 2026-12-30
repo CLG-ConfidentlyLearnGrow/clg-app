@@ -8,7 +8,9 @@
 --   * the module's guide time, when no time was recorded (for example a
 --     module started before 29 Dec 2026, or finished before then).
 -- A completion with a recorded time waits until the person has checked the
--- time, or 3 days have passed, so they have the chance to correct it.
+-- time, or the day they can check it has ended (the end of the day they
+-- finished, unless Training setup allows more days), so they have the
+-- chance to correct it.
 --
 -- Kept as before: time already paid in a no-show or late-cancelled session
 -- is taken off (27 Dec 2026); entries still wait for approval; they still
@@ -44,7 +46,7 @@ begin -- start of the steps
            c.recorded_minutes, c.claimed_minutes, c.claim_reason -- and its recorded and changed time
     from public.training_completions c -- training completions belong to training; billing only reads them
     where c.paid and c.completed_on between p_from and p_to -- paid ones, in the days asked for
-      and (c.recorded_minutes is null or c.time_confirmed_at is not null or c.completed_at <= now() - interval '3 days') -- time from before 29 Dec, checked by the person, or 3 days passed
+      and (c.recorded_minutes is null or c.time_confirmed_at is not null or not private.training_time_check_open(c.completed_on)) -- time from before 29 Dec, checked by the person, or the day to check it has ended
       and not exists (select 1 from public.billing_hour_logs h where h.training_completion_id = c.id) -- not added already
   loop -- for each one:
     v_pay := private.training_pay_minutes(r.claimed_minutes, r.recorded_minutes, r.minutes); -- changed time, else recorded time, else the guide time

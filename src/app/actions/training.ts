@@ -457,13 +457,14 @@ export async function deleteQuestion(_prev: FormState, formData: FormData): Prom
 // Admin: settings and the handbook
 // ---------------------------------------------------------------------------
 
-// Saves the training settings: days allowed, hours each quarter, largest upload.
+// Saves the training settings: days allowed, hours each quarter, largest upload, days to check training time.
 export async function saveTrainingSettings(_prev: FormState, formData: FormData): Promise<FormState> { // Gets the last reply and the form.
   const viewer = await requireAdmin(); // Only owner and operations admins.
   const parsed = z.object({ // The rules:
     grace_days: z.coerce.number().int().min(0, "Days allowed cannot be negative.").max(180, "Days allowed can be up to 180."), // days allowed, 0 to 180,
     quarter_hours: z.coerce.number().min(0).max(40, "Up to 40 hr a quarter."), // hours each quarter, 0 to 40,
     video_max_mb: z.coerce.number().int().min(1).max(5000, "The largest upload can be up to 5000 MB."), // largest upload, 1 to 5000 MB,
+    time_check_days: z.coerce.number().int().min(0, "Extra days cannot be negative.").max(7, "Up to 7 extra days."), // extra days to check training time, 0 to 7,
   }).safeParse(Object.fromEntries(formData)); // (checked against the form)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the settings." }; // Problem: the first message.
   const supabase = await createClient(); // Connects to the database.
@@ -471,6 +472,7 @@ export async function saveTrainingSettings(_prev: FormState, formData: FormData)
     grace_days: parsed.data.grace_days, // days allowed,
     quarter_minutes: Math.round(parsed.data.quarter_hours * 60), // hours each quarter, as minutes,
     video_max_mb: parsed.data.video_max_mb, // largest upload,
+    time_check_days: parsed.data.time_check_days, // extra days to check training time,
     updated_by: viewer.id, // who changed them,
     updated_at: new Date().toISOString(), // and when.
   }).eq("id", true); // (the one settings row)
