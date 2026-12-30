@@ -16,6 +16,8 @@ begin;
 \ir ../migrations/20261212400100_tutoring_enquiries.sql
 -- Runs the 30 Dec 2026 form changes again too (they replace the save function, so they always come after).
 \ir ../migrations/20261230400100_interest_form_changes.sql
+-- Runs the plain "Tutoring" choice change again too (30 Dec 2026).
+\ir ../migrations/20261230950100_interest_tutoring_choice.sql
 
 -- Makes sure the two staff_levels.test.sql admins are at the levels this test needs (later tests may change them).
 insert into public.account_roles (account_id, role) values ('00000000-0000-0000-0000-0000000007c1', 'admin'), ('00000000-0000-0000-0000-0000000007c2', 'admin') on conflict do nothing; -- both hold the admin role
@@ -23,7 +25,7 @@ insert into public.admin_profiles (account_id, level) values ('00000000-0000-000
 on conflict (account_id) do update set level = excluded.level; -- (resets them if a later test changed them)
 
 -- A complete, valid enquiry from a parent with two children, kept in a psql variable for reuse below.
-\set enq '{"enquirer":"parent","first_name":"Jo","last_name":"Parent","email":"Jo.Parent@example.com","phone":"0400 000 000","state":"SA","suburb":"Mount Barker","learners":[{"first_name":"Mia","year_level":"Year 5","subjects":["maths"],"other_subjects":"","goals":"More confidence with times tables.","extra":"not kept"},{"first_name":"Leo","year_level":"Year 9","subjects":["maths","english"],"other_subjects":"","goals":"Lift English from a C to a B."}],"start_when":"next_term","interested_in":"weekly","preferred_times":"Weekdays after 4pm","message":"","heard_from":"referral","referred_by":"Sam Friend","source":"Facebook","declared":true,"marketing_ok":false,"privacy_version":"2026-12-12"}'
+\set enq '{"enquirer":"parent","first_name":"Jo","last_name":"Parent","email":"Jo.Parent@example.com","phone":"0400 000 000","state":"SA","suburb":"Mount Barker","learners":[{"first_name":"Mia","year_level":"Year 5","subjects":["maths"],"other_subjects":"","goals":"More confidence with times tables.","extra":"not kept"},{"first_name":"Leo","year_level":"Year 9","subjects":["maths","english"],"other_subjects":"","goals":"Lift English from a C to a B."}],"start_when":"next_term","interested_in":"tutoring","preferred_times":"Weekdays after 4pm","message":"","heard_from":"referral","referred_by":"Sam Friend","source":"Facebook","declared":true,"marketing_ok":false,"privacy_version":"2026-12-12"}'
 -- A scrambled internet address for the spam limits (64 hex characters).
 \set ip 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 
@@ -62,6 +64,7 @@ select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jso
 select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{learners,0,first_name}', '""'), :'ip'), 'learner with no first name'); -- checks a first name is needed
 select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{enquirer}', '"learner"'), :'ip'), 'learner writing for two learners'); -- checks a learner writes only for themselves
 select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{interested_in}', '"not_sure"'), :'ip'), 'interest no longer offered'); -- checks the new list of choices
+select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{interested_in}', '"weekly"'), :'ip'), 'payment method choice no longer offered'); -- checks "Tutoring" replaced paid per week and per term
 select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{start_when}', '"term_1"'), :'ip'), 'old Term 1 start choice'); -- checks "next term" replaced "Term 1"
 select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{heard_from}', '"a friend"'), :'ip'), 'how they heard not on the list'); -- checks the drop-down list
 select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{referred_by}', '""'), :'ip'), 'referral with no name'); -- checks a referral needs the person's name
