@@ -12,6 +12,7 @@
 import { useState } from "react"; // React's remembered value (which sessions have "No" open).
 import { answerAwayOnlineOffer } from "@/app/actions/scheduling"; // The server action that saves the answer.
 import { ActionForm } from "@/components/action-form"; // The form that sends to a server action and shows its reply.
+import { FreeTimePicker } from "@/components/free-time-picker"; // Picks up to three of the tutor's free times.
 import { Card, Field } from "@/components/ui"; // The card and the text box.
 import { placeLabel, sessionWhen } from "@/lib/scheduling"; // A place and a session's time in words.
 
@@ -51,7 +52,9 @@ export function AwayOnlineOfferBox({ rows }: { rows: AwayOnlineOffer[] }) { // T
                   <input type="hidden" name="session" value={r.session_id} />{/* (which session) */}
                   <input type="hidden" name="choice" value="cancel" />{/* (cancel) */}
                   <p className="text-xs text-neutral-600">The session is cancelled with no charge.</p>{/* what happens, */}
-                  <Field label="Would you like a different time instead? (optional)" name="note" maxLength={1000} placeholder="For example: Tuesday after 4pm that week" hint="CLG will contact you to arrange it." />{/* the different time box. */}
+                  <p className="text-sm font-medium text-zinc-800">Would you like a different time instead? (optional)</p>{/* the question, */}
+                  <FreeTimePicker source={{ kind: "session", session: r.session_id, use: "same_tutor" }} />{/* up to three of the tutor's free times (Carla, 30 Dec 2026), */}
+                  <Field label="Or write the days and times that suit (optional)" name="note" maxLength={1000} placeholder="For example: Tuesday after 4pm that week" hint="CLG will contact you to arrange it." />{/* the different time box. */}
                 </ActionForm>{/* End of the cancel form. */}
                 <button type="button" onClick={() => setSaidNo(saidNo.filter((id) => id !== r.session_id))} className="text-xs text-brand underline">{/* a button to go back: */}
                   Go back{/* its words. */}

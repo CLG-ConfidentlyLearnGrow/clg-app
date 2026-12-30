@@ -181,7 +181,10 @@ Tip: Tutoring online during time off is your choice. Only tick it if you really 
 ### Offer a time for a family's request
 1. In **Sessions**, choose **Requests**.
 2. Find the request from your student's family (for example an extra session before a significant date, such as a test, exam or assignment due date).
-3. If you can, choose a date, time, length and place, add a note for the family, and choose **Offer this time**. The family then approves it.
+3. If the family picked times from your free times, they show under the note, each with online or in person and the length. These were free when the family picked them.
+4. If you can, choose a date, time, length and place (one of the picked times if one suits), add a note for the family, and choose **Offer this time**. The family then approves it.
+
+Tip: Families only see your free times from **Hours and availability** (and your online times during time off), never why you are busy or who else you teach. Keep your hours up to date so the times they see are right.
 
 ### Answer a check-in about a new student
 When you start with a new student, a card on your dashboard asks how it is going 1 week, 2 weeks and 6 weeks after your first session together.

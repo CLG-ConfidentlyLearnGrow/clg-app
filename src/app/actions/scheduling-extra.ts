@@ -11,6 +11,7 @@ import { requireViewer } from "@/lib/auth"; // Gets the signed-in person (or sen
 import type { FormState } from "@/lib/forms"; // The type for a form's result.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { parseOsmHours } from "@/lib/osm-hours"; // Turns OpenStreetMap opening hours text into rows.
+import { readWantedTimes, saveWantedTimes } from "@/lib/wanted-times"; // Reads and saves the times a family picked from the tutor's free times.
 
 // Gives a plain message: the database's own words if they are plain, otherwise the fallback.
 function plainError(error: { message: string } | null, fallback: string): string { // Takes the error (if any) and a fallback message.
@@ -104,7 +105,8 @@ export async function makeSessionRequest(_prev: FormState, formData: FormData): 
     .safeParse(Object.fromEntries(formData)); // from the form values.
   if (!v.success) return { error: v.error.issues[0].message }; // Not right: says why.
   const supabase = await createClient(); // Connects to the database.
-  const { error } = await supabase.rpc("make_session_request", { // Saves:
+  const wanted = readWantedTimes(formData); // The times picked from the tutor's free times (if any).
+  const { data: requestId, error } = await supabase.rpc("make_session_request", { // Saves (and keeps the new request's id):
     p_student: v.data.student_id, // the student,
     p_kind: v.data.kind, // the kind,
     p_subject: v.data.subject, // the subject,
@@ -114,8 +116,52 @@ export async function makeSessionRequest(_prev: FormState, formData: FormData): 
     p_note: v.data.note || null, // and the note (or none).
   }); // End of the save.
   if (error) return { error: plainError(error, "Could not send the request.") }; // Didn't work: says why.
-  return done("Request sent. Your tutor or CLG will offer a time if one is available."); // Says it's sent and what happens next.
+  if (wanted && typeof requestId === "string") { // Times were picked:
+    const problem = await saveWantedTimes(supabase, requestId, wanted); // saves them on the request.
+    if (problem) { // They could not be saved (for example, one was just taken):
+      revalidatePath("/schedule"); // refreshes the page (the request itself was sent),
+      return { error: `Your request was sent, but the times were not added: ${problem} Your tutor or CLG will still offer a time.` }; // and says so plainly.
+    } // End of the problem case.
+  } // End of the picked times.
+  return done(wanted ? "Request sent with the times you picked. Your tutor or CLG will offer one of them, or another time, for you to approve." : "Request sent. Your tutor or CLG will offer a time if one is available."); // Says it is sent and what happens next.
 } // End of makeSessionRequest.
+
+// One free time of a tutor, as the database gives it (when, and whether online and in person are possible).
+export type FreeTime = { starts_at: string; online: boolean; in_person: boolean }; // the start, online or not, in person or not.
+
+// The tutor's free times for a family's new request (Carla, 30 Dec 2026):
+// the student's current tutor for the subject, over the next 4 weeks (or up
+// to the day before a significant date). The database checks who may ask.
+export async function requestFreeTimes(student: string, subject: string, minutes: number, lastDay: string | null): Promise<FreeTime[]> { // Takes the student, subject, length and last day (if any).
+  await requireViewer(); // Must be signed in.
+  if (!id.safeParse(student).success || !subject || !Number.isInteger(minutes)) return []; // Odd values: nothing.
+  const supabase = await createClient(); // Connects to the database.
+  const { data } = await supabase.rpc("tutor_free_times", { // Asks for:
+    p_student: student, // this student's
+    p_tutor: null, // current tutor
+    p_subject: subject, // for this subject,
+    p_minutes: minutes, // sessions this long,
+    p_from: null, // from tomorrow
+    p_to: lastDay && /^\d{4}-\d{2}-\d{2}$/.test(lastDay) ? lastDay : null, // to the last day (or 4 weeks when none),
+  }); // End of the question.
+  return (data ?? []) as FreeTime[]; // Hands back the times (none on a problem).
+} // End of requestFreeTimes.
+
+// The tutor's free times for one of the family's sessions, to ask for
+// another time once it is cancelled ("same_tutor", or "new_tutor" when a
+// change of tutor was waiting). The database checks
+// who may ask and uses the session's length.
+export async function sessionFreeTimes(session: string, use: "same_tutor" | "new_tutor"): Promise<{ minutes: number; times: FreeTime[] }> { // Takes the session and what the times are for; gives back its length and the times.
+  await requireViewer(); // Must be signed in.
+  if (!id.safeParse(session).success) return { minutes: 60, times: [] }; // Not a session id: nothing.
+  const supabase = await createClient(); // Connects to the database.
+  const [{ data: row }, { data }] = await Promise.all([ // Asks for both at once:
+    supabase.from("sessions").select("starts_at, ends_at").eq("id", session).maybeSingle(), // the session's start and end (for its length),
+    supabase.rpc("session_free_times", { p_session: session, p_for: use }), // and the times.
+  ]); // End of the questions.
+  const minutes = row ? Math.round((new Date(row.ends_at).getTime() - new Date(row.starts_at).getTime()) / 60000) : 60; // The length in minutes (1 hr if unknown).
+  return { minutes, times: (data ?? []) as FreeTime[] }; // Hands back the length and the times (none on a problem).
+} // End of sessionFreeTimes.
 
 export async function offerOneOff(_prev: FormState, formData: FormData): Promise<FormState> { // Offers a one-off time for a request.
   await requireViewer(); // Must be signed in.

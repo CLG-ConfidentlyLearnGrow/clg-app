@@ -11,6 +11,7 @@
 //
 import { answerChangeCancelledSession, answerTutorChange } from "@/app/actions/change-tutor"; // The server actions that save the answers.
 import { ActionForm } from "@/components/action-form"; // The form that sends to a server action and shows its reply.
+import { FreeTimePicker } from "@/components/free-time-picker"; // Picks up to three of the new tutor's free times (families).
 import { Card, Field } from "@/components/ui"; // The card and the text box.
 import { sessionWhen, shortDate } from "@/lib/scheduling"; // A session's time and short dates in words.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
@@ -93,7 +94,8 @@ function CancelledWhileWaiting({ rows }: { rows: Cancelled[] }) { // Takes the c
               <ActionForm action={answerChangeCancelledSession} submitLabel="Offer other times">{/* other times: */}
                 <input type="hidden" name="session" value={r.session_id} />{/* (which session) */}
                 <input type="hidden" name="choice" value="other_times" />{/* (other times) */}
-                <Field label="Which days and times suit?" name="note" required minLength={2} maxLength={1000} placeholder="e.g. Friday after 4pm" />{/* the times box. */}
+                {r.answer_as === "family" && <FreeTimePicker source={{ kind: "session", session: r.session_id, use: "new_tutor" }} />}{/* for families: up to three of the new tutor's free times (Carla, 30 Dec 2026), */}
+                <Field label={r.answer_as === "family" ? "Or write the days and times that suit" : "Which days and times suit?"} name="note" required={r.answer_as !== "family"} minLength={2} maxLength={1000} placeholder="e.g. Friday after 4pm" />{/* the times box (families may pick times instead). */}
               </ActionForm>{/* End of other times. */}
               <ActionForm action={answerChangeCancelledSession} submitLabel="Keep it cancelled">{/* keep cancelled: */}
                 <input type="hidden" name="session" value={r.session_id} />{/* (which session) */}

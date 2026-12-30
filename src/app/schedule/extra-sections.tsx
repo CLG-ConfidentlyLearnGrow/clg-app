@@ -5,7 +5,7 @@
 import { markHoursChecked, removeLibraryHours, removeOwnTerm, liftBlock } from "@/app/actions/scheduling-extra"; // Scheduling actions: hours still right, clear hours, remove own dates, lift a block.
 import { setLibraryActive, setLibraryPublicHolidays } from "@/app/actions/scheduling"; // The actions to hide or show a library, and to set it open or closed on public holidays.
 import { Card, Empty, SubHeading } from "@/components/ui"; // Shared page parts: card, empty line and small heading.
-import { WEEKDAY_NAMES, clockTime, localToday, shortDate } from "@/lib/scheduling"; // Weekday names, time and date wording, and today's date.
+import { WEEKDAY_NAMES, clockTime, localToday, sessionWhen, shortDate } from "@/lib/scheduling"; // Weekday names, time and date wording, a session time in words, and today's date.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { LibraryForm } from "./forms"; // The "add a library" form.
 import { // The scheduling forms used here:
@@ -118,6 +118,7 @@ export async function StudyDatesToCheck() { // The admin list of study dates sti
 // ---------------------------------------------------------------------------
 type SessionRequest = { // A request as listed:
   id: string; // its id,
+  wanted_times: { starts_at: string; place: "online" | "in_person"; minutes: number }[] | null; // the times the family picked from the tutor's free times (if any),
   student_id: string; // the student,
   student_name: string; // the student's name,
   kind: string; // the kind of request,
@@ -272,7 +273,12 @@ export async function RequestsSection({ // The requests and public holidays sect
                     {REQUEST_STATUS[r.status] ?? r.status} · asked {shortDate(r.created_at.slice(0, 10))}{/* its status and when asked, */}
                     {r.tutor_name && ` · tutor ${r.tutor_name}`}{/* and the tutor (if any). */}
                   </p>{/* End of the line. */}
-                  {r.note && <p className="text-zinc-600">Note: {r.note}</p>}{/* the family's note (if any). */}
+                  {r.note && <p className="text-zinc-600">Note: {r.note}</p>}{/* the family's note (if any), */}
+                  {r.wanted_times && r.wanted_times.length > 0 && ( // the times the family picked (Carla, 30 Dec 2026), if any:
+                    <p className="text-zinc-600">{/* a grey line: */}
+                      Times picked from the tutor&apos;s free times: {r.wanted_times.map((w) => `${sessionWhen(w.starts_at)} (${w.place === "online" ? "online" : "in person"}, ${w.minutes === 60 ? "1 hr" : `${w.minutes / 60} hr`})`).join("; ")}{/* each time, its place and length. */}
+                    </p> // End of the line.
+                  )}{/* End of the picked times. */}
                   {r.status === "open" && (isAdmin || isTheirTutor) && ( // If open and they're an admin or the tutor:
                     <OfferOneOffForm // the offer-a-time form:
                       requestId={r.id} // the request,

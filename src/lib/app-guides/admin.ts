@@ -121,8 +121,9 @@ Tip: If a session in the change is less than 2 hr away when the change is sent, 
 
 ### Help with requests for extra or one-off sessions
 1. In **Sessions**, choose **Requests**. Families' requests are listed oldest first.
-2. To offer a time, choose the tutor, date, start, length and place, add a note for the family, and choose **Offer this time**. The family approves it.
-3. If it cannot be arranged, choose **Could not arrange it** and say why.
+2. Times the family picked from the tutor's free times show under the note, each with online or in person and the length. Families see only the tutor's free times (from the tutor's hours, away dates, booked sessions, public holidays and weekly maximum), never why a tutor is busy. Travel between home sessions is not checked, so check it before offering an in-person time.
+3. To offer a time, choose the tutor, date, start, length and place, add a note for the family, and choose **Offer this time**. The family approves it.
+4. If it cannot be arranged, choose **Could not arrange it** and say why.
 
 ### Follow up a new significant date from a family
 When a parent or student adds a test, exam or assignment due date on a student's roadmap, you get a notice: **New significant date from a family**. Check the student's tutor knows about it, and whether an extra session before that day would help. Dates added by tutors or admins do not send a notice.
