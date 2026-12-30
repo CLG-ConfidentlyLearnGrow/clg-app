@@ -64,7 +64,7 @@ export type MyModule = { // its details:
   required: boolean; // whether it's compulsory,
   holds_matching: boolean; // whether new matches wait for it,
   counts_toward_certified: boolean; // whether it counts towards the quarter's hours,
-  minutes: number; // its set time,
+  minutes: number; // its guide time (about how long it takes),
   renew_months: number | null; // how often it's redone (if it is),
   module_position: number; // its order,
   state: TrainingState; // where they're up to,
@@ -89,7 +89,7 @@ export function hrs(minutes: number): string { // Takes the minutes.
   return `${Math.round((minutes / 60) * 100) / 100} hr`; // Hands back hours with up to two decimals.
 } // End of hrs.
 
-// A module's set time in words: minutes under an hour, otherwise hours.
+// A module's guide time in words: minutes under an hour, otherwise hours.
 export function timeText(minutes: number): string { // Takes the minutes.
   return minutes < 60 ? `${minutes} min` : hrs(minutes); // "45 min" or "1.5 hr".
 } // End of timeText.

@@ -624,7 +624,9 @@ const awaySchema = z
     from_date: z.iso.date("Choose the first day away."), // the first day,
     to_date: z.iso.date("Choose the last day away."), // the last day,
     reason: z.string().trim().max(300).optional(), // the reason (optional),
-    tutor_offer: z.string().trim().max(1000).optional(), // what the tutor offers instead (optional).
+    tutor_offer: z.string().trim().max(1000).optional(), // what the tutor offers instead (optional),
+    time_off_kind: z.enum(["full", "online"]).optional(), // for a tutor: full time off, or still tutoring online (Carla, 30 Dec 2026),
+    online_hours: z.enum(["usual", "different"]).optional(), // and, when still online, their usual online times or different ones.
   }) // (end of the fields)
   .refine((v) => v.to_date >= v.from_date, { message: "The last day must be on or after the first day." }); // and the last day can't be before the first.
 
@@ -637,6 +639,20 @@ export async function addAwayDates(_prev: FormState, formData: FormData): Promis
   const studentId = v.who.startsWith("student:") ? v.who.slice(8) : null; // The student's id, if it's for a student.
   if (studentId && !z.uuid().safeParse(studentId).success) return { error: "Choose who will be away." }; // Odd id: asks them to choose again.
 
+  const online = !studentId && v.time_off_kind === "online"; // Whether a tutor is still tutoring online during their time off.
+  if (!studentId && !v.time_off_kind) return { error: "Choose full time off, or still available for online tutoring." }; // A tutor must choose one.
+  if (online && !v.online_hours) return { error: "Choose your usual online times, or different times." }; // Still online: the hours must be chosen.
+  // The different times, one row per day and time (rows left empty are skipped):
+  const days = formData.getAll("online_day").map(String); // the days chosen,
+  const starts = formData.getAll("online_start").map(String); // the start times,
+  const ends = formData.getAll("online_end").map(String); // and the end times.
+  const onlineTimes = online && v.online_hours === "different" // Only for different times:
+    ? days // each row,
+        .map((d, i) => ({ weekday: Number(d), starts_at: starts[i] ?? "", ends_at: ends[i] ?? "" })) // as a day and two times,
+        .filter((t) => t.weekday && t.starts_at && t.ends_at) // keeping rows with all three filled in.
+    : null; // (none otherwise)
+  if (onlineTimes && onlineTimes.length === 0) return { error: "Add at least one day and time you can tutor online." }; // Different times need at least one.
+
   const supabase = await createClient(); // Connects to the database.
   const { data, error } = await supabase.rpc("add_away_dates", { // Asks the database to save the dates, and gets how many sessions were cancelled:
     p_tutor: studentId ? null : viewer.id, // the tutor (when it's their own dates),
@@ -644,14 +660,19 @@ export async function addAwayDates(_prev: FormState, formData: FormData): Promis
     p_from: v.from_date, // the first day,
     p_to: v.to_date, // the last day,
     p_reason: v.reason || null, // the reason (or none),
-    p_tutor_offer: studentId ? null : v.tutor_offer || null, // the tutor's offer (tutors only, or none).
+    p_tutor_offer: studentId ? null : v.tutor_offer || null, // the tutor's offer (tutors only, or none),
+    p_online_ok: online, // whether they are still tutoring online,
+    p_online_hours: online ? v.online_hours : null, // which hours (only when still online),
+    p_online_times: onlineTimes, // and the different times (only for different times).
   }); // End of the request.
   if (error) return { error: plainError(error, "Could not save the away dates.") }; // Failed: plain message.
   // A tutor's away dates wait 2 hours, so a mistake can be fixed by removing
   // them. Then CLG is told and sorts out each session (Carla, 22 Nov 2026).
   if (!studentId) // For a tutor's own dates:
     return done( // refreshes, updates Teams, and tells them:
-      "Saved. In 2 hours CLG will be told about any booked sessions on these dates, and will offer each family another time or tutor, or cancel. Remove the dates before then if you made a mistake.", // what happens next, and how to fix a mistake.
+      online // the words depend on whether they are still tutoring online:
+        ? "Saved. Online sessions in your online times stay booked. In 2 hours CLG will be told about any other booked sessions on these dates, and will offer each family another time, an online session or another tutor, or cancel. Remove the dates before then if you made a mistake." // still online,
+        : "Saved. In 2 hours CLG will be told about any booked sessions on these dates, and will offer each family another time or tutor, or cancel. Remove the dates before then if you made a mistake.", // full time off.
     ); // (end of the message)
   const n = Number(data ?? 0); // How many sessions were cancelled.
   return done(n ? `Saved. ${n} booked session${n === 1 ? " was" : "s were"} cancelled.` : "Saved. No booked sessions were affected."); // Refreshes, updates Teams, and says how many (or none).

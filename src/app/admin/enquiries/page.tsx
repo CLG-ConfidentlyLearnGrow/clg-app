@@ -13,16 +13,16 @@ import { shortDate } from "@/lib/scheduling"; // Shows a date in a short, friend
 import { YEAR_LEVEL_NAMES, type YearLevel } from "@/lib/students"; // Year level names.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import {
-  DELIVERY_NAMES, // Online, library or either, in words.
   ENQUIRER_NAMES, // Who asked, in words.
   ENQUIRY_STATUSES, // Where an enquiry can be up to.
   ENQUIRY_STATUS_NAMES, // Their words.
+  HEARD_FROM_NAMES, // How they heard, in words.
   INTERESTED_IN_NAMES, // What kind of tutoring, in words.
   START_WHEN_NAMES, // When to start, in words.
   SUBJECT_NAMES, // Subject names.
-  type Delivery, // The delivery type.
   type Enquirer, // The enquirer type.
   type EnquiryStatus, // The status type.
+  type HeardFrom, // The how-they-heard type.
   type InterestedIn, // The interest type.
   type StartWhen, // The start type.
   type Subject, // The subject type.
@@ -44,12 +44,12 @@ type Enquiry = {
   state: AuState; // state,
   suburb: string; // suburb or town,
   learners: Learner[]; // the learners,
-  delivery: Delivery; // online, library or either,
   start_when: StartWhen; // when to start,
-  interested_in: InterestedIn; // what kind of tutoring,
+  interested_in: InterestedIn; // which program or kind of tutoring (enquiries before 30 Dec 2026 may hold a choice no longer offered),
   preferred_times: string | null; // days and times,
   message: string | null; // anything else,
-  heard_from: string | null; // how they heard,
+  heard_from: string | null; // how they heard (a list code; older enquiries may hold their own words),
+  referred_by: string | null; // who referred them (referrals only),
   source: string | null; // the advert tag from the link,
   marketing_ok: boolean; // whether they asked for news and offers,
   status: EnquiryStatus; // where it is up to,
@@ -111,21 +111,20 @@ export default async function TutoringEnquiriesPage({ searchParams }: PageProps<
                 <Answer label="Email"><a href={`mailto:${enq.email}`} className="text-teal-700 underline">{enq.email}</a></Answer>{/* email (tap to write), */}
                 <Answer label="Phone"><a href={`tel:${enq.phone.replace(/\s/g, "")}`} className="text-teal-700 underline">{enq.phone}</a></Answer>{/* phone (tap to call), */}
                 <Answer label="News and offers">{enq.marketing_ok ? "Yes, they asked for them" : "No"}</Answer>{/* whether they asked for marketing emails, */}
-                <Answer label="Came from">{[enq.heard_from, enq.source && `link tag "${enq.source}"`].filter(Boolean).join(" · ") || "Not given"}</Answer>{/* how they heard and the link tag. */}
+                <Answer label="Came from">{[enq.heard_from && (HEARD_FROM_NAMES[enq.heard_from as HeardFrom] ?? enq.heard_from), enq.referred_by && `referred by ${enq.referred_by}`, enq.source && `link tag "${enq.source}"`].filter(Boolean).join(" · ") || "Not given"}</Answer>{/* how they heard, who referred them, and the link tag. */}
               </div>{/* End of the columns. */}
               <SubHeading>{enq.learners.length === 1 ? "Learner" : `Learners (${enq.learners.length})`}</SubHeading>{/* A heading: */}
               <div className="grid gap-4 sm:grid-cols-2">{/* the learners, two columns on wider screens: */}
                 {enq.learners.map((l, i) => ( // for each learner:
                   <Answer key={i} label={`${l.first_name}, ${YEAR_LEVEL_NAMES[l.year_level] ?? l.year_level}`}>{/* their name and year level as the heading, */}
-                    {subjectWords(l)}{l.goals ? `\n${l.goals}` : ""}{/* their subjects and what help they want. */}
+                    {subjectWords(l)}{l.goals ? `\nGoal: ${l.goals}` : ""}{/* their subjects and educational goal. */}
                   </Answer> // End of the learner.
                 ))}{/* End of the learners. */}
               </div>{/* End of the learners. */}
-              <SubHeading>How and when</SubHeading>{/* A heading: */}
-              <div className="grid gap-4 sm:grid-cols-3">{/* three columns on wider screens: */}
-                <Answer label="Where">{DELIVERY_NAMES[enq.delivery]}</Answer>{/* online, library or either, */}
-                <Answer label="Start">{START_WHEN_NAMES[enq.start_when]}</Answer>{/* when, */}
-                <Answer label="Interested in">{INTERESTED_IN_NAMES[enq.interested_in]}</Answer>{/* what kind of tutoring. */}
+              <SubHeading>When and what</SubHeading>{/* A heading: */}
+              <div className="grid gap-4 sm:grid-cols-2">{/* two columns on wider screens: */}
+                <Answer label="Start">{START_WHEN_NAMES[enq.start_when] ?? enq.start_when}</Answer>{/* when, */}
+                <Answer label="Interested in">{INTERESTED_IN_NAMES[enq.interested_in] ?? enq.interested_in}</Answer>{/* which program or kind of tutoring. */}
               </div>{/* End of the columns. */}
               <div className="mt-4 space-y-3">{/* the optional answers: */}
                 {enq.preferred_times && <Answer label="Days and times that suit">{enq.preferred_times}</Answer>}{/* days and times (if given), */}
@@ -175,7 +174,7 @@ export default async function TutoringEnquiriesPage({ searchParams }: PageProps<
                 <td>{e.first_name} {e.last_name}</td>{/* the contact's name, */}
                 <td>{e.suburb}</td>{/* their suburb, */}
                 <td>{e.learners.map((l) => `${l.first_name} (${l.year_level})`).join(", ")}</td>{/* each learner and year level, */}
-                <td className="whitespace-nowrap">{START_WHEN_NAMES[e.start_when]}</td>{/* when they would like to start, */}
+                <td className="whitespace-nowrap">{START_WHEN_NAMES[e.start_when] ?? e.start_when}</td>{/* when they would like to start, */}
                 <td className="whitespace-nowrap">{ENQUIRY_STATUS_NAMES[e.status]}</td>{/* where it is up to, */}
                 <td className="text-right"><TextLink href={`/admin/enquiries?id=${e.id}`}>Open</TextLink></td>{/* and a link to open it. */}
               </tr> // End of the row.

@@ -18,10 +18,10 @@ import { YEAR_LEVELS } from "@/lib/students"; // CLG's year levels.
 import { createAdminClient } from "@/lib/supabase/admin"; // Connects with the server's own key (only for saving public enquiries).
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import {
-  DELIVERY, // How they would like sessions.
   ENQUIRERS, // Who is asking.
   ENQUIRY_NOTICE_VERSION, // The collection notice version shown on the form.
   ENQUIRY_STATUSES, // Where an enquiry can be up to.
+  HEARD_FROM, // How they heard about CLG.
   INTERESTED_IN, // What kind of tutoring.
   MAX_LEARNERS, // The most learners on one enquiry.
   START_WHEN, // When they would like to start.
@@ -47,8 +47,8 @@ const learnerSchema = (n: number) => // Takes the learner's number:
     year_level: z.enum(YEAR_LEVELS, `Please choose learner ${n}'s year level.`), // their year level,
     subjects: z.array(z.enum(SUBJECTS)).min(1, `Please choose at least one subject for learner ${n}.`), // at least one subject from the list,
     other_subjects: optional(`Learner ${n}: other subjects`, 200), // other subjects (or blank),
-    goals: optional(`Learner ${n}: what help they would like`, 1000), // what help they want (or blank).
-  }); // End of the rules.
+    goals: needed(`Learner ${n}: educational goal`, 1000), // their educational goal (required; Carla 30 Dec 2026).
+  }).refine((l) => !l.subjects.includes("other") || l.other_subjects !== "", `Please type the other subject for learner ${n}.`); // Ticking "Something else" needs the subject typed in (Carla 30 Dec 2026).
 
 // The rules for the rest of the form.
 const enquirySchema = z.object({
@@ -59,12 +59,12 @@ const enquirySchema = z.object({
   phone: needed("Phone", 30, 6), // phone,
   state: z.enum(STATES, "Please choose your state."), // state,
   suburb: needed("Suburb or town", 100), // suburb or town,
-  delivery: z.enum(DELIVERY, "Please choose online, library or either."), // how,
   start_when: z.enum(START_WHEN, "Please say when you would like to start."), // when,
   interested_in: z.enum(INTERESTED_IN, "Please choose the kind of tutoring you are interested in."), // what kind,
   preferred_times: optional("Days and times that suit", 500), // days and times (optional),
   message: optional("Anything else", 2000), // anything else (optional),
-  heard_from: optional("How you heard about CLG", 200), // how they heard (optional),
+  heard_from: z.union([z.literal(""), z.enum(HEARD_FROM)]).catch(""), // how they heard, from the list (optional; anything else is dropped),
+  referred_by: optional("Who referred you", 100), // the name of the person who referred them (only kept for a referral),
   source: z.string().trim().toLowerCase().regex(/^[a-z0-9_-]{0,40}$/).catch(""), // the link's source tag (anything odd is simply dropped).
 }); // End of the rules.
 
@@ -102,11 +102,13 @@ export async function submitTutoringEnquiry(_prev: FormState, formData: FormData
   } // End of the learner rows.
   if (learners.length === 0) return { error: "Please tell us about at least one learner." }; // No learners: asks for one.
   if (v.enquirer === "learner" && learners.length > 1) return { error: "Please tell us about yourself only. A parent or carer can register interest for other learners." }; // A learner listing others: explains.
+  if (v.heard_from === "referral" && v.referred_by === "") return { error: "Please type the name of the person who referred you." }; // A referral needs the person's name (Carla 30 Dec 2026).
   if (formData.get("declared") !== "on") return { error: "Please confirm you are the parent or carer, or the learner aged 16 or over." }; // Declaration not ticked: asks for it.
 
   const { error } = await createAdminClient().rpc("tutoring_enquiry_submit", { // Saves the enquiry with the server's own key:
     p: { // the answers:
       ...v, // everything checked above,
+      referred_by: v.heard_from === "referral" ? v.referred_by : "", // the referrer's name, only for a referral (nothing kept otherwise),
       learners, // the checked learners,
       declared: true, // the declaration (checked above),
       marketing_ok: formData.get("marketing_ok") === "on", // whether they asked for news and offers (never ticked for them),

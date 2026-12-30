@@ -1,4 +1,4 @@
--- Tutoring enquiries: only the app's server can save an enquiry (so the
+-- Tutoring enquiries (with Carla's 30 Dec 2026 form changes): only the app's server can save an enquiry (so the
 -- public form's spam checks cannot be skipped), each learner is checked,
 -- spam limits work, only front-desk admins (owner, Operations, Support,
 -- with two-step login) see and update enquiries, owner and Operations
@@ -14,6 +14,8 @@
 begin;
 -- Runs the tutoring enquiries database change again (checks it can run twice).
 \ir ../migrations/20261212400100_tutoring_enquiries.sql
+-- Runs the 30 Dec 2026 form changes again too (they replace the save function, so they always come after).
+\ir ../migrations/20261230400100_interest_form_changes.sql
 
 -- Makes sure the two staff_levels.test.sql admins are at the levels this test needs (later tests may change them).
 insert into public.account_roles (account_id, role) values ('00000000-0000-0000-0000-0000000007c1', 'admin'), ('00000000-0000-0000-0000-0000000007c2', 'admin') on conflict do nothing; -- both hold the admin role
@@ -21,7 +23,7 @@ insert into public.admin_profiles (account_id, level) values ('00000000-0000-000
 on conflict (account_id) do update set level = excluded.level; -- (resets them if a later test changed them)
 
 -- A complete, valid enquiry from a parent with two children, kept in a psql variable for reuse below.
-\set enq '{"enquirer":"parent","first_name":"Jo","last_name":"Parent","email":"Jo.Parent@example.com","phone":"0400 000 000","state":"SA","suburb":"Mount Barker","learners":[{"first_name":"Mia","year_level":"Year 5","subjects":["maths"],"other_subjects":"","goals":"More confidence with times tables.","extra":"not kept"},{"first_name":"Leo","year_level":"Year 9","subjects":["maths","english"],"other_subjects":"","goals":""}],"delivery":"either","start_when":"term_1","interested_in":"weekly","preferred_times":"Weekdays after 4pm","message":"","heard_from":"Facebook","source":"Facebook","declared":true,"marketing_ok":false,"privacy_version":"2026-12-12"}'
+\set enq '{"enquirer":"parent","first_name":"Jo","last_name":"Parent","email":"Jo.Parent@example.com","phone":"0400 000 000","state":"SA","suburb":"Mount Barker","learners":[{"first_name":"Mia","year_level":"Year 5","subjects":["maths"],"other_subjects":"","goals":"More confidence with times tables.","extra":"not kept"},{"first_name":"Leo","year_level":"Year 9","subjects":["maths","english"],"other_subjects":"","goals":"Lift English from a C to a B."}],"start_when":"next_term","interested_in":"weekly","preferred_times":"Weekdays after 4pm","message":"","heard_from":"referral","referred_by":"Sam Friend","source":"Facebook","declared":true,"marketing_ok":false,"privacy_version":"2026-12-12"}'
 -- A scrambled internet address for the spam limits (64 hex characters).
 \set ip 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 
@@ -46,27 +48,33 @@ select public.tutoring_enquiry_submit(:'enq', :'ip') as enq1 \gset
 reset role; -- back to the test user
 select tests.eq((select count(*) from public.tutoring_enquiries where email = 'jo.parent@example.com' and source = 'facebook' and jsonb_array_length(learners) = 2), 1::bigint, 'enquiry saved with the email and source in lower case and two learners'); -- checks it saved
 select tests.eq((select count(*) from public.tutoring_enquiries where id = :'enq1' and learners -> 0 ? 'extra'), 0::bigint, 'only the expected learner details are kept'); -- checks extra answers are dropped
-select tests.eq((select count(*) from public.tutoring_enquiries where id = :'enq1' and learners -> 1 ->> 'goals' is null), 1::bigint, 'a blank answer is kept as nothing'); -- checks blanks are tidied
+select tests.eq((select count(*) from public.tutoring_enquiries where id = :'enq1' and learners -> 1 ->> 'other_subjects' is null and referred_by = 'Sam Friend'), 1::bigint, 'a blank answer is kept as nothing, and the referrer is kept'); -- checks blanks are tidied and the referral name saved
 select tests.eq((select case when count(*) > 0 then 1 else 0 end from public.session_notices where account_id = '00000000-0000-0000-0000-0000000000a0' and title = 'New tutoring enquiry')::bigint, 1::bigint, 'the owner is told'); -- checks the owner's notice
 select tests.eq((select count(*) from public.session_notices where title = 'New tutoring enquiry' and (body like '%Jo%' or body like '%Mia%')), 0::bigint, 'the notice has no names in it'); -- checks no names go in notices
 
 set role service_role; -- as the app's server again
 select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{declared}', 'false'), :'ip'), 'declaration not ticked'); -- checks the declaration is needed
 select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{learners}', '[]'), :'ip'), 'no learners'); -- checks at least one learner
-select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{learners}', '[{"first_name":"A","year_level":"Year 1","subjects":["maths"]},{"first_name":"B","year_level":"Year 1","subjects":["maths"]},{"first_name":"C","year_level":"Year 1","subjects":["maths"]},{"first_name":"D","year_level":"Year 1","subjects":["maths"]},{"first_name":"E","year_level":"Year 1","subjects":["maths"]}]'), :'ip'), 'five learners'); -- checks at most four learners
+select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{learners}', '[{"first_name":"A","year_level":"Year 1","subjects":["maths"],"goals":"g"},{"first_name":"B","year_level":"Year 1","subjects":["maths"],"goals":"g"},{"first_name":"C","year_level":"Year 1","subjects":["maths"],"goals":"g"},{"first_name":"D","year_level":"Year 1","subjects":["maths"],"goals":"g"},{"first_name":"E","year_level":"Year 1","subjects":["maths"],"goals":"g"}]'), :'ip'), 'five learners'); -- checks at most four learners
 select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{learners,0,year_level}', '"Year 13"'), :'ip'), 'unknown year level'); -- checks the year level list
 select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{learners,0,subjects}', '[]'), :'ip'), 'no subjects'); -- checks at least one subject
 select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{learners,0,subjects}', '["chess"]'), :'ip'), 'subject not on the list'); -- checks only listed subjects
 select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{learners,0,first_name}', '""'), :'ip'), 'learner with no first name'); -- checks a first name is needed
 select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{enquirer}', '"learner"'), :'ip'), 'learner writing for two learners'); -- checks a learner writes only for themselves
-select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{delivery}', '"home"'), :'ip'), 'delivery not on the list'); -- checks the table's own checks
+select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{interested_in}', '"not_sure"'), :'ip'), 'interest no longer offered'); -- checks the new list of choices
+select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{start_when}', '"term_1"'), :'ip'), 'old Term 1 start choice'); -- checks "next term" replaced "Term 1"
+select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{heard_from}', '"a friend"'), :'ip'), 'how they heard not on the list'); -- checks the drop-down list
+select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{referred_by}', '""'), :'ip'), 'referral with no name'); -- checks a referral needs the person's name
+select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{learners,0,goals}', '""'), :'ip'), 'learner with no educational goal'); -- checks the goal is required
+select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{learners,0,subjects}', '["other"]'), :'ip'), 'Something else with no subject typed'); -- checks the other subject is required
 select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, jsonb_set(:'enq'::jsonb, '{source}', '"bad source!"'), :'ip'), 'source with odd characters'); -- checks the source is a short tag
-select public.tutoring_enquiry_submit(jsonb_set(jsonb_set(:'enq'::jsonb, '{enquirer}', '"learner"'), '{learners}', '[{"first_name":"Sam","year_level":"University or TAFE","subjects":["engineering"]}]'), :'ip'); -- a learner writing for themselves (the second from this connection)
+select public.tutoring_enquiry_submit(jsonb_set(jsonb_set(jsonb_set(:'enq'::jsonb, '{heard_from}', '"instagram"'), '{enquirer}', '"learner"'), '{learners}', '[{"first_name":"Sam","year_level":"University or TAFE","subjects":["engineering","other"],"other_subjects":"Statistics","goals":"Pass second-year engineering maths."}]'), :'ip'); -- a learner writing for themselves (the second from this connection)
 select public.tutoring_enquiry_submit(jsonb_set(:'enq'::jsonb, '{email}', '"two@example.com"'), :'ip'); -- a third from this connection
 select tests.fails(format($$select public.tutoring_enquiry_submit(%L, %L)$$, :'enq', :'ip'), 'fourth enquiry from one connection in a day'); -- checks the daily limit per connection
 select public.tutoring_enquiry_submit(:'enq', repeat('b', 64)); -- a different connection is fine
 reset role; -- back to the test user
 select tests.eq((select count(*) from public.tutoring_enquiries), 4::bigint, 'four enquiries saved'); -- checks the count
+select tests.eq((select count(*) from public.tutoring_enquiries where heard_from = 'instagram' and referred_by is null and learners -> 0 ->> 'other_subjects' = 'Statistics'), 1::bigint, 'referrer name only kept for a referral; other subject kept'); -- checks a stray referrer name is dropped
 
 -- ---------------------------------------------------------------------------
 -- Who can see and update enquiries.

@@ -22,7 +22,7 @@ const KIND_LABELS: Record<string, string> = { // Each kind of pay line's words:
   guaranteed: "Guaranteed hours top-up", // the guaranteed hours top-up.
   summary: "Session summary and planning", // 5 min summary plus 10 min planning the next session.
   penalty: "Penalty rate top-up (evenings, early mornings, weekends or public holidays)", // extra pay under the award (Carla, 18 Nov 2026).
-  training: "Training", // compulsory training, for its set time.
+  training: "Training", // compulsory or assigned training, for the time really spent.
   term_review: "Term review", // writing a term review CLG approved, 1 hour at the tutor rate.
   first_prep: "First-session preparation", // 30 minutes before a tutor's first session with a student, and the first each year (Carla, 3 Dec 2026).
 }; // End of the list.

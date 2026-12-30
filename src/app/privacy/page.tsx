@@ -76,7 +76,7 @@ export default function PrivacyPage() {
           </li>{/* (end of point) */}
           <li>{/* Point: */}
             <strong>Tutors and staff:</strong> contact details, child safety checks and their expiry dates, subjects,
-            availability, pay rates and hours. To meet child safety law and pay staff.{/* tutors and staff. */}
+            availability, pay rates and hours, and training records, including how many minutes each paid training module took (only the minutes, recorded while the module is open). To meet child safety law, keep training current and pay staff.{/* tutors and staff. */}
           </li>{/* (end of point) */}
           <li>{/* Point (Carla, 16 Nov 2026): */}
             <strong>People applying to tutor:</strong> contact details, state and suburb, subjects, availability,
@@ -86,9 +86,11 @@ export default function PrivacyPage() {
           </li>{/* (end of point) */}
           <li>{/* Point (Carla, 12 Dec 2026): */}
             <strong>People who register interest in tutoring:</strong> the contact person&apos;s name, email, phone, state and
-            suburb; each learner&apos;s first name, year level and subjects, and what help they would like; and how and when
-            they would like tutoring. To reply to the enquiry and talk about tutoring. No account is needed, and only
-            CLG&apos;s admin team can see enquiries. News and offers are emailed only to people who ask for them.{/* people who register interest. */}
+            suburb; each learner&apos;s first name, year level, subjects and educational goal; when they would like to start
+            and what they are interested in; and how they heard about CLG, including the name of the person who referred
+            them if they choose to give it (only to thank that person). To reply to the enquiry and talk about tutoring. No
+            account is needed, and only CLG&apos;s admin team can see enquiries. News and offers are emailed only to people
+            who ask for them.{/* people who register interest (form changes, Carla 30 Dec 2026). */}
           </li>{/* (end of point) */}
           <li>{/* Point (Carla, 16 Nov 2026; who can read chats made plain, 21 Dec 2026): */}
             <strong>Help chat:</strong> the questions you ask CLG and CLG&apos;s answers, with who wrote them and when. To

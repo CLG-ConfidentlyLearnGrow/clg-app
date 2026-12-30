@@ -115,6 +115,34 @@ export async function submitTask(_prev: FormState, formData: FormData): Promise<
   return { message: "Sent. CLG will check it and you will get a notice." }; // Says it is sent.
 } // End of submitTask.
 
+// Adds a minute of time spent on a module (Carla, 29 Dec 2026). The module
+// page calls this once a minute while the person is active on it. The
+// database never adds more time than has really passed.
+export async function recordTrainingTime(moduleId: string): Promise<number | null> { // Takes the module; gives back the minutes so far (or nothing).
+  const id = uuid.safeParse(moduleId); // Checks the module's id.
+  if (!id.success) return null; // Odd id: records nothing.
+  const supabase = await createClient(); // Connects to the database as the signed-in person.
+  const { data, error } = await supabase.rpc("training_tick", { p_module: id.data }); // Asks the database to add the time.
+  if (error) return null; // Failed (for example signed out): records nothing this minute.
+  return (data as number | null) ?? null; // The minutes so far.
+} // End of recordTrainingTime.
+
+// Checks the recorded time after finishing a module, or changes it with a
+// reason (Carla, 29 Dec 2026). Pay uses this time.
+export async function confirmTrainingTime(_prev: FormState, formData: FormData): Promise<FormState> { // Gets the last reply and the form.
+  await requireViewer(); // Must be signed in.
+  const id = uuid.safeParse(formData.get("completion_id")); // Reads and checks the completion's id.
+  if (!id.success) return { error: "Something went wrong. Please reload the page." }; // Problem: asks to reload.
+  const minutes = whole(formData.get("minutes")); // The minutes they entered.
+  if (minutes === null) return { error: "Please enter the minutes you spent, as a whole number." }; // Not a number: asks again.
+  const reason = String(formData.get("reason") ?? "").trim(); // Why it is different (if it is).
+  const supabase = await createClient(); // Connects to the database.
+  const { error } = await supabase.rpc("training_confirm_time", { p_completion: id.data, p_minutes: minutes, p_reason: reason || null }); // Asks the database to save it.
+  if (error) return plain(error, "Could not save the time. Please try again."); // Failed: plain message.
+  revalidatePath("/training", "layout"); // Refreshes the training pages.
+  return { message: "Thank you. This time will be sent to CLG for approval." }; // Says it is saved.
+} // End of confirmTrainingTime.
+
 // ---------------------------------------------------------------------------
 // Admin: modules
 // ---------------------------------------------------------------------------
@@ -429,13 +457,14 @@ export async function deleteQuestion(_prev: FormState, formData: FormData): Prom
 // Admin: settings and the handbook
 // ---------------------------------------------------------------------------
 
-// Saves the training settings: days allowed, hours each quarter, largest upload.
+// Saves the training settings: days allowed, hours each quarter, largest upload, days to check training time.
 export async function saveTrainingSettings(_prev: FormState, formData: FormData): Promise<FormState> { // Gets the last reply and the form.
   const viewer = await requireAdmin(); // Only owner and operations admins.
   const parsed = z.object({ // The rules:
     grace_days: z.coerce.number().int().min(0, "Days allowed cannot be negative.").max(180, "Days allowed can be up to 180."), // days allowed, 0 to 180,
     quarter_hours: z.coerce.number().min(0).max(40, "Up to 40 hr a quarter."), // hours each quarter, 0 to 40,
     video_max_mb: z.coerce.number().int().min(1).max(5000, "The largest upload can be up to 5000 MB."), // largest upload, 1 to 5000 MB,
+    time_check_days: z.coerce.number().int().min(0, "Extra days cannot be negative.").max(7, "Up to 7 extra days."), // extra days to check training time, 0 to 7,
   }).safeParse(Object.fromEntries(formData)); // (checked against the form)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the settings." }; // Problem: the first message.
   const supabase = await createClient(); // Connects to the database.
@@ -443,6 +472,7 @@ export async function saveTrainingSettings(_prev: FormState, formData: FormData)
     grace_days: parsed.data.grace_days, // days allowed,
     quarter_minutes: Math.round(parsed.data.quarter_hours * 60), // hours each quarter, as minutes,
     video_max_mb: parsed.data.video_max_mb, // largest upload,
+    time_check_days: parsed.data.time_check_days, // extra days to check training time,
     updated_by: viewer.id, // who changed them,
     updated_at: new Date().toISOString(), // and when.
   }).eq("id", true); // (the one settings row)

@@ -94,7 +94,7 @@ Tip: **Where you stand** shows what is confirmed and when each check runs out. Y
 1. In the side menu, choose **Hours and availability**.
 2. Enter the most hours you can work each week, then choose **Save hours**.
 3. Under **Where you travel from**, add your home or another address you travel from (for example "Home" or "Uni"), then choose **Add address**. Only you and CLG admins can see it.
-4. Add each time you are available: the day, from and to, and where you can teach. Casual tutors give each time as a block of at least 2 hours, because casual work is paid in blocks of at least 2 hours. A shorter time is refused, and any older time shorter than 2 hours is marked so you can replace it. This does not apply to part-time or full-time staff with agreed weekly hours. Tick **Online**, **At public libraries within my travel distance**, **At learners' homes within my travel distance**, or a mix. For in-person times, choose the address you are **Travelling from** and the **Most km I will travel** (in a straight line). Choose **Add time**.
+4. Add each time you are available: the day, from and to, and where you can teach. Casual tutors give each time as a block of at least 2 hours, because each day a casual tutor works is at least 2 hours. A shorter time is refused, and any older time shorter than 2 hours is marked so you can replace it. This does not apply to part-time or full-time staff with agreed weekly hours. Tick **Online**, **At public libraries within my travel distance**, **At learners' homes within my travel distance**, or a mix. For in-person times, choose the address you are **Travelling from** and the **Most km I will travel** (in a straight line). Choose **Add time**.
 5. The address and distance can be different for each time. Libraries within your distance (and within the family's) are offered for you, so you do not need to pick libraries.
 6. Remove a time you no longer have with its remove link. An address cannot be removed while a time still uses it.
 
@@ -169,9 +169,13 @@ If CLG wants to move a student's sessions to you (or change the day and time), a
 ### Add away dates
 1. In **Sessions**, choose **Away dates**.
 2. Choose yourself, then the first and last day away.
-3. Add times you could offer instead that week, if any. CLG uses them when it contacts the families.
-4. Choose **Save away dates**. New bookings skip those days. If you made a mistake, choose **Remove** within 2 hours.
-5. After 2 hours, CLG is told about your booked sessions on those days. CLG contacts each family to offer another time or tutor, or cancels the session.
+3. Under **Is this full time off?**, choose **Yes, full time off: no tutoring at all**, or **No, I am still available for online tutoring**.
+4. If you are still tutoring online, choose **In my usual online times (from Hours and availability)**, or **In different times**. For different times, choose a day, a **From** time and a **To** time for each time you can tutor online, every week of this time off. Choose **Add another day or time** for more.
+5. Add times you could offer instead that week, if any. CLG uses them when it contacts the families.
+6. Choose **Save away dates**. New bookings skip those days, except online sessions in your online times. If you made a mistake, choose **Remove** within 2 hours.
+7. After 2 hours, CLG is told about your other booked sessions on those days (sessions in person, or online sessions outside your online times). Online sessions in your online times stay booked as normal. CLG contacts each family to offer another time, an online session or another tutor, or cancels the session.
+
+Tip: Tutoring online during time off is your choice. Only tick it if you really want to work then.
 
 ### Offer a time for a family's request
 1. In **Sessions**, choose **Requests**.
@@ -272,12 +276,15 @@ When a family uploads a school report, a school learning plan or marked work, it
 1. In the side menu, choose **Training**. **To do now** lists your compulsory and due modules.
 2. Open a module, read each lesson, then do the quiz. You need 100%, and you can try as often as you like.
    - Short of time? Choose **Done, save my place** under each lesson you finish, or **Save my answers and finish later** in the quiz. Next time, **Carry on from lesson** takes you back to where you were.
-   - Compulsory modules, and modules CLG assigns to you, are paid for their set time once you finish, however long you take. Each module shows its set time (most take 5 to 10 minutes, and modules with a practice task take about 25 minutes). Other modules you choose to do in your own time are only paid if CLG approved it first.
+   - Compulsory modules, and modules CLG assigns to you, are paid for the time you really spend on them, once you finish. While one of these modules is open, the page shows **Time recorded so far**. The time pauses when you leave the page or do nothing for 5 minutes (a lesson video playing counts as active), and it adds up over several visits. Only the minutes are recorded, nothing about what you click or type. Each module also shows a guide time (most take about 5 to 10 minutes, and modules with a practice task about 25 minutes): take as long as you need. Other modules you choose to do in your own time are only paid if CLG approved it first.
+   - When you finish, **Check your time** shows the recorded minutes. If they are wrong (for example you read part of the module offline, or the page lost its connection), change them and say why, then choose **Save my time**. You can do this once, by the end of the day you finish. After that, the recorded time is used. CLG approves the time before it is paid, and may ask you about a time that is much longer than usual.
+   - Going back over a module you have already finished is not recorded or paid again.
+   - If you are a casual, you can only do training on a day you are booked to work (a lesson or admin work), so it is part of your paid hours that day. On other days the module shows a note instead of its lessons and quiz.
    - Some quiz questions show a screenshot of the app and ask what you would press or where you would write.
    - Some modules end with a **Practice task (checked by CLG)**, for example a session summary for a made-up student. Write it in the box and choose **Send to CLG to check**. Lauren or Carla approves it or sends it back with what to change. The module is finished once the quiz is passed and the task is approved. Never write about a real student in a practice task.
    - The safety modules (1 to 8) are done in order. If an earlier one is not finished, the module tells you which one to do first.
    - Before your first term review or drafting job, finish the modules for it. If you are given a term review before you have done them, they are added to your To do list and you are told.
-   - If you teach a student whose family pays for study plans, the study plan module is added to your To do list, due before your next session with them, and you are told. It is paid for its set time.
+   - If you teach a student whose family pays for study plans, the study plan module is added to your To do list, due before your next session with them, and you are told. It is paid for the time you spend on it.
 3. When you finish, download your certificate from the module. Compulsory safety modules must be done before new students are matched with you.
 
 ### Do your set work
@@ -300,6 +307,7 @@ In the side menu, choose **Handbooks**. Search for a word (for example late, con
    - For **Work during a no-show or late cancel**, also choose the session under **Which session?**. That time is already paid with the session, so it is recorded and checked, not paid again.
    - If a family or CLG cancels with under 2 hr notice and you do not sign on to do set work, you get late-cancel pay (50%, up to 1 hr). Notice counts from the real time the cancel was saved, even late at night: a 7am session cancelled at 11pm the night before is 8 hr notice.
    - The 15 minutes after each session (summary and planning), 30 minutes of **First-session preparation** for your first session with a student (and your first session with them each year), app training modules, and 1 hour for each term review CLG approves (2 hours for an end-of-year report) are added for you. Do not log them.
+   - **At least 2 hours each day you work (casual tutors).** On each day you teach a lesson or do admin work, do and record at least 2 hours of paid work. Lessons, the 15 minutes after each session, training, preparation and other set work all count. If a day has less than 2 hours recorded, the next morning you get a notice **Less than 2 hours recorded for** that day: log the other work you did that day under **Log hours**. Hours you have logged count even before CLG approves them. CLG always pays at least what the award requires.
 3. Changed your mind? Choose **Take back** before it is approved.
 4. **Last 8 weeks** shows your sessions and hours. If you tutor school students on a weekday before 7am or after 7pm, a weekend or a public holiday, and your rate is below the award rate for that time, a **Penalty rate top-up** line pays the difference. Under the award you move from Level 1 to Level 2 after 3 months with CLG, and the app raises your school rate then if it is below the Level 2 minimum. If a time looks wrong, record the right finish time on the session, or contact CLG.
 

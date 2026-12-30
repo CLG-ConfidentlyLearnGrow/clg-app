@@ -13,6 +13,8 @@ import { STATE_NAMES, STATE_STYLES, isVideo, staffRole, timeText, type MyModule 
 import { LessonDone } from "./lesson-done"; // The "Done, save my place" button under each lesson.
 import { QuizForm, type QuizQuestion } from "./quiz-form"; // The quiz.
 import { TaskForm } from "./task-form"; // The practice task form.
+import { TimeCheck } from "./time-check"; // The form to check the recorded time after finishing.
+import { TimeRecorder } from "./time-recorder"; // Records the time spent while the page is open.
 
 // Shows one module.
 export default async function TrainingModulePage({ params, searchParams }: PageProps<"/training/[id]">) { // Reads the address's id and settings.
@@ -24,7 +26,7 @@ export default async function TrainingModulePage({ params, searchParams }: PageP
   const role = staffRole(as, viewer.roles); // The dashboard to show it in.
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound(); // Odd id: not found.
   const supabase = await createClient(); // Connects to the database.
-  const [mod, lessons, questions, mine, place, ordered, assignment, task] = await Promise.all([ // Reads eight things at once:
+  const [mod, lessons, questions, mine, place, ordered, assignment, task, spent, finished, settings, allowed] = await Promise.all([ // Reads twelve things at once:
     supabase.from("training_modules").select("id, title, summary, minutes, required, status, practice_task, version").eq("id", id).maybeSingle(), // the module (only if they can see it),
     supabase.from("training_lessons").select("id, title, body, file_path, file_name, link_url, link_label").eq("module_id", id).order("position").order("id"), // its lessons, in order,
     supabase.from("training_questions").select("id, prompt, options, image_path, image_alt").eq("module_id", id).order("position").order("id"), // its questions, in order (no answers),
@@ -32,7 +34,11 @@ export default async function TrainingModulePage({ params, searchParams }: PageP
     supabase.from("training_progress").select("done_lessons, saved_answers").eq("module_id", id).eq("account_id", viewer.id).maybeSingle(), // the place they saved (lessons done, answers kept),
     supabase.from("training_modules").select("id, title, position, in_order").eq("in_order", true).eq("status", "published").order("position"), // the modules done in order,
     supabase.from("training_assignments").select("due_on, reason").eq("module_id", id).eq("account_id", viewer.id).maybeSingle(), // whether CLG assigned this module to them,
-    supabase.from("training_task_submissions").select("answer, status, feedback, module_version").eq("module_id", id).eq("account_id", viewer.id).order("created_at", { ascending: false }).limit(1).maybeSingle(), // and their latest practice task for it.
+    supabase.from("training_task_submissions").select("answer, status, feedback, module_version").eq("module_id", id).eq("account_id", viewer.id).order("created_at", { ascending: false }).limit(1).maybeSingle(), // their latest practice task for it,
+    supabase.from("training_time").select("seconds").eq("module_id", id).eq("account_id", viewer.id).maybeSingle(), // the time recorded so far (if they have started),
+    supabase.from("training_completions").select("id, paid, minutes, recorded_minutes, time_confirmed_at, completed_on").eq("module_id", id).eq("account_id", viewer.id).order("completed_at", { ascending: false }).limit(1).maybeSingle(), // their latest completion, with its time,
+    supabase.from("training_settings").select("time_check_days").eq("id", true).maybeSingle(), // the days allowed to check the time,
+    supabase.rpc("training_allowed_today"), // and whether they can do training today (casuals only on a work day).
   ]); // End of the reads.
   if (!mod.data) notFound(); // Can't see it: not found.
   const m = mod.data; // The module.
@@ -50,6 +56,14 @@ export default async function TrainingModulePage({ params, searchParams }: PageP
   const quiz: QuizQuestion[] = await Promise.all(questionRows.map(async (q) => ({ id: q.id, prompt: q.prompt, options: q.options, image_alt: q.image_alt, image_url: q.image_path ? (await supabase.storage.from("training").createSignedUrl(q.image_path, 3600)).data?.signedUrl ?? null : null }))); // Each question, with a link to its picture that works for one hour.
   const myTask = task.data as { answer: string; status: string; feedback: string | null; module_version: number } | null; // Their latest practice task (if any).
   const taskNow = myTask && myTask.module_version === m.version ? myTask : null; // Only if it is for this version of the module.
+  const spentMinutes = Math.ceil(((spent.data?.seconds as number | undefined) ?? 0) / 60); // The whole minutes recorded so far.
+  const last = finished.data as { id: string; paid: boolean; minutes: number; recorded_minutes: number | null; time_confirmed_at: string | null; completed_on: string } | null; // Their latest completion (if any).
+  const checkDays = (settings.data?.time_check_days as number | undefined) ?? 0; // Extra days allowed to check the time (0: the finishing day only).
+  const adelaideToday = new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Adelaide" }); // Today's date in Adelaide, as YYYY-MM-DD.
+  const lastCheckDay = last ? new Date(Date.parse(`${last.completed_on}T00:00:00Z`) + checkDays * 86400000).toISOString().slice(0, 10) : ""; // The last day the time can be checked (86,400,000 ms is one day).
+  const checkTime = last && last.paid && last.recorded_minutes !== null && !last.time_confirmed_at && adelaideToday <= lastCheckDay ? last : null; // A paid completion whose time they have not checked, still within the days allowed.
+  const paidModule = Boolean(me && (m.required || assigned)); // Whether this module is paid automatically for them.
+  const notWorkDay = Boolean(me && allowed.data === false); // A casual on a day they are not booked to work: no training today (Carla, 30 Dec 2026).
   const files = await Promise.all( // Makes a link for each lesson file, that works for one hour:
     lessonRows.map(async (l) => (l.file_path ? (await supabase.storage.from("training").createSignedUrl(l.file_path, 3600)).data?.signedUrl ?? null : null)), // (none if no file)
   ); // End of the links.
@@ -60,14 +74,14 @@ export default async function TrainingModulePage({ params, searchParams }: PageP
       <div className="space-y-2">{/* the module's heading block: */}
         <h2 className="text-xl font-semibold tracking-tight">{m.title}</h2>{/* its name, */}
         <p className="text-sm text-zinc-600">{/* its details: */}
-          {timeText(m.minutes)}{m.required ? " · Compulsory" : " · Optional"}{/* time, and compulsory or not, */}
+          About {timeText(m.minutes)}{m.required ? " · Compulsory" : " · Optional"}{/* the guide time, and compulsory or not, */}
           {me && <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${STATE_STYLES[me.state]}`}>{STATE_NAMES[me.state]}</span>}{/* where they're up to, */}
           {me?.due_on && (me.state === "to_do" || me.state === "overdue") && <span className="ml-2">Due {plainDate(me.due_on)}</span>}{/* and the due date. */}
         </p>{/* End of the details. */}
         {m.summary && <p className="text-sm text-zinc-700">{m.summary}</p>}{/* the summary, if any. */}
         {assigned && <p className="text-sm text-teal-900">CLG has assigned you this module, due by {plainDate(assigned.due_on)}.{assigned.reason ? ` ${assigned.reason}.` : ""}</p>}{/* an assignment from CLG, */}
         {me && (m.required || assigned) ? ( // compulsory or assigned:
-          <p className="text-sm text-zinc-600">You are paid for this module&apos;s set time ({timeText(m.minutes)}) once, when you finish it. Any time beyond that, or doing it again, is in your own time.</p> // the pay rule,
+          <p className="text-sm text-zinc-600">You are paid for the time you really spend on this module, once, when you finish it. The guide time is about {timeText(m.minutes)}: take as long as you need. Going back over it after you have finished is in your own time.</p> // the pay rule,
         ) : me ? ( // optional and not assigned:
           <p className="text-sm text-zinc-600">This module is optional. You can do it in your own time. It is only paid if CLG approved it first.</p> // the pay rule for optional training,
         ) : null}{/* End of the pay rule. */}
@@ -78,11 +92,18 @@ export default async function TrainingModulePage({ params, searchParams }: PageP
             {nextIndex >= 0 ? <TextLink href={`#lesson-${nextIndex + 1}`}>Carry on from lesson {nextIndex + 1}</TextLink> : <TextLink href="#quiz">Go to the quiz</TextLink>}{/* and a link to carry on. */}
           </p> // End of the note.
         )}{/* End of the saved place. */}
+        {notWorkDay && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">You can only do training on a day you are booked to work (a lesson or admin work), so it is part of your paid hours that day. The awards say a casual is paid at least 2 hours each day they work. Please come back on your next working day.</p>}{/* a note on a day with no work, */}
+        {paidModule && !notWorkDay && me?.state !== "done" && <TimeRecorder moduleId={m.id} startMinutes={spentMinutes} />}{/* the time recorded so far (paid modules not finished yet), */}
+        {checkTime && ( // A finished module whose time they have not checked:
+          <Card title="Check your time" description="You are paid for the time you really spent on this module.">{/* a card: */}
+            <TimeCheck completionId={checkTime.id} offered={checkTime.recorded_minutes && checkTime.recorded_minutes > 0 ? checkTime.recorded_minutes : checkTime.minutes} recorded={checkTime.recorded_minutes ?? 0} />{/* the form. */}
+          </Card> // End of the card.
+        )}{/* End of the time check. */}
         {m.status !== "published" && <p className="text-sm text-amber-800">Admin preview: this module is not published yet.</p>}{/* a note when an admin previews a draft. */}
       </div>{/* End of the heading block. */}
 
-      {lessonRows.length === 0 && <Empty>This module has no lessons yet.</Empty>}{/* No lessons: says so. */}
-      {lessonRows.map((l, i) => ( // each lesson:
+      {!notWorkDay && lessonRows.length === 0 && <Empty>This module has no lessons yet.</Empty>}{/* No lessons: says so. */}
+      {!notWorkDay && lessonRows.map((l, i) => ( // each lesson (not on a day with no work):
         <div key={l.id} id={`lesson-${i + 1}`} className="scroll-mt-4">{/* a place the "carry on" link can jump to: */}
         <Card title={`${i + 1}. ${l.title}${doneLessons.has(l.id) ? " ✓" : ""}`}>{/* a card with its number and heading (ticked when done): */}
           <div className="space-y-4">{/* a block: */}
@@ -104,7 +125,7 @@ export default async function TrainingModulePage({ params, searchParams }: PageP
         </div> // End of the jump place.
       ))}{/* End of the lessons. */}
 
-      {me && m.practice_task && ( // A module with a practice task, for them:
+      {me && !notWorkDay && m.practice_task && ( // A module with a practice task, for them (not on a day with no work):
         <Card title="Practice task (checked by CLG)" description="Write it here. Lauren or Carla checks it and approves it, or sends it back with what to change. The module is finished once the quiz is passed and this is approved. Use only the made-up details given: never write about a real student.">{/* the task card: */}
           <div className="space-y-4">{/* a block: */}
             <TrainingText text={m.practice_task} />{/* the task's instructions, */}
@@ -121,7 +142,7 @@ export default async function TrainingModulePage({ params, searchParams }: PageP
         </Card> // End of the card.
       )}{/* End of the practice task. */}
 
-      {me ? ( // If the module is for them:
+      {notWorkDay ? null : me ? ( // On a day with no work: nothing. If the module is for them:
         <div id="quiz" className="scroll-mt-4">{/* a place the "go to the quiz" link can jump to: */}
         <Card title={quiz.length ? "Quiz" : "Finish this module"} description={quiz.length ? "Answer every question. You need them all right, and you can try as many times as you like. Use the handbook and the lessons above." : "Mark it as finished once you have worked through the lessons."}>{/* the quiz card: */}
           <QuizForm moduleId={m.id} questions={quiz} done={me.state === "done"} saved={savedAnswers} />{/* the quiz (with any answers saved earlier). */}

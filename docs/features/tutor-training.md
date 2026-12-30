@@ -149,4 +149,31 @@ Carla asked for the time on each module to be readjusted. Every module had been 
 
 **Result** (on the drafts as written): safety modules 5 to 10 minutes each; most other modules 5 to 10 minutes; modules with a practice task (12, 19, 25, 27, 29) 25 minutes. A new tutor's starting course is 3 hr 15 min (it was 4 hr 45 min). An admin who does not tutor does 45 minutes. The compulsory ongoing modules are 1 hr 40 min.
 
-**Legal notes.** The set time is what CLG pays for a compulsory or assigned module, however long someone takes. Required training is work and must be paid (Fair Work Act 2009; Miscellaneous Award 2020 and Educational Services (Post-Secondary Education) Award 2020), so times are rounded up, never down, and a time an admin set by hand is not changed. Completions already recorded keep the time recorded when they were finished.
+**Legal notes.** (Replaced by section 15 on 29 Dec 2026: pay now follows the time really spent.) The set time was what CLG paid for a compulsory or assigned module, however long someone took. Required training is work and must be paid (Fair Work Act 2009; Miscellaneous Award 2020 and Educational Services (Post-Secondary Education) Award 2020), so times are rounded up, never down, and a time an admin set by hand is not changed. Completions already recorded keep the time recorded when they were finished.
+
+## 15. Paying the time really spent, 29 Dec 2026
+
+Carla: "the app just records how much time was spent doing each module, because people who are paid at higher rates will be getting through them quicker." This replaces section 14's pay rule. The set time becomes a **guide time** ("About 10 min"). The worked-out guide times from section 14 are unchanged, because every module still matches them.
+
+**How it works.**
+- While a paid module (compulsory, or assigned to the person) is open and the person is active, the page adds one minute a minute (`training_tick`). It pauses when the page is hidden or nothing happens for 5 minutes (a playing lesson video counts as active), and adds up over several visits. The database never adds more time than has really passed.
+- On finishing, the completion keeps the recorded minutes (rounded up), and the running total is deleted.
+- The person sees **Check your time** and can change the minutes once, with a reason, until the end of the day they finish, Adelaide time (Carla, 30 Dec 2026; Training setup can allow up to 7 extra days). Pay waits for this or the day to end.
+- Pay uses the changed time, else the recorded time, else the guide time when nothing was recorded. Entries still wait for approval; the note says where the time came from, and starts "Please check:" when the time was changed or is more than twice the guide time (and at least 15 minutes over).
+- Unchanged: the no-show and late-cancel deduction (27 Dec 2026) now uses the time paid; training counts towards agreed weekly hours and the guaranteed-hours top-up; training entries can be under 15 minutes; going back over a finished module is not recorded or paid; repeated quiz attempts are part of the module's time.
+- **Certification** (3 hours each quarter) counts guide times, so it is the same for everyone however fast they read (recommended to Carla, 29 Dec 2026).
+
+**Evidence.** Reading speed varies widely between adults (Brysbaert, 2019), so a single set time underpays slow readers and overpays fast ones. Recording real time pays each person for their own work, and the guide time still helps people plan.
+
+**Legal notes.** Required training is work time and must be paid in full (Fair Work Act 2009; Miscellaneous Award 2020; Educational Services (Post-Secondary Education) Award 2020). Recording can miss time (offline reading, faults), so the person can correct it, and nothing recorded falls back to the guide time. Only the minutes on each module are recorded, nothing about clicks or typing, and only on CLG's training pages. South Australia has no workplace surveillance act (the Surveillance Devices Act 2016 (SA) covers listening, optical and tracking devices, not this), and private employee records are exempt from the Privacy Act (section 7B(3)), but staff are still told plainly: on each module page, the Training page, the handbook, the guides and the privacy policy. The contracts already ask staff to record how long work outside lessons takes (casual 2.6, part-time and full-time 2.7), so they need no change. Open: whether a short training module done on a day with no other work is an "engagement" under the 2-hour casual minimum (being looked at in the award pay rates work).
+
+## 16. Training only on work days, 30 Dec 2026
+
+Carla: "they can't do the training unless they are already booked in for work that day (because can't have staff do 15 minutes of training then being legally required to top up their pay for the day to 2 hours)."
+
+- Casual staff (and staff with no pay details yet) can only record time on, do the quiz of, finish, or send the practice task of a module on an Adelaide day when they have a lesson booked (scheduled, done, a no-show, or cancelled late and still paid) or admin work logged. On other days the module page shows a note instead of its lessons and quiz.
+- Part-time and full-time staff can train any day (agreed weekly hours). The owner is never stopped.
+- This matches the working day used for the casual 2-hour minimum (`20261229800100_casual_daily_minimum_warnings.sql`): a day with a paid lesson or admin work. Training then counts towards that day's 2 hours.
+- **Legal note.** Under the Miscellaneous Award 2020 and the Educational Services (Post-Secondary Education) Award 2020, a casual is paid at least 2 hours each time they are engaged. Training is work, so a short module on an otherwise free day would need 2 hours' pay.
+- Open: how a new tutor with no lessons yet does the safety modules (being asked of Carla; suggestion: a planned training block of at least 2 hours, logged as admin work).
+- The time check now closes at the end of the day the module is finished (Carla, 30 Dec 2026), replacing 3 days.
