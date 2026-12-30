@@ -47,8 +47,15 @@ update public.billing_staff_pay set started_on = (:'today'::date - 20 - interval
 select tests.claims(null); -- clears who is signed in (acts as the daily run)
 select tests.eq(public.billing_apply_award_rates(), 1, 'one rate raised at 3 months'); -- runs the daily step
 select tests.eq((select school_rate_cents from public.billing_staff_pay where account_id = '00000000-0000-0000-0000-000000000011'), 3385, 'raised to the Level 2 casual minimum'); -- T1 now $33.85
-select tests.eq((select effective_from from public.billing_staff_rate_changes where account_id = '00000000-0000-0000-0000-000000000011' and new_cents = 3385) - :'today'::date, -20, 'the raise starts on the 3-month day'); -- from the day they reached 3 months
-select tests.eq(private.billing_pay_rate_on('00000000-0000-0000-0000-000000000011', 'school', :'today'::date - 21), 3300, 'work before 3 months keeps the old rate'); -- the day before
+-- The 3-month day is worked out from the start date, as the app does. It is
+-- usually 20 days ago, but up to 3 days earlier when the start date fell on
+-- a day a shorter month does not have (for example 31 December minus 3 months is
+-- 30 September, and 30 September plus 3 months is 30 December).
+select (started_on + interval '3 months')::date as three_months from public.billing_staff_pay where account_id = '00000000-0000-0000-0000-000000000011' \gset
+-- (keeps T1's 3-month day as three_months)
+select tests.eq((select effective_from from public.billing_staff_rate_changes where account_id = '00000000-0000-0000-0000-000000000011' and new_cents = 3385) - :'three_months'::date, 0, 'the raise starts on the 3-month day'); -- from the day they reached 3 months
+select tests.eq((:'three_months'::date between :'today'::date - 23 and :'today'::date - 20)::int, 1, 'the 3-month day is about 20 days ago'); -- the set-up worked as planned
+select tests.eq(private.billing_pay_rate_on('00000000-0000-0000-0000-000000000011', 'school', :'three_months'::date - 1), 3300, 'work before 3 months keeps the old rate'); -- the day before
 select tests.eq((select school_rate_cents from public.billing_staff_pay where account_id = '00000000-0000-0000-0000-000000000012'), 3250, 'a new tutor is not changed'); -- T2 unchanged
 select tests.eq((select count(*) from public.billing_xero_tasks where account_id = '00000000-0000-0000-0000-000000000011' and details like 'School tutoring classification: Miscellaneous Award Level 1 to Level 2%'), 1::bigint, 'a Xero to-do to change the classification'); -- the classification to-do
 select tests.eq((select count(*) from public.session_notices where account_id = '00000000-0000-0000-0000-0000000000a0' and title = 'A tutor is now Level 2'), 1::bigint, 'the owner is told'); -- the owner's notice
