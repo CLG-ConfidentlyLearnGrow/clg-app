@@ -8,6 +8,8 @@ import { requireAdmin } from "@/lib/auth"; // Makes sure the person is an admin.
 import { REGIONS, REQUEST_STATUS_LABELS, plainDate, plainDateTime, requestKindLabel } from "@/lib/privacy"; // Regions and regulators, request statuses, dates in words, and request names.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { PRIVACY_TABS } from "@/lib/menu-sub-tabs"; // This page's sub-tabs (shared with the side menu, Carla 20 Nov 2026).
+import { DELETION_REQUEST_COLUMNS } from "@/lib/account-closure"; // The columns of a deletion request (Carla, 30 Dec 2026).
+import { DeletionRequestsCard, type AdminDeletionRequest } from "./deletion-requests"; // The "Deletion requests" card.
 
 // Privacy requests and the breach register (owner and operations admins).
 // See docs/features/privacy-laws-baseline.md for the rules behind the dates.
@@ -57,7 +59,7 @@ export default async function AdminPrivacyPage({ searchParams }: PageProps<"/adm
   const section = SECTIONS.find((s) => s.id === params.section)?.id ?? "requests"; // The section asked for (requests by default).
   const supabase = await createClient(); // Connects to the database.
 
-  const [requests, incidents, deadlines] = await Promise.all([ // Reads three things at once:
+  const [requests, incidents, deadlines, deletions] = await Promise.all([ // Reads four things at once:
     supabase // the requests:
       .from("privacy_requests") // (from the privacy requests table)
       .select( // (with these fields:)
@@ -66,9 +68,17 @@ export default async function AdminPrivacyPage({ searchParams }: PageProps<"/adm
       .order("received_at", { ascending: false }) // newest first,
       .limit(200), // at most 200;
     supabase.from("privacy_incidents").select("*").order("found_at", { ascending: false }).limit(200), // the breaches, newest first, at most 200;
-    supabase.from("privacy_incident_deadlines").select("*"), // and each breach's deadlines.
+    supabase.from("privacy_incident_deadlines").select("*"), // each breach's deadlines,
+    supabase // and the deletion requests that need the owner:
+      .from("deletion_requests") // (from the deletion requests table)
+      .select(`${DELETION_REQUEST_COLUMNS}, asker:accounts!deletion_requests_asked_by_fkey(full_name)`) // with who asked,
+      .or("status.in.(waiting,cooling_off,objected),and(status.eq.done,refund_done_at.is.null,or(refund_cents.gt.0,deposit_cents.gt.0))") // open, or done with a refund still to do,
+      .order("created_at", { ascending: true }) // oldest first,
+      .limit(100), // at most 100.
   ]); // End of the reads.
   const requestRows = (requests.data ?? []) as unknown as Request[]; // The requests.
+  const deletionRows = (deletions.data ?? []) as unknown as AdminDeletionRequest[]; // The deletion requests that need the owner.
+  const handledAsDeletion = new Set(deletionRows.map((d) => d.privacy_request_id)); // Privacy requests handled in the deletion requests card instead.
   const open = requestRows.filter((r) => !r.closed_at); // Open requests.
   const closed = requestRows.filter((r) => r.closed_at); // Closed requests.
   const incidentRows = (incidents.data ?? []) as Incident[]; // The breaches.
@@ -90,6 +100,7 @@ export default async function AdminPrivacyPage({ searchParams }: PageProps<"/adm
 
         {section === "requests" && ( // The requests section:
           <>{/* (a group:) */}
+            <DeletionRequestsCard rows={deletionRows} isOwner={viewer.level === "owner"} />{/* Deletion requests (the owner decides). */}
             <Card // a card:
               title="Open requests" // titled "Open requests",
               description="Reply by the due date (28 days, which meets every country's limit). Acknowledge complaints straight away. You can extend once, before the due date, if a request is complex: tell the person why." // with the reply rules.
@@ -113,6 +124,9 @@ export default async function AdminPrivacyPage({ searchParams }: PageProps<"/adm
                           {r.acknowledged_at ? "" : " (not yet acknowledged)"}.{/* and whether it's been acknowledged. */}
                         </p>{/* End of the line. */}
                         <p className="mt-1 mb-3 text-sm whitespace-pre-line text-zinc-700">{r.details}</p>{/* The details, keeping line breaks. */}
+                        {handledAsDeletion.has(r.id) ? ( // A deletion request:
+                          <p className="text-sm text-zinc-600">Handled in Deletion requests above.</p> // points to the card above,
+                        ) : ( // otherwise the usual form:
                         <ActionForm action={updatePrivacyRequest} submitLabel="Save">{/* A form that updates it: */}
                           <input type="hidden" name="id" value={r.id} />{/* which request (hidden), */}
                           <Select label="Status" name="status" defaultValue="in_progress">{/* a drop-down of status: */}
@@ -133,7 +147,8 @@ export default async function AdminPrivacyPage({ searchParams }: PageProps<"/adm
                               <Field label="Why more time is needed" name="extension_reason" maxLength={500} />{/* and why. */}
                             </div> // End of the columns.
                           )}{/* End of that part. */}
-                        </ActionForm>{/* End of the form. */}
+                        </ActionForm> // End of the form.
+                        )}{/* End of the choice. */}
                       </li> // End of the list item.
                     ); // End of what's shown for this request.
                   })}{/* End of the loop. */}

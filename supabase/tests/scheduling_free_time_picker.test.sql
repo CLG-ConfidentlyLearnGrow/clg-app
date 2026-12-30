@@ -15,8 +15,20 @@ begin; -- Starts a transaction so nothing here is kept.
 select tests.claims(null); -- Signs out, so no one is signed in.
 -- Keeps Sam's student id as sam.
 select id as sam from public.students where full_name = 'Sam Three' \gset
--- Keeps a Monday about ten weeks ahead as d0 (clear of every earlier test's sessions).
-select (current_date + 70 + ((8 - extract(isodow from current_date)::int) % 7)) as d0 \gset
+-- Keeps a Monday about ten weeks ahead as d0 (clear of every earlier test's
+-- sessions). The Monday and its Wednesday must not be real public holidays
+-- in Sam's state (for example Easter Monday or Australia Day), so these
+-- tests give the same result whatever day they run.
+select m::date as d0 -- Keeps the chosen Monday as d0:
+from generate_series(current_date + 70 + ((8 - extract(isodow from current_date)::int) % 7), -- (from the Monday about ten weeks ahead,
+                     current_date + 140, interval '7 days') m -- checking one Monday a week for ten weeks)
+where not exists ( -- where neither day is a real public holiday:
+  select 1 from public.public_holidays h -- (looks at the loaded public holidays)
+  join public.students s on s.state = h.state -- (in Sam's state)
+  where s.full_name = 'Sam Three' and h.holiday_on in (m::date, m::date + 2)) -- (the Monday or the Wednesday)
+order by m -- (the earliest Monday that fits)
+limit 1 \gset
+-- (keeps only that one Monday)
 \set t3 '00000000-0000-0000-0000-000000000013'
 -- (tutor T3's account id)
 

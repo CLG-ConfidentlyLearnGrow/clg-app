@@ -46,7 +46,7 @@ export default function PrivacyPage() {
           <li>Your parent or carer usually gives us this information and agrees for you. We ask them again every year.</li>{/* who gives it, */}
           <li>Only you, your parent or carer, your tutor and a few CLG staff can see it.</li>{/* who can see it, */}
           <li>We never sell it, never use it for ads and never share it to make money.</li>{/* what CLG never does, */}
-          <li>You can ask us to show you, fix or delete it. Ask your parent or carer, or email us.</li>{/* how to ask about it, */}
+          <li>You can ask us to show you, fix or delete it, whatever your age. Ask your parent or carer, ask us in the help chat, or email us. If you are 15 or over and have your own login, you can ask on your Your privacy page.</li>{/* how to ask about it (any age can ask, Carla 30 Dec 2026), */}
           <li>If something worries you, tell a parent, a teacher or CLG. You can also call Kids Helpline on 1800 55 1800.</li>{/* and where to get help. */}
         </ul>{/* End of the list. */}
       </Card>{/* End of the card. */}
@@ -171,7 +171,7 @@ export default function PrivacyPage() {
             Working out tutor pay: award level, penalty rates and late-cancellation pay.{/* tutor pay. */}
           </li>{/* (end of point) */}
           <li>{/* Point: */}
-            Deleting old records on the timetable below.{/* deleting old records. */}
+            Deleting old records on the timetable below, only after an email warning 30 days and 7 days before.{/* deleting old records, after warnings (Carla, 30 Dec 2026). */}
           </li>{/* (end of point) */}
         </ul>{/* End of the list. */}
         <p className="mb-2 mt-4 text-sm font-semibold">Decisions the app helps a person make</p>{/* A heading for decisions a person makes with the app's help. */}
@@ -217,6 +217,12 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-1 pl-5 text-sm">{/* a bulleted list: */}
           <li>Student records: 2 years after the last session or enrolment, then deleted automatically.</li>{/* student records, */}
           <li>Accounts never used: 12 months after the last sign-in.</li>{/* unused accounts, */}
+          <li>{/* warnings and keeping (Carla, 30 Dec 2026): */}
+            Before student records or an unused account are deleted automatically, we email you 30 days and 7 days before.
+            Choose Keep my account to keep them; the keeping period then starts again.{/* the warning emails. */}
+          </li>{/* (end of point) */}
+          <li>Taking a break: nothing is deleted when a family takes a break, and there is no time limit. The 2-year rule for student records still counts from the last session.</li>{/* breaks (Carla, 30 Dec 2026), */}
+          <li>Child safety records: kept as long as the law and child safety guidance require (at least 45 years, as the Royal Commission into Institutional Responses to Child Sexual Abuse recommends), even if you ask us to delete your other information.</li>{/* child safety records (Carla, 30 Dec 2026), */}
           <li>Invoices and payment records: 7 years (tax law).</li>{/* invoices, */}
           <li>Tutor records and child safety checks: 7 years after the tutor leaves.</li>{/* tutor records, */}
           <li>Job applications not offered a role (or withdrawn): 12 months after the decision. Successful applications: 7 years.</li>{/* tutor applications, */}
@@ -236,7 +242,8 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-1 pl-5 text-sm">{/* a bulleted list: */}
           <li>download your information, and your children&apos;s, at any time from Your privacy;</li>{/* download, */}
           <li>ask to see anything else we hold, and to fix anything that is wrong;</li>{/* see and fix, */}
-          <li>ask us to delete information (some records must be kept by law, such as invoices);</li>{/* delete, */}
+          <li>ask us to delete your login or a learner&apos;s records (CLG checks each request, any other parent or carer is told, and you then have 14 days to change your mind; sessions paid in advance and not yet held are refunded; some records must be kept by law, such as invoices and child safety records);</li>{/* delete (Carla, 30 Dec 2026), */}
+          <li>take a break instead, with nothing deleted, and come back whenever you like;</li>{/* take a break (Carla, 30 Dec 2026), */}
           <li>object to, or ask us to limit, a use of your information;</li>{/* object or limit, */}
           <li>withdraw a consent at any time (this does not undo what was done before);</li>{/* withdraw consent, */}
           <li>ask a person at CLG to review a decision the app made by itself;</li>{/* ask for a person to review an automatic decision (APP 1.7, 9 Dec 2026). */}

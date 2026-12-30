@@ -9,6 +9,8 @@ import { requireViewer } from "@/lib/auth"; // Makes sure someone is signed in.
 import { PRIVACY_REQUEST_KINDS, REQUEST_STATUS_LABELS, plainDate, requestKindLabel } from "@/lib/privacy"; // Request kinds and statuses, dates in words, and request names.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { EXPORT_PARTS } from "@/lib/data-export"; // The parts a person can tick in "Download your information".
+import { BreakCard, DeleteCard, KeepCard, type BreakFamily, type DueItem } from "./account-closure-cards"; // The "Keep my account", "Take a break" and "Delete your information" cards (Carla, 30 Dec 2026).
+import { DELETION_REQUEST_COLUMNS, type DeletionRequest } from "@/lib/account-closure"; // The columns and shape of a deletion request.
 
 // "Your privacy": everyone's own privacy controls. Download your
 // information, ask CLG to fix, delete or stop using it, complain, and turn
@@ -40,10 +42,11 @@ const CONSENT_LABELS: Record<string, string> = { // Words for each kind of agree
 }; // End of the list.
 
 // Shows the "Your privacy" page.
-export default async function MyPrivacyPage() {
+export default async function MyPrivacyPage({ searchParams }: PageProps<"/my-privacy">) {
   const viewer = await requireViewer(); // Makes sure someone is signed in, and gets who they are.
+  const fromEmail = (await searchParams).keep === "1"; // Whether they came from a "Keep my account" email.
   const supabase = await createClient(); // Connects to the database.
-  const [requests, marketing, quote, consents, links, own] = await Promise.all([ // Reads six things at once:
+  const [requests, marketing, quote, consents, links, own, breakFamilies, due, deletions] = await Promise.all([ // Reads nine things at once:
     supabase // their requests:
       .from("privacy_requests") // (from the privacy requests table)
       .select("id, kind, details, status, received_at, due_on, extended_to, extension_reason, outcome, student:students(full_name)") // with their details,
@@ -58,7 +61,10 @@ export default async function MyPrivacyPage() {
       .order("given_at", { ascending: false }) // newest first,
       .limit(30), // at most 30;
     supabase.from("parent_student_links").select("student:students(id, full_name)").eq("parent_id", viewer.id).eq("can_manage", true), // the children they manage,
-    supabase.from("students").select("id, full_name").eq("account_id", viewer.id), // and their own student profile (if any).
+    supabase.from("students").select("id, full_name").eq("account_id", viewer.id), // their own student profile (if any),
+    supabase.rpc("my_break_families"), // the families they can take a break for,
+    supabase.rpc("my_retention_due"), // what of theirs is due to be deleted in the next 30 days,
+    supabase.from("deletion_requests").select(DELETION_REQUEST_COLUMNS).order("created_at", { ascending: false }).limit(20), // and their deletion requests (the access rules show only theirs and ones about their children).
   ]);
   const factors = await supabase.auth.mfa.listFactors(); // Their authenticator apps (from the sign-in service, not the database).
   const twoStepOn = (factors.data?.totp ?? []).some((f) => f.status === "verified"); // Whether two-step login is turned on.
@@ -79,6 +85,7 @@ export default async function MyPrivacyPage() {
       title="Your privacy" // titled "Your privacy",
       intro="See what CLG holds about you and your children, ask for changes, and choose what we send you. CLG replies to every request within 28 days." // with a short explanation.
     >{/* (end of the page's settings) */}
+      <KeepCard due={(due.data ?? []) as DueItem[]} fromEmail={fromEmail} />{/* "Keep my account", when something is due to be deleted soon. */}
       <Card title="Download your information" description="Tick the parts you want and who they are about. You get one .zip file with an easy-to-read page, the same information as a data file, and any documents.">{/* A card for downloading: */}
         <form method="get" action="/my-privacy/download" className="space-y-4">{/* a form that asks for the download with the ticks chosen: */}
           <input type="hidden" name="chosen" value="1" />{/* (tells the download that the ticks were sent) */}
@@ -129,6 +136,10 @@ export default async function MyPrivacyPage() {
           Keep the download somewhere safe: it holds personal details.{/* how to open it, and to keep it safe. */}
         </p>{/* End of the note. */}
       </Card>{/* End of the card. */}
+
+      <BreakCard families={(breakFamilies.data ?? []) as BreakFamily[]} />{/* "Take a break" (families and adult learners only). */}
+
+      <DeleteCard viewerId={viewer.id} isStaff={isStaff} people={people} requests={(deletions.data ?? []) as DeletionRequest[]} />{/* "Delete your information", and deletion requests. */}
 
       <Card title="Ask CLG about your information" description="To see, fix or delete information, stop a use of it, withdraw consent, or make a complaint.">{/* A card for requests: */}
         <ActionForm action={makePrivacyRequest} submitLabel="Send to CLG">{/* a form that sends the request: */}

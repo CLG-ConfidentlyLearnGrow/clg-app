@@ -33,21 +33,21 @@ insert into public.school_terms (state, year, term, starts_on, ends_on) -- Adds 
   values ('SA', extract(year from :'today'::date - 40)::int, 4, :'today'::date - 40, :'today'::date + 20); -- started 40 days ago, ends in 20 days.
 insert into public.sessions (id, student_id, tutor_id, subject, level_kind, delivery, starts_at, ends_at, status) values -- Adds a booked session:
   ('00000000-0000-0000-0000-0000000f0001', :'cara', '00000000-0000-0000-0000-000000000011', 'General Maths', 'school', 'online', -- Cara with tutor T1, online,
-   now() + interval '25 days', now() + interval '25 days 1 hour', 'scheduled'); -- in 25 days, for 1 hr.
+   (:'today'::date + 25 + time '16:00') at time zone 'Australia/Adelaide', (:'today'::date + 25 + time '17:00') at time zone 'Australia/Adelaide', 'scheduled'); -- 25 days from today at 4pm Adelaide time, for 1 hr (a set clock time, so a daylight saving change cannot move it to another day).
 
 -- ===========================================================================
 -- Which end a review is for
 -- ===========================================================================
 select tests.eq((select count(*) from private.term_review_next_end(:'cara', :'today') where period_kind = 'term'), 1, 'booking reaches the end of term: offered for the term'); -- Checks: the term is used when the booking reaches it.
 select tests.eq((select count(*) from private.term_review_next_end(:'cara', :'today') where period_ends_on = :'today'::date + 20), 1, 'offer is for the term''s last day'); -- Checks: the end date is the term's last day.
-update public.sessions set starts_at = now() + interval '10 days', ends_at = now() + interval '10 days 1 hour' where id = '00000000-0000-0000-0000-0000000f0001'; -- Moves the last session to 10 days from now.
+update public.sessions set starts_at = (:'today'::date + 10 + time '16:00') at time zone 'Australia/Adelaide', ends_at = (:'today'::date + 10 + time '17:00') at time zone 'Australia/Adelaide' where id = '00000000-0000-0000-0000-0000000f0001'; -- Moves the last session to 4pm Adelaide time, 10 days from today.
 select tests.eq((select count(*) from private.term_review_next_end(:'cara', :'today') where period_kind = 'term'), 1, 'booking stops within 2 weeks of term end: still the term'); -- Checks: close to the end of term still counts as the term.
 update public.school_terms set ends_on = :'today'::date + 60 where state = 'SA'; -- Moves the term's end to 60 days away.
 select tests.eq((select count(*) from private.term_review_next_end(:'cara', :'today') where period_kind = 'booking_end'), 1, 'booking stops well before term end: offered for the booking'); -- Checks: a booking that doesn't line up with the term uses its last session.
 select tests.eq((select count(*) from private.term_review_next_end(:'cara', :'today') where period_ends_on = :'today'::date + 10), 1, 'offer is for the last booked session'); -- Checks: the end date is the last booked session.
 update public.sessions set status = 'cancelled', cancelled_at = now() where id = '00000000-0000-0000-0000-0000000f0001'; -- Cancels the session (nothing booked).
 select tests.eq((select count(*) from private.term_review_next_end(:'cara', :'today')), 0, 'nothing booked: no offer'); -- Checks: no booked sessions means no offer.
-update public.sessions set status = 'scheduled', cancelled_at = null, starts_at = now() + interval '25 days', ends_at = now() + interval '25 days 1 hour' -- Books the session again,
+update public.sessions set status = 'scheduled', cancelled_at = null, starts_at = (:'today'::date + 25 + time '16:00') at time zone 'Australia/Adelaide', ends_at = (:'today'::date + 25 + time '17:00') at time zone 'Australia/Adelaide' -- Books the session again (4pm Adelaide time, 25 days from today),
   where id = '00000000-0000-0000-0000-0000000f0001'; -- 25 days from now.
 update public.school_terms set ends_on = :'today'::date + 20 where state = 'SA'; -- And puts the term's end back to 20 days away.
 
