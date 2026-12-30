@@ -482,7 +482,7 @@ export async function recordOutcome(_prev: FormState, formData: FormData): Promi
     if (after?.cancel_reason_kind === "change_pending") { // A change to the session was waiting for approval:
       return done("A change to this session was waiting for approval, so it is not a no-show for you or the family. CLG has been told and will follow up and rebook it."); // explains what happened instead.
     } // End of the change case.
-    return done(`Saved as a no-show. ${await setWorkWords(supabase, parsed.data.id)}`); // Says how long to work on set work.
+    return done(`Saved as a no-show. It shows as this session's summary, so you do not need to write one, and your last plan carries over to the next session. ${await setWorkWords(supabase, parsed.data.id)}`); // Says no summary is needed (Carla, 30 Dec 2026) and how long to work on set work.
   } // End of the no-show check.
   return done("Saved."); // Refreshes, updates Teams, and confirms it.
 } // End of recordOutcome.
@@ -677,6 +677,23 @@ export async function addAwayDates(_prev: FormState, formData: FormData): Promis
   const n = Number(data ?? 0); // How many sessions were cancelled.
   return done(n ? `Saved. ${n} booked session${n === 1 ? " was" : "s were"} cancelled.` : "Saved. No booked sessions were affected."); // Refreshes, updates Teams, and says how many (or none).
 } // End of addAwayDates.
+
+// The family answers "Would you like this session online with the same
+// tutor?" during a tutor's time off (Carla, 30 Dec 2026): online, or cancel
+// with no charge, with an optional different time for CLG's Requests list.
+export async function answerAwayOnlineOffer(_prev: FormState, formData: FormData): Promise<FormState> { // Takes the form; gives back a message or an error.
+  await requireViewer(); // Makes sure someone is signed in.
+  const parsed = z // Checks the form:
+    .object({ session: z.uuid(), choice: z.enum(["online", "cancel"]), note: z.string().trim().max(1000, "Please keep it under 1,000 characters.").optional() }) // the session, the choice, and a different time wanted,
+    .safeParse(Object.fromEntries(formData)); // from the form values.
+  if (!parsed.success) return { error: parsed.error.issues[0].message }; // Shows the first rule that failed.
+  const { session, choice, note } = parsed.data; // The checked answers.
+  const supabase = await createClient(); // Connects to the database.
+  const { error } = await supabase.rpc("answer_away_online_offer", { p_session: session, p_choice: choice, p_note: note || null }); // Sends the answer (the database checks it is their family).
+  if (error) return { error: plainError(error, "Sorry, your answer could not be saved. Please try again.") }; // The database said no.
+  if (choice === "online") return done("Thank you. The session is now online with the same tutor. The Teams link will show on the session."); // Online: refreshes, updates Teams, and says so.
+  return done(note ? "Thank you. The session is cancelled with no charge. CLG has the time you asked for and will be in touch." : "Thank you. The session is cancelled with no charge."); // Cancelled: refreshes and says so.
+} // End of answerAwayOnlineOffer.
 
 // Removes away dates.
 export async function removeAwayDates(formData: FormData) {

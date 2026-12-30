@@ -208,6 +208,13 @@ Tip: If the change is still waiting 24 hr before a session, that session is canc
 
 Tip: Adding away dates early gets you full credit for those sessions.
 
+### When your tutor is away but can tutor online
+If your tutor takes time off but can still tutor online, and you have an in-person session at a time they can do online, a **Your tutor is away: online instead?** card shows in **Sessions**, **Overview**, and you get a notice.
+1. Choose **Yes, online with the same tutor** to keep the session at the same day and time on Teams. The Teams link shows on the session.
+2. Or choose **No, not online**. Then choose **Cancel this session**. There is no charge. If you would like a different time instead, type it in the box first, and CLG will contact you to arrange it.
+
+Tip: Please answer by the time shown on the card (24 hr before the session). If there is no answer by then, the session is cancelled with no charge, and you can ask for another time under **Sessions**, **Requests**.
+
 ### Ask for an extra or one-off session
 1. In **Sessions**, choose **Requests**, then **Ask for a session**.
 2. Choose your child, the subject and what you would like: an extra session before a significant date (a test, exam or assignment due date), a one-off in a public holiday week, or another time or tutor while your tutor is away.
@@ -268,7 +275,7 @@ Tip: On an iPhone or iPad, add CLG to your home screen first (see **Add CLG to y
 2. **Next step** shows what your tutor suggests next, with a tip to try at home.
 3. **Roadmap** shows this week's steps and what is coming up.
 4. **Goals and skills** shows what your child is working on and how far they have come.
-5. **Recent sessions** shows the notes from each session, and any files the tutor added (for example a photo of the whiteboard). Choose a file's name to open it.
+5. **Recent sessions** shows the notes from each session, and any files the tutor added (for example a photo of the whiteboard). Choose a file's name to open it. A session your child did not come to shows as **No-show**.
 
 ### See the yearly study plan
 1. On your child's progress page, open **Yearly study plan**.

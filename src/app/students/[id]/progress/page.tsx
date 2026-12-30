@@ -86,6 +86,7 @@ type Note = { // (the shape)
   homework: string | null; // homework,
   homework_due: string | null; // when it's due,
   home_tip: string | null; // a tip for home,
+  no_show: boolean; // true when the app wrote it for a recorded no-show (Carla, 30 Dec 2026),
   created_at: string; // when the summary was written (the tutor can correct it, its plan and files for 7 days),
   tutor_id: string | null; // the tutor whose session it was,
   tutor: { account: { full_name: string } | null } | null; // the tutor's name,
@@ -180,7 +181,7 @@ export default async function ProgressPage({ params, searchParams }: PageProps<"
     supabase // the session notes:
       .from("session_notes") // from session_notes,
       .select( // these details:
-        "id, session_date, minutes, attendance, went_well, next_step, homework, homework_due, home_tip, created_at, tutor_id, tutor:tutor_profiles(account:accounts(full_name)), session_note_skills(skill_id, level_before, level_after, skill:curriculum_skills(id, subject, level_band, description, plain_description)), student_reflections(confidence, what_was_hard, what_i_will_try)", // each note with tutor, skills worked on and the student's reflection,
+        "id, session_date, minutes, attendance, went_well, next_step, homework, homework_due, home_tip, no_show, created_at, tutor_id, tutor:tutor_profiles(account:accounts(full_name)), session_note_skills(skill_id, level_before, level_after, skill:curriculum_skills(id, subject, level_band, description, plain_description)), student_reflections(confidence, what_was_hard, what_i_will_try)", // each note with tutor, skills worked on and the student's reflection,
       ) // (end of the details)
       .eq("student_id", id) // for this student,
       .order("session_date", { ascending: false }) // newest session first,
@@ -276,7 +277,7 @@ export default async function ProgressPage({ params, searchParams }: PageProps<"
   const planByNote = new Map(((plansRes?.data ?? []) as unknown as Plan[]).map((p) => [p.note_id, p])); // Each note's plan, looked up by note id.
   const filesByNote = new Map<string, SessionFile[]>(); // Each note's files, looked up by note id.
   for (const f of (filesRes?.data ?? []) as SessionFile[]) filesByNote.set(f.note_id, [...(filesByNote.get(f.note_id) ?? []), f]); // Groups the files by note.
-  const latestNote = noteRows[0] ?? null; // The newest summary (any attendance).
+  const latestNote = noteRows.find((n) => !n.no_show) ?? null; // The newest summary the tutor wrote (any attendance; a no-show has no new plan, because the last plan carries over).
   const latestPlan = noteRows.map((n) => planByNote.get(n.id)).find(Boolean) ?? null; // The newest plan.
   // The session the newest plan is for, so the card can say when it is.
   const planSession = latestPlan?.next_session_id // If it is linked to a session:
@@ -734,10 +735,11 @@ export default async function ProgressPage({ params, searchParams }: PageProps<"
               return ( // shows:
                 <li key={n.id} className="border-t border-zinc-200 pt-3 first:border-0 first:pt-0">{/* a list item: */}
                   <p className="font-medium">{/* a line: */}
-                    {n.session_date}: {ATTENDANCE_NAMES[n.attendance]}{/* the date and attendance, */}
+                    {n.session_date}: {n.no_show ? "No-show" : ATTENDANCE_NAMES[n.attendance]}{/* the date and attendance ("No-show" for a recorded no-show), */}
                     {n.minutes ? `, ${n.minutes} min` : ""}{/* the minutes, */}
                     {n.tutor?.account?.full_name && ` with ${n.tutor.account.full_name}`}{/* and the tutor's name. */}
                   </p>{/* End of the paragraph. */}
+                  {n.no_show && <p>The student did not come to this session, and it was recorded as a no-show.{isStaff && " The plan from the last session carries over to the next one."}</p>}{/* For a no-show: says so in place of a summary (staff also read that the plan carries over). */}
                   {n.went_well && <p>Went well: {n.went_well}</p>}{/* What went well. */}
                   {n.next_step && <p>Next step: {n.next_step}</p>}{/* The next step. */}
                   {n.homework && <p>Practice: {n.homework}</p>}{/* The homework. */}
@@ -789,7 +791,7 @@ export default async function ProgressPage({ params, searchParams }: PageProps<"
                       <PlanView plan={planByNote.get(n.id)!} when={null} />{/* and the plan. */}
                     </details> // End of the fold-out.
                   )}{/* End of the older plan. */}
-                  {isStaff && canChange(n) && (filesByNote.get(n.id) ?? []).length < 10 && ( // For staff who can still add files (fewer than 10):
+                  {isStaff && !n.no_show && canChange(n) && (filesByNote.get(n.id) ?? []).length < 10 && ( // For staff who can still add files (fewer than 10; none for a no-show):
                     <details className="mt-1">{/* a fold-out: */}
                       <summary className="cursor-pointer text-zinc-600">Add a file to this session</summary>{/* its heading, */}
                       <div className="mt-2"><SessionFileForm studentId={id} noteId={n.id} /></div>{/* and the form. */}

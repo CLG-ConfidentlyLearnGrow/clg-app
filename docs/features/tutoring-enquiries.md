@@ -38,7 +38,8 @@ facts page, "Applications", 12 Dec 2026: owned by the CLG App project.)
    lifting a grade from a D to an A).
 4. When to start (as soon as possible, from the start of next term, later,
    or not sure) and what they are interested in (Student Success Program,
-   Home Education Program, Tutoring paid per term, Tutoring paid per week).
+   Home Education Program, Tutoring; no payment method at the interest
+   stage, Carla 30 Dec 2026).
    Optional: days and times (marked "not guaranteed"), anything else, and
    how they heard about CLG from a list. Choosing **Referral** asks for the
    name of the person who referred them.
