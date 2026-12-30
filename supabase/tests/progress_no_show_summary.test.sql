@@ -1,6 +1,6 @@
 -- Summary: tests that a no-show becomes the session summary for that session
 -- and earns no summary pay (Carla, 30 Dec 2026; migration
--- 20261230500100_no_show_session_summary.sql).
+-- 20261230800100_no_show_session_summary.sql).
 -- Reuses people from access_rules.test.sql: owner ...a0, tutor T1 ...11
 -- (teaches Cara One), tutor T2 ...12 and parent P1 ...01 (Cara's parent).
 -- Everything is rolled back.
@@ -17,8 +17,8 @@
 -- Starts a transaction so nothing here is kept.
 begin;
 -- Runs the change twice (checks it can run more than once).
-\ir ../migrations/20261230500100_no_show_session_summary.sql
-\ir ../migrations/20261230500100_no_show_session_summary.sql
+\ir ../migrations/20261230800100_no_show_session_summary.sql
+\ir ../migrations/20261230800100_no_show_session_summary.sql
 
 -- Acts as the database itself, to set up.
 select tests.claims(null);

@@ -59,5 +59,5 @@ app and that is what comes up as the session summary for that session."
 
 ## Files
 
-- `supabase/migrations/20261230500100_no_show_session_summary.sql`
+- `supabase/migrations/20261230800100_no_show_session_summary.sql`
 - `supabase/tests/progress_no_show_summary.test.sql`
