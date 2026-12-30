@@ -15,6 +15,7 @@ import { QuizForm, type QuizQuestion } from "./quiz-form"; // The quiz.
 import { TaskForm } from "./task-form"; // The practice task form.
 import { TimeCheck } from "./time-check"; // The form to check the recorded time after finishing.
 import { TimeRecorder } from "./time-recorder"; // Records the time spent while the page is open.
+import { TrainingBlockNote, type TrainingBlock } from "../training-block-note"; // The note about a new casual tutor's 2-hour training block.
 
 // Shows one module.
 export default async function TrainingModulePage({ params, searchParams }: PageProps<"/training/[id]">) { // Reads the address's id and settings.
@@ -26,7 +27,7 @@ export default async function TrainingModulePage({ params, searchParams }: PageP
   const role = staffRole(as, viewer.roles); // The dashboard to show it in.
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound(); // Odd id: not found.
   const supabase = await createClient(); // Connects to the database.
-  const [mod, lessons, questions, mine, place, ordered, assignment, task, spent, finished, settings, allowed] = await Promise.all([ // Reads twelve things at once:
+  const [mod, lessons, questions, mine, place, ordered, assignment, task, spent, finished, settings, allowed, blockRes] = await Promise.all([ // Reads thirteen things at once:
     supabase.from("training_modules").select("id, title, summary, minutes, required, status, practice_task, version").eq("id", id).maybeSingle(), // the module (only if they can see it),
     supabase.from("training_lessons").select("id, title, body, file_path, file_name, link_url, link_label").eq("module_id", id).order("position").order("id"), // its lessons, in order,
     supabase.from("training_questions").select("id, prompt, options, image_path, image_alt").eq("module_id", id).order("position").order("id"), // its questions, in order (no answers),
@@ -38,7 +39,8 @@ export default async function TrainingModulePage({ params, searchParams }: PageP
     supabase.from("training_time").select("seconds").eq("module_id", id).eq("account_id", viewer.id).maybeSingle(), // the time recorded so far (if they have started),
     supabase.from("training_completions").select("id, paid, minutes, recorded_minutes, time_confirmed_at, completed_on").eq("module_id", id).eq("account_id", viewer.id).order("completed_at", { ascending: false }).limit(1).maybeSingle(), // their latest completion, with its time,
     supabase.from("training_settings").select("time_check_days").eq("id", true).maybeSingle(), // the days allowed to check the time,
-    supabase.rpc("training_allowed_today"), // and whether they can do training today (casuals only on a work day).
+    supabase.rpc("training_allowed_today"), // whether they can do training today (casuals only on a work day),
+    supabase.from("training_blocks").select("starts_at, ends_at").eq("account_id", viewer.id).maybeSingle(), // and a new casual tutor's 2-hour training block (if any).
   ]); // End of the reads.
   if (!mod.data) notFound(); // Can't see it: not found.
   const m = mod.data; // The module.
@@ -64,6 +66,9 @@ export default async function TrainingModulePage({ params, searchParams }: PageP
   const checkTime = last && last.paid && last.recorded_minutes !== null && !last.time_confirmed_at && adelaideToday <= lastCheckDay ? last : null; // A paid completion whose time they have not checked, still within the days allowed.
   const paidModule = Boolean(me && (m.required || assigned)); // Whether this module is paid automatically for them.
   const notWorkDay = Boolean(me && allowed.data === false); // A casual on a day they are not booked to work: no training today (Carla, 30 Dec 2026).
+  const block = blockRes.data as TrainingBlock | null; // Their 2-hour training block before their first session (new casual tutors only).
+  const now = new Date().getTime(); // The time now, to tell whether the block is still to come.
+  const blockToCome = Boolean(block && Date.parse(block.starts_at) > now); // Whether the block has not started yet.
   const files = await Promise.all( // Makes a link for each lesson file, that works for one hour:
     lessonRows.map(async (l) => (l.file_path ? (await supabase.storage.from("training").createSignedUrl(l.file_path, 3600)).data?.signedUrl ?? null : null)), // (none if no file)
   ); // End of the links.
@@ -92,7 +97,8 @@ export default async function TrainingModulePage({ params, searchParams }: PageP
             {nextIndex >= 0 ? <TextLink href={`#lesson-${nextIndex + 1}`}>Carry on from lesson {nextIndex + 1}</TextLink> : <TextLink href="#quiz">Go to the quiz</TextLink>}{/* and a link to carry on. */}
           </p> // End of the note.
         )}{/* End of the saved place. */}
-        {notWorkDay && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">You can only do training on a day you are booked to work (a lesson or admin work), so it is part of your paid hours that day. The awards say a casual is paid at least 2 hours each day they work. Please come back on your next working day.</p>}{/* a note on a day with no work, */}
+        {me && <TrainingBlockNote block={block} now={now} />}{/* a new casual tutor's 2-hour training block (with the "keep the 2 hours free" note), */}
+        {notWorkDay && !blockToCome && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">You can only do training on a day you are booked to work (a lesson or admin work), so it is part of your paid hours that day. The awards say a casual is paid at least 2 hours each day they work. Please come back on your next working day. If you are a new tutor, CLG books your first training as a 2-hour block straight before your first session, once your first student is confirmed.</p>}{/* a note on a day with no work, */}
         {paidModule && !notWorkDay && me?.state !== "done" && <TimeRecorder moduleId={m.id} startMinutes={spentMinutes} />}{/* the time recorded so far (paid modules not finished yet), */}
         {checkTime && ( // A finished module whose time they have not checked:
           <Card title="Check your time" description="You are paid for the time you really spent on this module.">{/* a card: */}

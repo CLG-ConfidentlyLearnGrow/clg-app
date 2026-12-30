@@ -175,5 +175,18 @@ Carla: "they can't do the training unless they are already booked in for work th
 - Part-time and full-time staff can train any day (agreed weekly hours). The owner is never stopped.
 - This matches the working day used for the casual 2-hour minimum (`20261229800100_casual_daily_minimum_warnings.sql`): a day with a paid lesson or admin work. Training then counts towards that day's 2 hours.
 - **Legal note.** Under the Miscellaneous Award 2020 and the Educational Services (Post-Secondary Education) Award 2020, a casual is paid at least 2 hours each time they are engaged. Training is work, so a short module on an otherwise free day would need 2 hours' pay.
-- Open: how a new tutor with no lessons yet does the safety modules (being asked of Carla; suggestion: a planned training block of at least 2 hours, logged as admin work).
+- New tutors with no lessons yet: see section 17.
 - The time check now closes at the end of the day the module is finished (Carla, 30 Dec 2026), replacing 3 days.
+
+## 17. Training block before a new tutor's first student, 30 Dec 2026
+
+Carla: "They are not required to do the training until they are booked in with their first student. So the 2 hour block is booked into their availability automatically once they have a first confirmed student. So the casual staff doesn't do it whenever, but are rostered for it." Before starting, they are shown that they must be available for 2 hours, which includes the 30 minutes of preparation before their first student.
+
+- A new casual tutor is a tutor (not admin staff), casual or with no pay details yet, who has not had a session yet (none done, missed, or already started).
+- When their first session is booked, the app books a 2-hour block straight before it (chosen 30 Dec 2026; Carla can change this) in `training_blocks`, and tells them the day and time. The block moves when the session moves, moves to the next session or is removed if the session is cancelled or deleted, and is never booked for part-time or full-time staff. A session given to another tutor moves both tutors' blocks.
+- The 2 hours hold the 30-minute first-session preparation (already paid by billing) and the compulsory modules (paid for the time really spent). Together with the first session, this is well over the 2-hour casual minimum for that day.
+- Their compulsory modules are due on the block's day, not 28 days after joining, so they are not held from matching before they have a student. They become overdue only once the block has started.
+- They can train only from the start of the block on its day, or on a day with admin work logged. The Training page and each module show the block and the "keep the whole 2 hours free" note.
+- **Evidence.** Spaced, scheduled practice close to when skills are used helps them stick (Dunlosky et al., 2013; EEF Effective Professional Development guidance, 2021: build knowledge, then put it into practice).
+- **Legal notes.** CLG's compulsory safety modules hold matching until done, so finishing them straight before the first session keeps the rule that a tutor is trained before working with a child (Child Safe Policy; SA Child Safe Environments guidance). The block is rostered work, so it is paid and counts towards the casual 2-hour minimum (Miscellaneous Award 2020; Post-Secondary Award 2020).
+- Follow-up: matching does not yet treat the block as busy time, so an admin should not book another student into those 2 hours (scheduling module).

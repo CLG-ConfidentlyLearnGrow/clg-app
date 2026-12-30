@@ -12,6 +12,7 @@ import { staffRole } from "@/lib/training"; // Works out which dashboard the pag
 import { plainDate } from "@/lib/billing/money"; // Dates in words.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { FinishSetWorkForm } from "./set-work-form"; // The form to mark set work done.
+import { TrainingBlockNote, type TrainingBlock } from "./training-block-note"; // The note about a new casual tutor's 2-hour training block.
 import { CERT_NAMES, STAGES, STAGE_NAMES, STATE_NAMES, STATE_STYLES, hrs, timeText, type Certification, type MyModule } from "@/lib/training"; // Training words, colours and shapes.
 
 // Shows the Training page.
@@ -22,15 +23,17 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
   const { as } = await searchParams; // Which dashboard it was opened from.
   const role = staffRole(as, viewer.roles); // The dashboard to show it in.
   const supabase = await createClient(); // Connects to the database.
-  const [mods, cert, urgent, setWorkRes] = await Promise.all([ // Reads four things at once:
+  const [mods, cert, urgent, setWorkRes, blockRes] = await Promise.all([ // Reads five things at once:
     supabase.rpc("training_my_modules"), // their modules and where they're up to,
     supabase.rpc("training_certification").maybeSingle<Certification>(), // their certification,
     supabase.from("handbook_pages").select("id, title").eq("status", "published").eq("urgent", true).order("position").limit(1).maybeSingle(), // the pinned handbook page,
-    supabase.from("tutor_set_work").select("id, title, details, minutes, due_on").eq("account_id", viewer.id).eq("status", "set").order("due_on", { nullsFirst: false }).order("set_at"), // and their open set work (soonest due first).
+    supabase.from("tutor_set_work").select("id, title, details, minutes, due_on").eq("account_id", viewer.id).eq("status", "set").order("due_on", { nullsFirst: false }).order("set_at"), // their open set work (soonest due first),
+    supabase.from("training_blocks").select("starts_at, ends_at").eq("account_id", viewer.id).maybeSingle(), // and a new casual tutor's 2-hour training block (if any).
   ]); // End of the reads.
   const modules = (mods.data ?? []) as MyModule[]; // Their modules.
   const setWork = (setWorkRes.data ?? []) as { id: string; title: string; details: string; minutes: number; due_on: string | null }[]; // Their open set work.
   const c = cert.data; // Their certification (if read).
+  const block = blockRes.data as TrainingBlock | null; // Their 2-hour training block before their first session (new casual tutors only).
   const toDo = modules.filter((m) => m.state === "to_do" || m.state === "overdue" || m.state === "renew_soon"); // Modules needing attention.
   const quarterPct = c && c.target_minutes > 0 ? Math.min(100, Math.round((c.quarter_minutes / c.target_minutes) * 100)) : 0; // How far through this quarter's hours (as a percentage).
 
@@ -46,6 +49,8 @@ export default async function TrainingPage({ searchParams }: PageProps<"/trainin
           <span className="text-sm">Open the handbook page for what to do, step by step.</span>{/* and what it's for. */}
         </Link> // End of the box.
       )}{/* End of the pinned page. */}
+
+      <TrainingBlockNote block={block} now={new Date().getTime()} />{/* a new casual tutor's 2-hour training block (with the "keep the 2 hours free" note), */}
 
       <Card title="Your CLG certification">{/* the certification card: */}
         {c ? ( // if it was read:
