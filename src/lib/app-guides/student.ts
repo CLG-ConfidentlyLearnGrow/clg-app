@@ -219,6 +219,8 @@ Tip: Only you and CLG's admins can read your chats. Your brothers and sisters ca
 ### Your privacy
 Choose **Your privacy** to download your information (tick the parts you want, such as session summaries, work you uploaded, documents your tutor uploaded or your study plan, then choose **Download (.zip file)**), ask CLG to fix or delete something, or choose whether you get CLG news by email. If you are 18 or over, you can also choose whether CLG may quote what you write in its advertising without your name (off unless you turn it on).
 
+Under **Delete your information**, you can ask CLG to delete your learner records and login: download a copy first, tick your records, and choose **Send my request to CLG**. CLG checks it first, and your parent or carer is told. Once approved, you have 14 days to choose **Cancel this request**. If you are an adult learner, you can also choose **Take a break** to pause your tutoring with no time limit, and **Come back** when you are ready. If CLG emails you that your records are due to be deleted, choose **Keep my account** to keep them.
+
 ### Turn on two-step login (recommended)
 Two-step login adds a second check when you sign in: after your password, you enter a 6-digit code from an app on your phone, so someone who learns your password still cannot get in. It is optional, and we recommend it.
 1. Put an authenticator app on your phone, such as Microsoft Authenticator or Google Authenticator.

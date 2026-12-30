@@ -100,6 +100,11 @@ select tests.eq((select count(*) from public.audit_log where action = 'erase_on_
 -- The nightly run
 -- ===========================================================================
 
+-- Learners and unused logins are only deleted once a warning email has gone
+-- out (Carla, 30 Dec 2026): queues the warnings, and treats them as sent a
+-- week ago.
+select private.queue_retention_warnings(); -- Queues the warning emails.
+update public.retention_warnings set email_id = gen_random_uuid(), emailed_at = now() - interval '7 days' where emailed_at is null; -- Marks them as sent a week ago.
 select private.run_retention(); -- Runs the keeping rules.
 
 select tests.eq((select count(*) from public.students where id = '00000000-0000-0000-0000-0000000005a1'), 0, 'old student deleted'); -- Checks: old student deleted.
@@ -128,6 +133,8 @@ select tests.eq((select count(*) from public.retention_holds where released_by =
 select tests.fails($$update public.retention_holds set released_at = now() where student_id = '00000000-0000-0000-0000-0000000005a3'$$, 'hold released twice'); -- Checks this is refused: hold released twice.
 reset role; -- Goes back to the all-powerful test user (access rules off).
 select tests.claims(null); -- Signs out, so no one is signed in.
+select private.queue_retention_warnings(); -- Queues a warning for the released student.
+update public.retention_warnings set email_id = gen_random_uuid(), emailed_at = now() - interval '7 days' where emailed_at is null; -- Marks it as sent a week ago.
 select private.run_retention(); -- Runs the keeping rules again.
 select tests.eq((select count(*) from public.students where id = '00000000-0000-0000-0000-0000000005a3'), 0, 'released student deleted'); -- Checks: released student deleted.
 
