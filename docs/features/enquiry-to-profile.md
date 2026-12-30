@@ -52,8 +52,10 @@ Migration: `supabase/migrations/20261230970100_enquiries_follow_profiles_and_lea
    Tutoring" 5 minutes after confirming their email (the app's email sender
    checks every 5 minutes, so it arrives 5 to 10 minutes after). The line
    promising contact within two business days is left out when CLG already
-   contacted them through their enquiry. Wording drafted 30 Dec 2026 and
-   waiting for Carla's approval.
+   contacted them through their enquiry. Wording approved by Carla on 30
+   Dec 2026 (migration `20261230995100_welcome_email_wording.sql`): it opens
+   "Hello [first name],", and the days and times point says the family is
+   not guaranteed those days and times.
 
 Before this change nobody at CLG was told when a profile was made: there was
 no notice, email or menu number until a child with a subject appeared under

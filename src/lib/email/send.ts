@@ -28,6 +28,7 @@ export type OutgoingEmail = {
   id: string; // The email's id in the database.
   email: string; // Who it goes to.
   first_name: string | null; // Their first name, for "Hi ...", if known.
+  greeting?: string | null; // Optional: a whole greeting line instead of "Hi ...," (the welcome email says "Hello ...,"; Carla, 30 Dec 2026).
   subject: string; // The subject line.
   body: string; // The main message.
   link: string; // The app page the button opens.
@@ -61,7 +62,7 @@ export function renderEmail(e: OutgoingEmail) {
   const site = siteUrl(); // The app's web address.
   const url = `${site}${e.link.startsWith("/") ? e.link : `/${e.link}`}`; // The full link for the button (adds a "/" if missing).
   const settings = `${site}/schedule`; // Where people change their reminder settings.
-  const hello = e.first_name ? `Hi ${e.first_name},` : "Hi,"; // The greeting, with their name if known.
+  const hello = e.greeting || (e.first_name ? `Hi ${e.first_name},` : "Hi,"); // The greeting: the email's own, or "Hi" with their name if known.
   const button = e.button ?? "Open the CLG app"; // The button's words.
   const footerText = // The small print for the plain-text version:
     e.footer ?? `You get this email because you use the CLG app. To stop emails like this, change your reminder settings: ${settings}`; // the custom words, or the usual note with the settings link.
@@ -69,7 +70,8 @@ export function renderEmail(e: OutgoingEmail) {
     ? escapeHtml(e.footer) // the custom words, made safe,
     : `You get this email because you use the CLG app. To stop emails like this, <a href="${escapeHtml(settings)}" style="color:${BRAND.button}">change your reminder settings</a>.`; // or the usual note with a clickable settings link.
   // The plain-text version, for email apps that don't show styling.
-  const text = `${hello}\n\n${e.body}\n\n${button}: ${url}\n\n--\nCLG Tutoring. ${footerText}`; // Greeting, message, button link, then small print.
+  const signature = footerText.startsWith("CLG Tutoring") ? footerText : `CLG Tutoring. ${footerText}`; // The small print, starting with CLG's name (once, even if the custom words already start with it).
+  const text = `${hello}\n\n${e.body}\n\n${button}: ${url}\n\n--\n${signature}`; // Greeting, message, button link, then small print.
   // The styled version. Lines inside this block are the email itself, so they
   // can't carry comments without the comments appearing in the email. In
   // order, it builds: a cream page background; a white rounded card up to
