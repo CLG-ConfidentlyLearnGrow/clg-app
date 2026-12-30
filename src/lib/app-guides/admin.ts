@@ -563,8 +563,21 @@ If someone is locked out after too many wrong tries, enter their email under **U
 2. Reply to each request by its due date (28 days). Acknowledge complaints straight away. You can extend once, before the due date, if a request is complex.
 3. Record every suspected data breach under **Record a suspected breach** as soon as you know, even small ones.
 
+### Deletion requests (owner)
+Families and learners ask on their **Your privacy** page; every request comes to the owner. They show under **Deletion requests** at the top of **Privacy requests**.
+1. Read who is to be deleted, their words, and any objection from another parent or carer. Talk with the family if needed.
+2. Under **What would you like to do?**, choose **Approve (starts the 14 days)** or **Refuse** (write the reason, which the person sees). The person can cancel during the 14 days; then the information is deleted overnight.
+3. If the 14 days would end after the **Must be finished by** date, choose **Delete now**, tick the box and save.
+4. After the deletion, refund the **Prepaid sessions to refund** amount (check each invoice: credit is not refunded), then choose **Refund done**.
+Invoices, payments, contracts, pay records and child safety records are never deleted. Other admins can see the list but only the owner decides.
+
+### Families taking a break
+A family can choose **Take a break** on their **Your privacy** page once no sessions are booked. Their tutor matches end and their waiting list places close, and you get a notice. While on a break they cannot be matched or booked. When they choose **Come back**, you get a notice to help them find a tutor again.
+
 ### Records due for deletion
 **Privacy and records** lists records that have reached the end of their keeping period. To keep one longer (for example during a complaint), add a hold with a reason. **Holds** lists what is being kept; choose **Release** when it is no longer needed.
+
+Families, learners and unused logins are emailed 30 days and 7 days before their records are deleted, with a **Keep my account** button. Nothing is deleted until a warning went out at least 6 days before.
 
 ## Other admin tools
 
@@ -753,7 +766,7 @@ Open **Reports**. The **Right now** card at the top shows students with sessions
 In **Privacy and records**:
 - **How long records are kept**: change a keeping period.
 - **Remove a role or delete an account**: when someone's role changes, or to clear test accounts. Type their full name to confirm.
-- **Delete a student on request**: when a family asks. Type the student's full name to confirm. Billing and child safety records are kept as the law requires.
+- **Delete a student on request**: when a child without a login asks CLG directly (families and learners use **Deletion requests** instead). Type the student's full name to confirm. Billing and child safety records are kept as the law requires.
 
 ### Contract templates
 1. Open **Contracts**, then **Contract templates and document links**.

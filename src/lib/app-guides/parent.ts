@@ -403,9 +403,12 @@ Tip: Only you and CLG's admins can read your chats. Other parents, your child's 
 ### Your privacy
 1. Choose **Your privacy** at the top of any page.
 2. Under **Download your information**, tick the parts you want (for example session summaries, work and reports you uploaded, documents tutors uploaded, feedback you gave, or the study plan) and who they are about (you and each child). Choose **Download (.zip file)**. Open **your-information.html** in the download to read or print it; any documents are in the **files** folder. Keep it somewhere safe.
-3. Use **Ask CLG about your information** to see, fix or delete information, withdraw consent, or make a complaint. CLG replies within 28 days.
-4. Under **Emails from CLG**, choose whether you get CLG news and offers (off unless you turn it on).
-5. Under **Quoting what you write**, choose whether CLG may use short quotes from what you write in its advertising, without your name or anything that could identify you or your child (off unless you turn it on).
+3. Use **Ask CLG about your information** to see, fix or delete one piece of information, withdraw consent, or make a complaint. CLG replies within 28 days.
+4. Under **Take a break**, pause your family's tutoring with no time limit: cancel any booked sessions first, then choose **Take a break**. Your tutor matches end and nothing is charged. Choose **Come back** whenever you are ready, and CLG will help you find a tutor and times again.
+5. Under **Delete your information**, download a copy first, then tick your login and/or a child's records and choose **Send my request to CLG**. CLG checks it first, and any other parent or carer of the child is told and can choose **I do not agree**. Once approved, you have 14 days to choose **Cancel this request**. Sessions you paid for in advance and not yet held are refunded; credits are not. CLG keeps only what the law requires, such as invoices and child safety records.
+6. If something is due to be deleted because it has not been used, CLG emails you 30 days and 7 days before. Choose **Keep my account** in the email, or on **Your privacy**, to keep it.
+7. Under **Emails from CLG**, choose whether you get CLG news and offers (off unless you turn it on).
+8. Under **Quoting what you write**, choose whether CLG may use short quotes from what you write in its advertising, without your name or anything that could identify you or your child (off unless you turn it on).
 
 ### Turn on two-step login (recommended)
 Two-step login adds a second check when you sign in: after your password, you enter a 6-digit code from an app on your phone. Someone who learns your password still cannot get into your account or your children's information. It is optional for families, and we recommend it.
