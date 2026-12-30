@@ -195,7 +195,7 @@ export function SendTimesheetsForm({ periodStart }: { periodStart: string }) {
 } // End of SendTimesheetsForm.
 
 // The form for the pay period settings.
-export function PayPeriodForm({ days, anchor, casualMin }: { days: number; anchor: string; casualMin: boolean }) {
+export function PayPeriodForm({ days, anchor }: { days: number; anchor: string }) {
   return ( // Shows:
     <ActionForm action={savePayPeriod} submitLabel="Save pay period">{/* a form that saves them: */}
       <div className="grid gap-3 sm:grid-cols-2">{/* two columns on wider screens: */}
@@ -206,10 +206,7 @@ export function PayPeriodForm({ days, anchor, casualMin }: { days: number; ancho
         <Field label="A day a pay period starts" name="pay_period_anchor" type="date" defaultValue={anchor} required />{/* A day a pay period starts. */}
       </div>{/* End of the columns. */}
       <p className="text-xs text-zinc-500">This must match the pay calendar set up in Xero Payroll.</p>{/* A note that it must match Xero. */}
-      <label className="flex items-start gap-2 text-sm">{/* A line holding: */}
-        <input type="checkbox" name="casual_min_enabled" defaultChecked={casualMin} className="mt-1" />{/* a tick box for the casual minimum, */}
-        <span>Top up casual staff to the 2 hr minimum on each day they work (award rule). Tutors and you are warned about short days either way.</span>{/* and its words. */}
-      </label>{/* End of the line. */}
+      <p className="text-xs text-zinc-500">Casual staff are always topped up to the 2 hr minimum on each day they work, as the awards require.</p>{/* A note that the casual minimum always applies (Carla, 30 Dec 2026). */}
     </ActionForm> // End of the form.
   ); // End of what's shown.
 } // End of PayPeriodForm.

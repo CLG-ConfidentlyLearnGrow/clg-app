@@ -219,7 +219,7 @@ export async function sendTimesheetsNow(_prev: FormState, formData: FormData): P
 export async function savePayPeriod(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireAdminLevel(PAY); // Only owner and finance admins.
   const parsed = z // Checks the form has:
-    .object({ pay_period_days: z.enum(["7", "14"]), pay_period_anchor: day, casual_min_enabled: z.string().optional() }) // weekly or fortnightly, a start day, and the casual minimum tick box,
+    .object({ pay_period_days: z.enum(["7", "14"]), pay_period_anchor: day }) // weekly or fortnightly, and a start day,
     .safeParse(Object.fromEntries(formData)); // (from the form's fields).
   if (!parsed.success) return { error: "Choose weekly or fortnightly, and a day a pay period starts." }; // Problem: asks for them.
   const supabase = await createClient(); // Connects to the database as the signed-in person.
@@ -227,8 +227,7 @@ export async function savePayPeriod(_prev: FormState, formData: FormData): Promi
     .from("billing_settings") // in the billing settings table,
     .update({ // the changes:
       pay_period_days: Number(parsed.data.pay_period_days), // days per period,
-      pay_period_anchor: parsed.data.pay_period_anchor, // a day a period starts,
-      casual_min_enabled: parsed.data.casual_min_enabled === "on", // whether the casual 2-hr minimum applies.
+      pay_period_anchor: parsed.data.pay_period_anchor, // and a day a period starts (the casual 2-hr minimum is always on, Carla 30 Dec 2026).
     }) // End of the changes.
     .eq("id", true) // (there's only one settings row)
     .select("id"); // and reports which row changed.
