@@ -55,7 +55,7 @@ The first time you open the admin dashboard, a short **app tour** shows the part
 Tip: If you help families and tutors, the App guide for parents, students or tutors has **See their tour**, so you know what they were shown.
 
 ### Get pop-up notifications on your phone or computer
-Pop-ups tell you straight away about help chat messages, session notices and (if you are the Child Safety Officer or deputy) child safety concerns sent to you, even when the app is closed or you have been signed out. They never show names or details. A concern marked as immediate danger pops up even in quiet hours.
+Pop-ups tell you straight away about help chat messages, session notices and (if you are the Child Safety Officer or deputy) child safety concerns sent to you, even when the app is closed or you have been signed out. They never show names or details. If you turn on your own quiet hours (**Sessions**, **Notices**, **Your quiet hours**), pop-ups wait until they end, but a concern marked as immediate danger still pops up straight away.
 1. The first time you sign in on a phone or computer, a **Turn on notifications** box asks you. Choose **Turn on notifications**, then **Allow** when your phone or browser asks. If you chose **Not now**, and you have **Sessions**, choose **Notices** there and use the **Pop-up notifications** card.
 2. When your browser asks, choose **Allow**.
 3. Choose **Send me a test** to check it works.
@@ -363,7 +363,7 @@ const HELP = `
 Families, students, tutors and staff ask CLG questions in the **Help chat**. Owner, Operations and Support admins answer general chats. Owner, Operations and Finance admins answer **Billing and payments** and **My Pay (CLG staff)** chats.
 1. Choose **Help chats** in the side menu. The number shows chats waiting for CLG.
 2. **Waiting for CLG** lists the longest waiting first. Open a chat by its title.
-3. Write your reply and choose **Send**. It is sent as CLG, and they get an email saying there is a reply (never the message itself, and not between 9pm and 5am their time).
+3. Write your reply and choose **Send**. It is sent as CLG, and they get an email saying there is a reply (never the message itself; if they have turned on quiet hours, the email waits until their quiet hours end).
 4. The first admin to reply looks after the chat. To hand it over, choose someone under **Looked after by** and choose **Save**. You can also mark it **Closed** there.
 
 ### Start a chat with a family or person
@@ -587,7 +587,7 @@ Use this for service news every family needs, such as a policy change, term date
 5. Check the preview: how many people and families, the email as it will look, and **See everyone it will go to**. To fix anything, open **Change the wording or who it goes to**.
 6. Choose **Email a test to me** and check the email in your own inbox. Families are not sent anything.
 7. Tick **I have checked the preview, the wording and who it goes to**, then choose **Send to** (the number of people). Sending cannot be undone. If a family joined or left since the preview, the app asks you to check the preview again.
-8. Emails go out within 5 minutes, or after 5am if it is quiet hours where the person lives. The app notice shows on each person's **Overview** until they choose **Mark as read**, with a pop-up if they turned pop-ups on.
+8. Emails go out within 5 minutes, except to anyone who has turned on quiet hours: theirs go when their quiet hours end. The app notice shows on each person's **Overview** until they choose **Mark as read**, with a pop-up if they turned pop-ups on.
 9. Under **Sent**, each announcement shows how many emails have gone and how many people have marked it as read.
 Tip: Only families with an account in the app receive announcements. Download the list (below) to check who is missing.
 
@@ -634,7 +634,7 @@ In **Family billing**, find the family, enter the amount and reason, and choose 
 
 ### Waive a late cancellation (Owner)
 1. In **Family billing**, open **Late-cancel waivers**. It lists family cancels and no-shows from the last 60 days and the next 14. Operations admins can see the list, but only the owner waives.
-2. A cancel saved in quiet hours shows **(saved in quiet hours, counts from 5am)**, because notice counts from 5am. Find the session, write briefly why (no health details), and choose **Waive**. The family gets a full credit for it.
+2. Each row shows the notice the family gave, counted from the real time they saved the cancel (even late at night). Find the session, write briefly why (no health details), and choose **Waive**. The family gets a full credit for it.
 3. Each learner gets one waiver a calendar year. After that, see proof and an explanation first, then tick **Proof seen**. Do not keep a copy of the proof. Tutors never see waivers.
 
 ### Paused families
@@ -762,7 +762,7 @@ On the **Child safety** page, **Who receives concerns** sets the Child Safety Of
 If an Operations admin asks for emergency owner access, you are emailed at once with their reason. Cancel it if it is not needed. Otherwise it starts 24 hr later, lasts 7 days and ends by itself. Everything is logged.
 
 ### Quiet hours and summary time
-- **Sessions**, **Notices**: **Quiet hours (all of CLG)** sets when nothing is sent (9pm to 5am now). Anything done in quiet hours counts as done at the end of them: a cancel saved at 11pm counts from 5am for family credit and tutor late-cancel pay. The real time is still shown.
+- **Sessions**, **Notices**: everyone sets their own quiet hours under **Your quiet hours**. Owner and operations admins also see **Default quiet hours (all of CLG)**: whether quiet hours start on or off for people who have not chosen (off now) and the suggested times (10pm to 5am now, up to 12 hours long). Quiet hours only hold back pop-ups and emails. Requests and notices still arrive in the app straight away, every time to answer starts when they arrive, and a cancel counts from its real time for family credit and tutor late-cancel pay. Security alerts to the owner and urgent child safety alerts are never held.
 - **Sessions**, **Book a session**: **Time to write session summaries** sets the paid minutes after each session. It does not block bookings: a tutor can be booked straight after a session and write the summary later, by its due time.
 ` + SAFETY + YOUR_OWN + HELP, // its parts,
   }, // End of the owner's guide.

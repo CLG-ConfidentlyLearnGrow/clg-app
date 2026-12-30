@@ -1,5 +1,7 @@
 # Learning roadmaps
 
+> **Update 29 Dec 2026.** Reminders show at their real time; only pop-ups wait for each person's own quiet hours. See `quiet-hours-personal.md`.
+
 Part 3 of progress tracking (phase 2 of the research brief: https://claude.ai/artifact/UvGuihmTC7xyH9XHrjLbLt). Carla chose planning as the first kind of support beyond tutoring (26 October 2026).
 
 ## What it's for

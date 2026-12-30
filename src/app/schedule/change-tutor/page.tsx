@@ -194,7 +194,7 @@ export default async function ChangeTutorPage({ searchParams }: PageProps<"/sche
                     <input type="checkbox" name="tell_old_tutor" defaultChecked className="mt-1" />{/* ticked to start, */}
                     <span>Once it is confirmed, tell {pair.tutor_name} that the sessions have moved to another tutor (no reason is given). Untick while a concern is being looked into.</span>{/* what it does. */}
                   </label>{/* End of the tick box. */}
-                  <p className="text-sm text-zinc-600">The new tutor and the family are asked to confirm (outside quiet hours). Once both say yes, every session from {shortDate(from)} moves{retimed ? " to the new time" : ""}, and the new tutor can read the student&apos;s notes. If either says no, nothing changes and you are told why.</p>{/* what will happen. */}
+                  <p className="text-sm text-zinc-600">The new tutor and the family are asked to confirm straight away. Once both say yes, every session from {shortDate(from)} moves{retimed ? " to the new time" : ""}, and the new tutor can read the student&apos;s notes. If either says no, nothing changes and you are told why.</p>{/* what will happen. */}
                 </ActionForm>{/* End of the form. */}
               </div> // End of the form area.
             )}{/* End of the move form. */}

@@ -13,6 +13,8 @@
 begin;
 -- Runs the pop-up database change again (checks it can run twice).
 \ir ../migrations/20261121500100_push_notifications.sql
+-- Runs the quiet hours change again (it holds the newest pop-up list: each person's own quiet hours, 13 hours back).
+\ir ../migrations/20261229300100_quiet_hours_personal_real_time.sql
 
 \set sam '00000000-0000-0000-0000-0000000000b0'
 -- (Sam Staff's account id: operations admin, Adelaide time)
@@ -78,8 +80,13 @@ insert into public.session_notices (account_id, kind, title, body, deliver_at) v
   (:'p2', 'booking_confirmed', 'Booking confirmed', 'Booking confirmed.', ((current_date - 1) + time '11:50') at time zone 'Australia/Adelaide'); -- one for P2, who has no device turned on
 select tests.eq((select count(*) from private.push_due(((current_date - 1) + time '12:00') at time zone 'Australia/Adelaide')), 1::bigint, 'at noon, only Sam''s notice is due (P2 has no device)'); -- one pop-up
 select tests.eq((select count(*) from private.push_due(((current_date - 1) + time '12:00') at time zone 'Australia/Adelaide') d where d.title = 'Booking update' and d.body not like '%Mia%' and d.body not like '%Maths%'), 1::bigint, 'the pop-up has a plain title and no names or subjects'); -- no details
-select tests.eq((select count(*) from private.push_due(((current_date - 1) + time '23:00') at time zone 'Australia/Adelaide')), 0::bigint, 'nothing pops up in quiet hours'); -- held
-select tests.eq((select count(*) from private.push_due(((current_date - 1) + time '15:00') at time zone 'Australia/Adelaide')), 0::bigint, 'a notice older than 2 hours is not sent as a pop-up'); -- too old
+select tests.eq((select count(*) from private.push_due(((current_date - 1) + time '23:00') at time zone 'Australia/Adelaide')), 2::bigint, 'with quiet hours off (the default), at 11pm both notices pop up (nothing held)'); -- not held
+insert into public.notice_settings (account_id, quiet_on) values (:'sam', true) on conflict (account_id) do update set quiet_on = true; -- Sam turns quiet hours on (suggested 10pm to 5am)
+select tests.eq((select count(*) from private.push_due(((current_date - 1) + time '23:00') at time zone 'Australia/Adelaide')), 0::bigint, 'nothing pops up in that person''s quiet hours'); -- held
+select tests.eq((select count(*) from private.push_due(((current_date) + time '05:00') at time zone 'Australia/Adelaide')), 1::bigint, 'the 10:50pm notice pops up at 5am when quiet hours end (the 11:50am one, over 13 hours old, does not)'); -- sent when quiet hours end
+update public.notice_settings set quiet_starts = '23:00', quiet_ends = '06:00' where account_id = :'sam'; -- Sam changes quiet hours to 11pm to 6am
+select tests.eq((select count(*) from private.push_due(((current_date - 1) + time '22:55') at time zone 'Australia/Adelaide')), 2::bigint, 'a change to quiet hours takes effect straight away (10:55pm is no longer quiet)'); -- uses the new times
+delete from public.notice_settings where account_id = :'sam'; -- puts Sam back to the default (off)
 insert into public.push_sent (source, source_id, account_id) -- records Sam's noon notice as already sent:
 select 'session', n.id, n.account_id from public.session_notices n where n.account_id = :'sam' and n.title = 'Booking confirmed for Mia' and n.deliver_at = ((current_date - 1) + time '11:50') at time zone 'Australia/Adelaide'; -- (that one notice)
 select tests.eq((select count(*) from private.push_due(((current_date - 1) + time '12:00') at time zone 'Australia/Adelaide')), 0::bigint, 'a pop-up is never sent twice'); -- already sent

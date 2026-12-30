@@ -109,7 +109,7 @@ export async function sendAnnouncement(_prev: FormState, formData: FormData): Pr
   const { data, error } = await supabase.rpc("announcement_send", { p_id: parsed.data.id, p_expected: parsed.data.expected }); // Sends it.
   if (error) return { error: plainError(error) }; // Failed: plain message (for example, the number changed).
   refresh(); // Refreshes the pages.
-  return { message: `Sent to ${data} ${data === 1 ? "person" : "people"}. Emails go out within 5 minutes (or after 5am if it is quiet hours where they live).` }; // Confirms, with when emails go.
+  return { message: `Sent to ${data} ${data === 1 ? "person" : "people"}. Emails go out within 5 minutes (or when quiet hours end, for anyone who has turned them on).` }; // Confirms, with when emails go.
 } // End of sendAnnouncement.
 
 // The person marks an announcement as read, so it leaves their Overview.

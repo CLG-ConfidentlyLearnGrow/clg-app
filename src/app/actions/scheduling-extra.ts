@@ -393,21 +393,57 @@ export async function setSummaryMinutes(_prev: FormState, formData: FormData): P
   return done(`Saved. New times will leave ${v.data} min after each tutor session.`); // Says it's saved.
 } // End of setSummaryMinutes.
 
-// Owner and operations admins set CLG's quiet hours (Carla, 12 Nov 2026:
-// 9pm to 5am). Nothing reaches anyone between these times, in their own
-// local time; held notices arrive when quiet hours end. The database checks
-// who may change it and that the times make sense.
-const halfHour = z.string().regex(/^([01]\d|2[0-3]):(00|30)$/, "Choose a time on the hour or half hour."); // A time like "21:00" or "05:30".
-export async function setQuietHours(_prev: FormState, formData: FormData): Promise<FormState> { // Saves the quiet hours.
-  await requireViewer(); // Must be signed in.
+// Quiet hours (Carla, 29 Dec 2026): off unless a person turns them on, with
+// 10pm to 5am suggested. During someone's quiet hours, requests and notices
+// still arrive in the app straight away and every timer starts then; only
+// pop-ups and emails wait until their quiet hours end.
+const halfHour = z.string().regex(/^([01]\d|2[0-3]):(00|30)$/, "Choose a time on the hour or half hour."); // A time like "22:00" or "05:30".
+
+// How long quiet hours from "starts" to "ends" last, in minutes (they can cross midnight).
+function quietMinutes(starts: string, ends: string): number { // Takes two "HH:MM" times.
+  const toMinutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)); // Turns "22:30" into minutes after midnight.
+  return (toMinutes(ends) - toMinutes(starts) + 24 * 60) % (24 * 60); // The gap, wrapping past midnight.
+} // End of quietMinutes.
+
+// Checks a start and end time from a form, and hands back a plain problem
+// message, or the two times when they are fine.
+function readQuietTimes(formData: FormData): { error: string } | { starts: string; ends: string } { // Takes the form.
   const starts = halfHour.safeParse(formData.get("starts")); // Checks the start time.
   const ends = halfHour.safeParse(formData.get("ends")); // Checks the end time.
-  if (!starts.success || !ends.success) return { error: "Please choose a start and end time on the hour or half hour." }; // Not right: says what's needed.
+  if (!starts.success || !ends.success) return { error: "Please choose a start and end time on the hour or half hour." }; // Not right: says what is needed.
   if (starts.data === ends.data) return { error: "Quiet hours must start and end at different times." }; // The same time: says why.
+  if (quietMinutes(starts.data, ends.data) > 12 * 60) return { error: "Quiet hours can be 12 hours long at most, so nothing waits too long." }; // Too long: says why.
+  return { starts: starts.data, ends: ends.data }; // Both fine.
+} // End of readQuietTimes.
+
+// Each person turns their own quiet hours on or off and picks the times.
+// It is saved on their own notification choices row, which only they can
+// change; the database checks the times again.
+export async function setMyQuietHours(_prev: FormState, formData: FormData): Promise<FormState> { // Saves the person's own quiet hours.
+  const viewer = await requireViewer(); // Must be signed in (and knows who they are).
+  const on = formData.get("on") === "on"; // Whether they want quiet hours on.
+  const times = readQuietTimes(formData); // Checks the times.
+  if ("error" in times) return { error: times.error }; // Not right: says why.
+  const supabase = await createClient(); // Connects to the database as them.
+  const { error } = await supabase // Saves their choice:
+    .from("notice_settings") // on their notification choices row,
+    .upsert({ account_id: viewer.id, quiet_on: on, quiet_starts: times.starts, quiet_ends: times.ends, updated_at: new Date().toISOString() }, { onConflict: "account_id" }); // made if it is not there yet.
+  if (error) return { error: plainError(error, "Could not save your quiet hours.") }; // Did not work: says why.
+  return done(on ? "Saved. Pop-ups and emails will wait until your quiet hours end. Requests still arrive in the app straight away." : "Saved. Quiet hours are off, so pop-ups can arrive at any time."); // Refreshes the page and says what happens now.
+} // End of setMyQuietHours.
+
+// Owner and operations admins set CLG's default: whether quiet hours start
+// on or off for people who have not chosen, and the suggested times. The
+// database checks who may change it.
+export async function setQuietHours(_prev: FormState, formData: FormData): Promise<FormState> { // Saves CLG's default quiet hours.
+  await requireViewer(); // Must be signed in.
+  const on = formData.get("on") === "on"; // Whether quiet hours start on for people who have not chosen.
+  const times = readQuietTimes(formData); // Checks the times.
+  if ("error" in times) return { error: times.error }; // Not right: says why.
   const supabase = await createClient(); // Connects to the database.
-  const { error } = await supabase.rpc("set_quiet_hours", { p_starts: starts.data, p_ends: ends.data }); // Saves it (the database checks who may).
-  if (error) return { error: plainError(error, "Could not save the quiet hours.") }; // Didn't work: says why.
-  return done("Saved. New notices will wait until quiet hours end."); // Refreshes the page and says it's saved.
+  const { error } = await supabase.rpc("set_quiet_hours", { p_on: on, p_starts: times.starts, p_ends: times.ends }); // Saves it (the database checks who may).
+  if (error) return { error: plainError(error, "Could not save the default quiet hours.") }; // Did not work: says why.
+  return done("Saved. This only changes people who have not chosen their own quiet hours."); // Refreshes the page and says it is saved.
 } // End of setQuietHours.
 
 // ---------------------------------------------------------------------------

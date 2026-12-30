@@ -119,9 +119,9 @@ async function turnOff(): Promise<string | null> { // Starts the steps.
 } // End of turnOff.
 
 // The full pop-up settings card for the Notices section.
-// "quietWords" are CLG's quiet hours in words, for example "10pm and 5am",
-// read from the one shared setting so this card always matches it.
-export function PushSettings({ devices, quietWords }: { devices: PushDevice[]; quietWords: string }) { // Takes the person's devices and the quiet hours in words.
+// "quietWords" are the person's own quiet hours in words, for example
+// "10pm and 5am", or null when their quiet hours are off (the default).
+export function PushSettings({ devices, quietWords }: { devices: PushDevice[]; quietWords: string | null }) { // Takes the person's devices and their quiet hours in words.
   const [state, setState] = useState<DeviceState>("checking"); // What this device can do (checking to start).
   const [endpoint, setEndpoint] = useState<string | null>(null); // This device's pop-up address, if on.
   const [busy, setBusy] = useState<string | null>(null); // Which button is working, if any.
@@ -173,8 +173,8 @@ export function PushSettings({ devices, quietWords }: { devices: PushDevice[]; q
       <p>{/* an explanation: */}
         Pop-ups appear on your phone or computer when there is a new notice, even when the app is closed or you have
         been signed out. They only say what kind of notice it is (for example &quot;Session reminder&quot;), never
-        names or details, because they can show on a locked screen. Tap one to open the app. Nothing pops up
-        between {quietWords} your local time.{/* what pop-ups are and how private they are (quiet hours from the shared setting, not a fixed time). */}
+        names or details, because they can show on a locked screen. Tap one to open the app.
+        {quietWords ? ` Your quiet hours are on, so nothing pops up between ${quietWords}, your local time (it pops up when they end).` : " You can turn on quiet hours below to stop pop-ups overnight."}{/* what pop-ups are, how private they are, and the person's own quiet hours. */}
       </p>{/* End of the explanation. */}
 
       {state === "checking" && <p className="text-zinc-500">Checking this device...</p>}{/* While checking: says so. */}
@@ -299,7 +299,7 @@ export function PushPrompt() { // Starts the steps.
         CLG uses notifications mainly for reminders about your sessions and for messages about CLG&apos;s services, such as a session change or a reply from CLG.{/* (Carla's wording, 21 Dec 2026) */}
       </p>{/* End of the line. */}
       <p className="mt-2 text-zinc-600">{/* how private they are: */}
-        They only say what kind of notice it is, never names or details. Nothing arrives during CLG&apos;s quiet hours overnight. You can turn them off at any time in Sessions, under Notices.{/* (privacy, quiet hours, and how to stop) */}
+        They only say what kind of notice it is, never names or details. You can turn on quiet hours so nothing pops up overnight, and turn notifications off at any time, in Sessions, under Notices.{/* (privacy, quiet hours, and how to stop) */}
       </p>{/* End of the line. */}
       {state === "needs-install" && ( // An iPhone or iPad not on the home screen:
         <p className="mt-2">On an iPhone or iPad, add CLG to your home screen first, then open it from there to turn on notifications. <Link className="underline" href="/install" onClick={() => dialog.current?.close()}>How to add CLG</Link></p> // explains the first step.

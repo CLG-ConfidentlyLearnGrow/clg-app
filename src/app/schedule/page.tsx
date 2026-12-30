@@ -23,7 +23,7 @@ import { // The extra sections:
   StudyDatesToCheck, // study dates to check (admins),
   StudyPeriodBlock, // a child's study period.
 } from "./extra-sections"; // End of the list.
-import { QuietHoursForm, SuggestLibraryForm, SummaryMinutesForm } from "./extra-forms"; // The quiet hours setting, the "suggest a library" form and the summary time setting.
+import { MyQuietHoursForm, QuietHoursForm, SuggestLibraryForm, SummaryMinutesForm } from "./extra-forms"; // The quiet hours forms (own and CLG default), the "suggest a library" form and the summary time setting.
 import { FRONT_DESK, FULL_ADMIN, getAdminLevel, needsTwoStep, requireViewer } from "@/lib/auth"; // Admin level groups, the level reader, two-step sign-in check, and the signed-in person.
 import { // Scheduling helpers:
   BOOKING_STATUS_NAMES, // booking status names,
@@ -1939,7 +1939,7 @@ async function TimesSection() { // The times to check section (admins).
 // ---------------------------------------------------------------------------
 async function NoticesSection({ viewerId, unread, isAdmin }: { viewerId: string; unread: number; isAdmin: boolean }) { // The notices section (with the unread count, and whether they can change quiet hours).
   const supabase = await createClient(); // Connects to the database.
-  const [noticesRes, doneRes, quietRes, devicesRes] = await Promise.all([ // Reads four things at once:
+  const [noticesRes, doneRes, quietRes, devicesRes, myQuietRes] = await Promise.all([ // Reads five things at once:
     supabase // their notices not yet ticked off as done:
       .from("session_notices") // from session_notices,
       .select("id, title, body, deliver_at, read_at") // these details,
@@ -1952,21 +1952,30 @@ async function NoticesSection({ viewerId, unread, isAdmin }: { viewerId: string;
       .not("done_at", "is", null) // done,
       .order("done_at", { ascending: false }) // most recently done first,
       .limit(20), // up to 20.
-    supabase // CLG's quiet hours:
+    supabase // CLG's default quiet hours:
       .from("quiet_hours_settings") // from the one shared setting,
-      .select("starts_at, ends_at") // when they start and end,
+      .select("on_by_default, starts_at, ends_at") // on or off by default, and the suggested times,
       .maybeSingle(), // (one row).
     supabase // their devices with pop-ups turned on (Carla, 18 Nov 2026):
       .from("push_subscriptions") // from the devices table (they only ever see their own),
       .select("id, device_label, endpoint, last_seen_at, created_at") // these details,
       .eq("account_id", viewerId) // for this person,
       .order("last_seen_at", { ascending: false }), // most recently used first.
+    supabase // their own quiet hours choice (Carla, 29 Dec 2026):
+      .from("notice_settings") // from their notification choices,
+      .select("quiet_on, quiet_starts, quiet_ends") // on or off, and their times,
+      .eq("account_id", viewerId) // for this person,
+      .maybeSingle(), // (one row, or none if they have not chosen).
   ]); // End of the reads.
   const notices = noticesRes.data ?? []; // The notices still in the list.
   const doneNotices = doneRes.data ?? []; // The notices ticked off as done.
-  const quietStarts = ((quietRes.data?.starts_at as string | undefined) ?? "21:00:00").slice(0, 5); // When quiet hours start, e.g. "21:00" (9pm if not found).
-  const quietEnds = ((quietRes.data?.ends_at as string | undefined) ?? "05:00:00").slice(0, 5); // When they end, e.g. "05:00" (5am if not found).
-  const quietWords = `${shortClock(quietStarts)} and ${shortClock(quietEnds)}`; // In words, e.g. "9pm and 5am".
+  const defaultOn = Boolean(quietRes.data?.on_by_default); // Whether quiet hours are on for people who have not chosen (off since 29 Dec 2026).
+  const quietStarts = ((quietRes.data?.starts_at as string | undefined) ?? "22:00:00").slice(0, 5); // The suggested start, e.g. "22:00" (10pm if not found).
+  const quietEnds = ((quietRes.data?.ends_at as string | undefined) ?? "05:00:00").slice(0, 5); // The suggested end, e.g. "05:00" (5am if not found).
+  const myOn = (myQuietRes.data?.quiet_on as boolean | null | undefined) ?? defaultOn; // Whether this person's quiet hours are on (their choice, else the default).
+  const myStarts = ((myQuietRes.data?.quiet_starts as string | null | undefined) ?? quietStarts).slice(0, 5); // Their start time (their own, else the suggested one).
+  const myEnds = ((myQuietRes.data?.quiet_ends as string | null | undefined) ?? quietEnds).slice(0, 5); // Their end time (their own, else the suggested one).
+  const myQuietWords = myOn ? `${shortClock(myStarts)} and ${shortClock(myEnds)}` : null; // Their quiet hours in words, e.g. "10pm and 5am" (none when off).
   return ( // Shows:
     <>{/* (a group) */}
       <Card title="Notices" description="Reminders before each session, and news about your bookings. Tick off each one as seen, or as done once you have dealt with it.">{/* the notices card: */}
@@ -2022,22 +2031,28 @@ async function NoticesSection({ viewerId, unread, isAdmin }: { viewerId: string;
         )}{/* End of the done list. */}
       </Card>{/* End of the card. */}
       <Card title="Pop-up notifications">{/* the pop-up notifications card (Carla, 18 Nov 2026): */}
-        <PushSettings devices={(devicesRes.data ?? []) as PushDevice[]} quietWords={quietWords} />{/* turn pop-ups on or off for this device, see other devices, and send a test. */}
+        <PushSettings devices={(devicesRes.data ?? []) as PushDevice[]} quietWords={myQuietWords} />{/* turn pop-ups on or off for this device, see other devices, and send a test. */}
       </Card>{/* End of the card. */}
-      <Card collapsible defaultOpen={false} title="Reminders">{/* the reminders fold-up card (Carla, 22 Nov 2026: 24 hours and 1 hour for everyone): */}
+      <Card // the person's own quiet hours card (Carla, 29 Dec 2026):
+        title="Your quiet hours" // its title,
+        description="Quiet hours are off unless you turn them on. During your quiet hours, requests and notices still arrive here in the app straight away, and any time to answer starts when they arrive. Only pop-ups and emails wait until your quiet hours end, in your own local time. Urgent child safety alerts still come straight away." // and what they do.
+      >{/* (end of the card's settings) */}
+        <MyQuietHoursForm on={myOn} starts={myStarts} ends={myEnds} />{/* the form to turn them on or off and pick the times. */}
+      </Card>{/* End of the card. */}
+      <Card collapsible defaultOpen={false} title="Reminders">{/* the reminders fold-up card (24 hours and 1 hour for everyone): */}
         <p className="text-sm text-zinc-600">{/* A note: */}
-          Everyone gets a reminder 24 hours before each session and another 1 hour before. Nothing arrives between {quietWords}, your
-          local time. Reminders and notices show here in the app and as pop-ups if you turn them on; CLG does not send them by email.{/* when reminders come, and quiet hours. */}
+          Everyone gets a reminder 24 hours before each session and another 1 hour before. Reminders and notices show here in the app and as pop-ups if you turn them on; CLG does not send them by email.
+          {myQuietWords ? ` Your quiet hours are on, so pop-ups wait while it is between ${myQuietWords}, your local time.` : " Your quiet hours are off, so pop-ups can arrive at any time."}{/* when reminders come, and the person's own quiet hours. */}
         </p>{/* End of the note. */}
       </Card>{/* End of the card. */}
       {isAdmin && ( // Owner and operations admins also see:
         <Card // a card:
           collapsible // that opens and closes,
-          defaultOpen={false} // starting closed, as it's rarely changed,
-          title="Quiet hours (all of CLG)" // its title,
-          description={`Nothing reaches families, tutors or staff between ${quietWords}, in each person's own local time. Anything due then arrives at ${shortClock(quietEnds)}. Security alerts to the owner still come straight away.`} // and what it does.
+          defaultOpen={false} // starting closed, as it is rarely changed,
+          title="Default quiet hours (all of CLG)" // its title,
+          description={`For people who have not chosen their own quiet hours. Right now quiet hours are ${defaultOn ? "on" : "off"} by default, and ${shortClock(quietStarts)} to ${shortClock(quietEnds)} is suggested when someone turns them on. Quiet hours only hold back pop-ups and emails; requests still arrive in the app straight away and every timer starts then. Security alerts to the owner and urgent child safety alerts still come straight away.`} // and what it does.
         >{/* (end of the card's settings) */}
-          <QuietHoursForm starts={quietStarts} ends={quietEnds} />{/* the form to change them. */}
+          <QuietHoursForm on={defaultOn} starts={quietStarts} ends={quietEnds} />{/* the form to change the default. */}
         </Card> // End of the card.
       )}{/* End of the quiet hours card. */}
     </> // End of the group.

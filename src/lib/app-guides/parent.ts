@@ -178,7 +178,7 @@ Asking for another time gives up the booked time, and a new time is not guarante
 4. Pick up to three of your tutor's free times within 7 days after the session. Your tutor accepts one by 2 hr before the session. If none of the times suit, tick that box: your tutor is asked whether they can offer an extra time, but this is not guaranteed.
 5. Choose **Cancel this session**.
 
-What you pay: more than 24 hr before gets full credit. 24 to 2 hr before: if your tutor accepts one of your times by 2 hr before the session, you pay only for the new session; if not, you get half credit. Under 2 hr before (or a missed session) gets no credit, and the session cannot be moved. A session can only be moved once. Notice counts from when you save the cancel in the app. A cancel saved in quiet hours (9pm to 5am Adelaide time) counts from 5am. If CLG or the tutor cancels, you get full credit.
+What you pay: more than 24 hr before gets full credit. 24 to 2 hr before: if your tutor accepts one of your times by 2 hr before the session, you pay only for the new session; if not, you get half credit. Under 2 hr before (or a missed session) gets no credit, and the session cannot be moved. A session can only be moved once. Notice counts from when you save the cancel in the app, at any time of day or night. If CLG or the tutor cancels, you get full credit.
 
 Tip: If your child is suddenly unwell or there is a family emergency, contact CLG (not your tutor). CLG can waive the late-cancel rule once a year for each child; after that, CLG needs to see proof.
 
@@ -250,7 +250,7 @@ Tip: Only CLG's office team sees your answers. The tutor does not.
 2. Under a notice, choose **Mark as seen** once you have read it, or **Mark as done** once you have dealt with it. Done notices move to the **Done** list at the bottom (choose **Not done yet: put it back** if you ticked one by mistake).
 3. You get a reminder 24 hr before each session and another 1 hr before.
 
-Tip: Nothing is sent between 9pm and 5am your local time.
+Tip: Quiet hours are off unless you turn them on. In **Sessions**, **Notices**, under **Your quiet hours**, tick **Turn on quiet hours**, choose the times (10pm to 5am is suggested) and choose **Save**. During your quiet hours, notices and requests still arrive in the app straight away and any time to answer starts then; only pop-ups and emails wait until your quiet hours end.
 
 ### Get pop-up notifications on your phone or computer
 Pop-ups tell you straight away when there is a reminder, booking news, a help chat reply or a "your tutor is running late" notice, even when the app is closed or you have been signed out. They only say what kind of notice it is, never your child's name or other details. Tap one to open the app (sign in again if asked).

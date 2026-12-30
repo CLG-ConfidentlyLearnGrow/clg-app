@@ -24,7 +24,7 @@ const SOURCES = [ // Each kind of email: how to collect it, and how to put it ba
   { claim: "safety_reader_emails_claim", release: "safety_reader_emails_release" }, // alerts when a concern is shared with a second contact (no details either),
   { claim: "watch_word_emails_claim", release: "watch_word_emails_release" }, // urgent flagged-word alerts (no names or words, just "open the app"),
   { claim: "family_ask_emails_claim", release: "family_ask_emails_release" }, // "Ask the family" emails from Matching, when a child's details are missing (Carla, 16 Nov 2026),
-  { claim: "help_chat_emails_claim", release: "help_chat_emails_release" }, // help chat "you have a new message" emails (never the message itself; they wait until quiet hours end),
+  { claim: "help_chat_emails_claim", release: "help_chat_emails_release" }, // help chat "you have a new message" emails (never the message itself; they wait until the person's own quiet hours end, if turned on),
   { claim: "lateness_emails_claim", release: "lateness_emails_release" }, // "your tutor is running late" emails to the family (Carla, 18 Nov 2026; time-critical, so sent even though other session notices are app only),
   { claim: "announcement_emails_claim", release: "announcement_emails_release" }, // announcements to all families, each starting "Hi" and their first name (Carla, 30 Nov 2026; service messages, so sent whatever the reminder settings).
 ] as const; // End of the list (fixed).
