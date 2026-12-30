@@ -1,5 +1,7 @@
 # Cancellation, make-up and no-show rules (27 Dec 2026)
 
+> **Update 29 Dec 2026.** Notice now counts from the real time a cancellation is saved, even late at night (no more counting from 5am). See `quiet-hours-personal.md`.
+
 Asked for by Carla on 27 Dec 2026, while settling tutor no-show pay for the
 casual tutor contract (v1.5, clause 2.4). Migration
 `supabase/migrations/20261227300100_cancel_move_no_show_rules.sql`; tests in

@@ -200,7 +200,9 @@ Tip: Only CLG's office team sees your answers. The family does not, and you do n
 4. If you share the link by mistake, choose **Make a new link**.
 
 ### Notices and reminders
-In **Sessions**, choose **Notices**. Under a notice, choose **Mark as seen** once you have read it, or **Mark as done** once you have dealt with it (it moves to the **Done** list at the bottom; choose **Not done yet: put it back** if you ticked one by mistake). You get a reminder 24 hr before each session and another 1 hr before. Nothing is sent between 9pm and 5am your local time.
+In **Sessions**, choose **Notices**. Under a notice, choose **Mark as seen** once you have read it, or **Mark as done** once you have dealt with it (it moves to the **Done** list at the bottom; choose **Not done yet: put it back** if you ticked one by mistake). You get a reminder 24 hr before each session and another 1 hr before.
+
+Quiet hours are off unless you turn them on. Under **Your quiet hours** in **Notices**, tick **Turn on quiet hours**, choose the times (10pm to 5am is suggested) and choose **Save**. During your quiet hours, requests (such as a session request or a make-up time) still arrive in the app straight away, and any time to answer starts when they arrive, not when your quiet hours end. Only pop-ups and emails wait.
 
 ### Get pop-up notifications on your phone or computer
 Pop-ups tell you straight away about reminders, booking news, progress note reminders and help chat replies, even when the app is closed or you have been signed out. They never show a student's name or other details, so they are safe on a locked screen.
@@ -298,7 +300,7 @@ In the side menu, choose **Handbooks**. Search for a word (for example late, con
 1. In the side menu, choose **My Pay**. **Your rates** shows your pay rates.
 2. Under **Log hours**, choose **What kind of work?** (for example **Lesson preparation and planning** or **Making learning materials**), then the day and hours. Write **What you did** and **What you finished or achieved**. CLG checks both before approving. Log each pay week's hours by the day after the pay week ends.
    - For **Work during a no-show or late cancel**, also choose the session under **Which session?**. That time is already paid with the session, so it is recorded and checked, not paid again.
-   - If a family or CLG cancels with under 2 hr notice and you do not sign on to do set work, you get late-cancel pay (50%, up to 1 hr). A cancel saved in quiet hours (9pm to 5am Adelaide time) counts from 5am, so a 7am session cancelled at 11pm the night before counts as 2 hr notice.
+   - If a family or CLG cancels with under 2 hr notice and you do not sign on to do set work, you get late-cancel pay (50%, up to 1 hr). Notice counts from the real time the cancel was saved, even late at night: a 7am session cancelled at 11pm the night before is 8 hr notice.
    - The 15 minutes after each session (summary and planning), 30 minutes of **First-session preparation** for your first session with a student (and your first session with them each year), app training modules, and 1 hour for each term review CLG approves (2 hours for an end-of-year report) are added for you. Do not log them.
 3. Changed your mind? Choose **Take back** before it is approved.
 4. **Last 8 weeks** shows your sessions and hours. If you tutor school students on a weekday before 7am or after 7pm, a weekend or a public holiday, and your rate is below the award rate for that time, a **Penalty rate top-up** line pays the difference. Under the award you move from Level 1 to Level 2 after 3 months with CLG, and the app raises your school rate then if it is below the Level 2 minimum. If a time looks wrong, record the right finish time on the session, or contact CLG.

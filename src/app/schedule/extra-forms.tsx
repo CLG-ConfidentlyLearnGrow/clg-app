@@ -20,7 +20,8 @@ import { // The scheduling actions these forms send to:
   loadSaLibraries, // load all SA libraries,
   fillHoursFromOsm, // fill a library's hours from OpenStreetMap,
   setSummaryMinutes, // set the summary time after each session,
-  setQuietHours, // set CLG's quiet hours.
+  setQuietHours, // set CLG's default quiet hours,
+  setMyQuietHours, // set the person's own quiet hours.
 } from "@/app/actions/scheduling-extra"; // End of the list.
 import { ActionForm } from "@/components/action-form"; // A shared form that shows a save button and messages.
 import { Field, Select, TextArea } from "@/components/ui"; // Shared page parts: a field, a drop-down and a text area.
@@ -336,18 +337,42 @@ const HALF_HOURS = Array.from({ length: 48 }, (_, i) => { // 48 half hours in a 
   return { value, label }; // Hands back both.
 }); // End of HALF_HOURS.
 
-// The owner or operations admin's form for CLG's quiet hours.
-export function QuietHoursForm({ starts, ends }: { starts: string; ends: string }) { // Takes the current times, e.g. "21:00" and "05:00".
-  return ( // What's shown:
-    <ActionForm action={setQuietHours} submitLabel="Save">{/* the form, saving with setQuietHours: */}
-      <div className="grid grid-cols-2 gap-4 sm:w-2/3">{/* a row of two drop-downs: */}
-        <Select label="Quiet from" name="starts" defaultValue={starts}>{/* when quiet hours start, */}
-          {HALF_HOURS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}{/* (every half hour) */}
-        </Select>{/* End of the start drop-down. */}
-        <Select label="Until" name="ends" defaultValue={ends}>{/* and when they end. */}
-          {HALF_HOURS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}{/* (every half hour) */}
-        </Select>{/* End of the end drop-down. */}
-      </div>{/* End of the row. */}
+// The two drop-downs for a start and end time, shared by both quiet hours forms.
+function QuietTimes({ starts, ends }: { starts: string; ends: string }) { // Takes the times to show first, e.g. "22:00" and "05:00".
+  return ( // What is shown:
+    <div className="grid grid-cols-2 gap-4 sm:w-2/3">{/* a row of two drop-downs: */}
+      <Select label="Quiet from" name="starts" defaultValue={starts}>{/* when quiet hours start, */}
+        {HALF_HOURS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}{/* (every half hour) */}
+      </Select>{/* End of the start drop-down. */}
+      <Select label="Until" name="ends" defaultValue={ends}>{/* and when they end. */}
+        {HALF_HOURS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}{/* (every half hour) */}
+      </Select>{/* End of the end drop-down. */}
+    </div> // End of the row.
+  ); // End of what is shown.
+} // End of QuietTimes.
+
+// Each person's own quiet hours (Carla, 29 Dec 2026): a tick box to turn
+// them on, and the times (10pm to 5am suggested, up to 12 hours long).
+export function MyQuietHoursForm({ on, starts, ends }: { on: boolean; starts: string; ends: string }) { // Takes their current choice.
+  return ( // What is shown:
+    <ActionForm action={setMyQuietHours} submitLabel="Save">{/* the form, saving with setMyQuietHours: */}
+      <label className={box}>{/* the on or off tick box: */}
+        <input type="checkbox" name="on" defaultChecked={on} className="mt-1" /> Turn on quiet hours{/* the tick box and its words. */}
+      </label>{/* End of the tick box. */}
+      <QuietTimes starts={starts} ends={ends} />{/* the start and end times. */}
     </ActionForm> // End of the form.
-  ); // End of what's shown.
+  ); // End of what is shown.
+} // End of MyQuietHoursForm.
+
+// The owner or operations admin's form for CLG's default quiet hours:
+// whether they start on for people who have not chosen, and the suggested times.
+export function QuietHoursForm({ on, starts, ends }: { on: boolean; starts: string; ends: string }) { // Takes the current default.
+  return ( // What is shown:
+    <ActionForm action={setQuietHours} submitLabel="Save">{/* the form, saving with setQuietHours: */}
+      <label className={box}>{/* the on or off tick box: */}
+        <input type="checkbox" name="on" defaultChecked={on} className="mt-1" /> Turn quiet hours on for everyone who has not chosen{/* the tick box and its words. */}
+      </label>{/* End of the tick box. */}
+      <QuietTimes starts={starts} ends={ends} />{/* the suggested start and end times. */}
+    </ActionForm> // End of the form.
+  ); // End of what is shown.
 } // End of QuietHoursForm.

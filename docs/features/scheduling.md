@@ -1,5 +1,7 @@
 # Scheduling and tutor matching
 
+> **Update 29 Dec 2026.** Notices are no longer held until 5am: they show at their real time and only pop-ups and emails wait for each person's own quiet hours (off unless turned on). See `quiet-hours-personal.md`.
+
 Requested by Carla, 2026-10-26. Full brief with Carla's decisions:
 https://claude.ai/artifact/VKHnZFR36UFzbxvFi5jezV
 

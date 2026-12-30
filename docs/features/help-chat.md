@@ -1,5 +1,7 @@
 # Help chat
 
+> **Update 29 Dec 2026.** Help chat emails wait only for people who have turned on quiet hours, checked when sending. See `quiet-hours-personal.md`.
+
 Requested by Carla, 16 Nov 2026 (as part of the matching redesign: "provide a space to ask questions about it if needing support ... maybe have a chat space where families, tutors, and students alike can ask admin (even one that admin can use too). Maybe send an email too").
 
 ## What it does

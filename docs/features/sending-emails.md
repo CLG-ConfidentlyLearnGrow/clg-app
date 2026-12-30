@@ -1,5 +1,7 @@
 # Sending emails
 
+> **Update 29 Dec 2026.** Quiet hours are now each person's own choice (off unless turned on, 10pm to 5am suggested) and only hold back emails and pop-ups, checked when sending. See `quiet-hours-personal.md`.
+
 Requested by Carla, 2026-10-29. Until now, reminders, booking notices and
 progress updates only showed inside the app, and Supabase's sign-in emails
 (password reset, invitations) used Supabase's limited test sender.
