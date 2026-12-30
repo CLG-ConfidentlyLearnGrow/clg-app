@@ -15,7 +15,7 @@
 -- Starts a transaction so nothing here is kept.
 begin;
 -- Runs the change again (checks it can run twice).
-\ir ../migrations/20261230960100_enquiries_follow_profiles_and_learner_notes.sql
+\ir ../migrations/20261230970100_enquiries_follow_profiles_and_learner_notes.sql
 
 -- Makes sure the two staff_levels.test.sql admins are at the levels this test needs (later tests may change them).
 insert into public.account_roles (account_id, role) values ('00000000-0000-0000-0000-0000000007c1', 'admin'), ('00000000-0000-0000-0000-0000000007c2', 'admin') on conflict do nothing; -- both hold the admin role

@@ -14,7 +14,7 @@ interest form "should still have some outreach from the CLG team", and
 every new family gets a welcome email from CLG, sent 5 minutes after they
 confirm their email address.
 
-Migration: `supabase/migrations/20261230960100_enquiries_follow_profiles_and_learner_notes.sql`
+Migration: `supabase/migrations/20261230970100_enquiries_follow_profiles_and_learner_notes.sql`
 (run after `20261212400100` and `20261230400100`). Tests:
 `supabase/tests/tutoring_enquiry_profiles.test.sql` and
 `supabase/tests/tutoring_enquiries.test.sql`.

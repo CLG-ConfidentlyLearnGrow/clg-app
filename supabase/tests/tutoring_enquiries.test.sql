@@ -93,7 +93,7 @@ select tests.eq((select count(*) from public.tutoring_enquiries), 4::bigint, 'op
 reset role; -- back to the test user
 
 -- Runs the 30 Dec 2026 profile connections and learner notes change again (it replaces the save function, so it comes after the files above).
-\ir ../migrations/20261230960100_enquiries_follow_profiles_and_learner_notes.sql
+\ir ../migrations/20261230970100_enquiries_follow_profiles_and_learner_notes.sql
 
 select tests.claims('00000000-0000-0000-0000-0000000007c1', 'aal2'); -- acting as the support admin
 set role authenticated; -- as a signed-in person
