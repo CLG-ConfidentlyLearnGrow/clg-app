@@ -154,7 +154,7 @@ People who are interested in tutoring fill in the short public form **app.clgtut
 
 ### Follow up a new enquiry
 1. Open **Tutoring enquiries** in the side menu. A number shows how many are new. The owner and Operations admins also get a **New tutoring enquiry** notice.
-2. Choose **Open** to see the contact details, each learner's first name, year level and subjects, and what they are looking for. Tap the email or phone number to get in touch.
+2. Choose **Open** to see the contact details, each learner's first name, year level, subjects and educational goal, what they are interested in, and how they heard about CLG (with the name of anyone who referred them). Tap the email or phone number to get in touch.
 3. After you contact them, set the status to **Contacted**, add a short private note, and choose **Save**.
 4. When the family creates their profile in the app, set it to **Joined**. If they decide not to go ahead, or stop replying, set it to **Closed**.
 

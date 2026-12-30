@@ -1,7 +1,8 @@
 // Summary: the public "Register tutoring interest" form (Carla, 12 Dec 2026).
 // No account is needed. It asks who is filling it in, their contact details,
-// a few details for each learner (up to four), and how and when they would
-// like tutoring. It keeps everything typed if there is a problem, and shows
+// a few details for each learner (up to four, with extra learners removable),
+// when they would like to start, what they are interested in, and how they
+// heard about CLG. It keeps everything typed if there is a problem, and shows
 // a thank-you note with next steps once the enquiry is sent.
 //
 "use client"; // Runs in the browser, so the form can add learner rows and show the reply.
@@ -13,8 +14,8 @@ import { BusyButton, Field, FormMessage, Select, SubHeading, TextArea, TextLink 
 import { YearLevelSelect } from "@/components/year-level-select"; // A list to pick the year level.
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
 import {
-  DELIVERY, // How they would like sessions.
-  DELIVERY_NAMES, // Their words.
+  HEARD_FROM, // How they heard about CLG.
+  HEARD_FROM_NAMES, // Their words.
   INTERESTED_IN, // What kind of tutoring.
   INTERESTED_IN_NAMES, // Their words.
   MAX_LEARNERS, // The most learners on one enquiry.
@@ -24,14 +25,51 @@ import {
   SUBJECT_NAMES, // Their words.
 } from "@/lib/tutoring-enquiries"; // (shared words for enquiries)
 
+// One learner's boxes. "n" is the learner's place on the form (1 to 4),
+// which names the boxes l1_..., l2_... for the server. "onRemove" is given
+// for every learner but the first, so an extra learner can be taken off
+// again but there is always at least one (Carla, 30 Dec 2026).
+function LearnerRow({ n, isLearner, onRemove }: { n: number; isLearner: boolean; onRemove?: () => void }) {
+  const [other, setOther] = useState(false); // Whether "Something else" is ticked (then the other subject must be typed).
+  return ( // Shows:
+    <fieldset className="space-y-3 rounded-xl border border-zinc-200 p-4">{/* a bordered group: */}
+      <legend className="px-1 text-sm font-medium text-zinc-800">{isLearner ? "You" : `Learner ${n}`}</legend>{/* its heading, */}
+      <div className="grid gap-4 sm:grid-cols-2">{/* two columns on wider screens: */}
+        <Field label="First name" name={`l${n}_first_name`} required maxLength={60} />{/* their first name, */}
+        <YearLevelSelect label="Year level or stage of study" name={`l${n}_year_level`} />{/* their year level. */}
+      </div>{/* End of the columns. */}
+      <fieldset className="space-y-1">{/* The subjects: */}
+        <legend className="text-sm font-medium text-zinc-800">Subjects</legend>{/* the question, */}
+        <div className="grid gap-1 sm:grid-cols-2">{/* the tick boxes, two columns on wider screens: */}
+          {SUBJECTS.map((s) => ( // for each subject:
+            <label key={s} className="flex items-center gap-2 text-sm">{/* a line holding: */}
+              <input type="checkbox" name={`l${n}_subjects`} value={s} onChange={s === "other" ? (e) => setOther(e.target.checked) : undefined} />{/* a tick box ("Something else" also shows the box below), */}
+              {SUBJECT_NAMES[s]}{/* and the subject's name. */}
+            </label> // End of the line.
+          ))}{/* End of the subjects. */}
+        </div>{/* End of the tick boxes. */}
+      </fieldset>{/* End of the subjects. */}
+      {other && <Field label="Other subjects" name={`l${n}_other_subjects`} required maxLength={200} hint="Tell us which subject." />}{/* other subjects, shown and required only when "Something else" is ticked, */}
+      <TextArea label="Educational goal" name={`l${n}_goals`} required maxLength={1000} hint="For example: more confidence in maths, or lifting a grade from a D to an A." />{/* their educational goal (required). */}
+      {onRemove && ( // An extra learner:
+        <button type="button" onClick={onRemove} className="text-sm font-medium text-red-700 underline">{/* a button to take this learner off: */}
+          Remove this learner{/* its words. */}
+        </button> // End of the button.
+      )}{/* End of the remove button. */}
+    </fieldset> // End of the group.
+  ); // End of what's shown.
+} // End of LearnerRow.
+
 // The form. "started" is the signed "form opened at" stamp from the server,
 // and "source" is the advert or post the link came from (or blank).
 export function InterestForm({ started, source }: { started: string; source: string }) {
   const [state, setState] = useState<FormState>({}); // The latest reply (error or thanks).
   const [pending, startTransition] = useTransition(); // Whether the enquiry is being sent.
   const [enquirer, setEnquirer] = useState<"parent" | "learner">("parent"); // Who is filling it in (a parent or carer to start).
-  const [rows, setRows] = useState(1); // How many learner rows are showing (one to start).
-  const shownRows = enquirer === "learner" ? 1 : rows; // A learner fills in only their own row.
+  const [rows, setRows] = useState<number[]>([1]); // A lasting id for each learner row showing (one to start), so removing one keeps what was typed in the others.
+  const [nextId, setNextId] = useState(2); // The id the next added row gets.
+  const [heardFrom, setHeardFrom] = useState(""); // How they heard (a referral shows a box for the person's name).
+  const shownRows = enquirer === "learner" ? rows.slice(0, 1) : rows; // A learner fills in only their own row.
 
   // Sends the enquiry. Done by hand (not the form's own sending) so the
   // browser never clears the form when there is a problem to fix.
@@ -88,59 +126,45 @@ export function InterestForm({ started, source }: { started: string; source: str
         <Field label="Email" name="email" type="email" autoComplete="email" required maxLength={254} />{/* email, */}
         <Field label="Phone" name="phone" type="tel" autoComplete="tel" required minLength={6} maxLength={30} />{/* phone, */}
         <StateSelect label="State" />{/* state, */}
-        <Field label="Suburb or town" name="suburb" autoComplete="address-level2" required maxLength={100} hint="So we can suggest a nearby library if you would like sessions there." />{/* suburb or town. */}
+        <Field label="Suburb or town" name="suburb" autoComplete="address-level2" required maxLength={100} hint="So we can find a tutor near you." />{/* suburb or town. */}
       </div>{/* End of the columns. */}
 
       <SubHeading>{enquirer === "parent" ? "About each learner" : "About your learning"}</SubHeading>{/* The learners part: */}
       <p className="text-sm text-zinc-600">{/* a note: */}
-        A first name and year level are all we need for now. Please do not include health, medical or other sensitive details here. If they would help, you can share them privately once your profile is set up.{/* only the minimum, and no sensitive details. */}
+        A first name, year level, subjects and goal are all we need for now. Please do not include health, medical or other sensitive details here. If they would help, you can share them privately once your profile is set up.{/* only the minimum, and no sensitive details. */}
       </p>{/* End of the note. */}
-      {Array.from({ length: shownRows }, (_, i) => i + 1).map((n) => ( // For each learner row showing:
-        <fieldset key={n} className="space-y-3 rounded-xl border border-zinc-200 p-4">{/* a bordered group: */}
-          <legend className="px-1 text-sm font-medium text-zinc-800">{enquirer === "parent" ? `Learner ${n}` : "You"}</legend>{/* its heading, */}
-          <div className="grid gap-4 sm:grid-cols-2">{/* two columns on wider screens: */}
-            <Field label="First name" name={`l${n}_first_name`} required maxLength={60} />{/* their first name, */}
-            <YearLevelSelect label="Year level or stage of study" name={`l${n}_year_level`} />{/* their year level. */}
-          </div>{/* End of the columns. */}
-          <fieldset className="space-y-1">{/* The subjects: */}
-            <legend className="text-sm font-medium text-zinc-800">Subjects</legend>{/* the question, */}
-            <div className="grid gap-1 sm:grid-cols-2">{/* the tick boxes, two columns on wider screens: */}
-              {SUBJECTS.map((s) => ( // for each subject:
-                <label key={s} className="flex items-center gap-2 text-sm">{/* a line holding: */}
-                  <input type="checkbox" name={`l${n}_subjects`} value={s} />{/* a tick box, */}
-                  {SUBJECT_NAMES[s]}{/* and the subject's name. */}
-                </label> // End of the line.
-              ))}{/* End of the subjects. */}
-            </div>{/* End of the tick boxes. */}
-          </fieldset>{/* End of the subjects. */}
-          <Field label="Other subjects (optional)" name={`l${n}_other_subjects`} maxLength={200} hint="If you ticked Something else, tell us which subject." />{/* other subjects, */}
-          <TextArea label="What would help most? (optional)" name={`l${n}_goals`} maxLength={1000} hint="For example: more confidence in maths, keeping up with class, preparing for exams." />{/* what help they want. */}
-        </fieldset> // End of the group.
+      {shownRows.map((id, i) => ( // For each learner row showing:
+        <LearnerRow // the learner's boxes:
+          key={id} // (its lasting id, so other rows keep their answers when one is removed)
+          n={i + 1} // its place on the form,
+          isLearner={enquirer === "learner"} // whether the learner is filling it in,
+          onRemove={i > 0 ? () => setRows(rows.filter((r) => r !== id)) : undefined} // and, for extra learners, a way to remove it.
+        /> // End of the learner's boxes.
       ))}{/* End of the learner rows. */}
-      {enquirer === "parent" && rows < MAX_LEARNERS && ( // A parent with room for more learners:
-        <button type="button" onClick={() => setRows(rows + 1)} className="text-sm font-medium text-teal-700 underline">{/* a button to add a row: */}
+      {enquirer === "parent" && rows.length < MAX_LEARNERS && ( // A parent with room for more learners:
+        <button type="button" onClick={() => { setRows([...rows, nextId]); setNextId(nextId + 1); }} className="text-sm font-medium text-teal-700 underline">{/* a button to add a row (with a new id): */}
           Add another learner{/* its words. */}
         </button> // End of the button.
       )}{/* End of the add button. */}
 
-      <SubHeading>How and when</SubHeading>{/* The how-and-when part: */}
+      <SubHeading>When and what</SubHeading>{/* The when-and-what part (no "where" question; Carla 30 Dec 2026): */}
       <div className="grid gap-4 sm:grid-cols-2">{/* two columns on wider screens: */}
-        <Select label="Where would you like sessions?" name="delivery" required defaultValue="">{/* online, library or either: */}
-          <option value="" disabled>Choose one</option>{/* a prompt, */}
-          {DELIVERY.map((d) => <option key={d} value={d}>{DELIVERY_NAMES[d]}</option>)}{/* and each choice. */}
-        </Select>{/* End of the list. */}
         <Select label="When would you like to start?" name="start_when" required defaultValue="">{/* when: */}
           <option value="" disabled>Choose one</option>{/* a prompt, */}
           {START_WHEN.map((w) => <option key={w} value={w}>{START_WHEN_NAMES[w]}</option>)}{/* and each choice. */}
         </Select>{/* End of the list. */}
+        <Select label="What are you interested in?" name="interested_in" required defaultValue="">{/* which program or kind of tutoring: */}
+          <option value="" disabled>Choose one</option>{/* a prompt, */}
+          {INTERESTED_IN.map((w) => <option key={w} value={w}>{INTERESTED_IN_NAMES[w]}</option>)}{/* and each choice. */}
+        </Select>{/* End of the list. */}
       </div>{/* End of the columns. */}
-      <Select label="What are you interested in?" name="interested_in" required defaultValue="">{/* what kind of tutoring: */}
-        <option value="" disabled>Choose one</option>{/* a prompt, */}
-        {INTERESTED_IN.map((w) => <option key={w} value={w}>{INTERESTED_IN_NAMES[w]}</option>)}{/* and each choice. */}
-      </Select>{/* End of the list. */}
-      <Field label="Days and times that suit (optional)" name="preferred_times" maxLength={500} hint="For example: weekdays after 4pm, or Saturday mornings." />{/* days and times, */}
+      <Field label="Days and times that suit (optional)" name="preferred_times" maxLength={500} hint="For example: weekdays after 4pm, or Saturday mornings (not guaranteed)." />{/* days and times, */}
       <TextArea label="Anything else you would like us to know? (optional)" name="message" maxLength={2000} />{/* anything else, */}
-      <Field label="How did you hear about CLG? (optional)" name="heard_from" maxLength={200} />{/* how they heard. */}
+      <Select label="How did you hear about CLG? (optional)" name="heard_from" value={heardFrom} onChange={(e) => setHeardFrom(e.target.value)}>{/* how they heard, from a list (Carla 30 Dec 2026): */}
+        <option value="">Choose one</option>{/* a blank first choice, */}
+        {HEARD_FROM.map((h) => <option key={h} value={h}>{HEARD_FROM_NAMES[h]}</option>)}{/* and each choice. */}
+      </Select>{/* End of the list. */}
+      {heardFrom === "referral" && <Field label="Who referred you?" name="referred_by" required maxLength={100} hint="Their name, so we can thank them." />}{/* the referrer's name, shown and required only for a referral. */}
 
       <SubHeading>Before you send</SubHeading>{/* The agreements part: */}
       <label className="flex items-start gap-2 text-sm">{/* The declaration: */}
@@ -149,7 +173,7 @@ export function InterestForm({ started, source }: { started: string; source: str
       </label>{/* End of the line. */}
       <label className="flex items-start gap-2 text-sm">{/* The optional news opt-in: */}
         <input type="checkbox" name="marketing_ok" className="mt-1" />{/* a tick box, never ticked for them, */}
-        <span>Optional: also email me CLG news and offers. You can stop these at any time.</span>{/* and its words. */}
+        <span>Email me CLG news and offers. You can stop these at any time.</span>{/* and its words (Carla 30 Dec 2026). */}
       </label>{/* End of the line. */}
 
       <FormMessage state={state} />{/* Any problem, shown next to the button so it is seen. */}

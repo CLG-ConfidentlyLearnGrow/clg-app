@@ -1,9 +1,10 @@
 // Summary: shared words and limits for tutoring enquiries (the public
 // "Register tutoring interest" form, Carla 12 Dec 2026): who is asking, the
-// subjects CLG offers, how and when, what they are interested in, where an
-// enquiry is up to, and the collection notice version. Used by the public
-// form, the server action and the admin page. Each fixed list matches the
-// database (supabase/migrations/20261212400100_tutoring_enquiries.sql).
+// subjects CLG offers, when to start, what they are interested in, how they
+// heard about CLG, where an enquiry is up to, and the collection notice
+// version. Used by the public form, the server action and the admin page.
+// Each fixed list matches the database (migrations 20261212400100 and
+// 20261230400100_interest_form_changes.sql).
 // See docs/features/tutoring-enquiries.md.
 
 // Who is sending the enquiry.
@@ -17,45 +18,53 @@ export const ENQUIRER_NAMES: Record<Enquirer, string> = { // who -> words:
 // The most learners one enquiry can name (larger families send a second form or say so in the message).
 export const MAX_LEARNERS = 4;
 
-// The subjects CLG offers (Advertising document: Reception to Year 12 Maths
-// and English; university and TAFE Physics and Engineering), plus "other".
+// The subjects CLG offers (Maths and English; Physics for school,
+// university and TAFE students; Engineering), plus "other", which needs the
+// subject typed in.
 export const SUBJECTS = ["maths", "english", "physics", "engineering", "other"] as const; // The fixed list.
 export type Subject = (typeof SUBJECTS)[number]; // One of those (for type checking).
 export const SUBJECT_NAMES: Record<Subject, string> = { // subject -> words:
   maths: "Mathematics", // maths,
   english: "English", // English,
-  physics: "Physics (university or TAFE)", // physics,
-  engineering: "Engineering (university or TAFE)", // engineering,
+  physics: "Physics", // physics (school, university or TAFE; Carla 30 Dec 2026),
+  engineering: "Engineering", // engineering (no "(university or TAFE)" after it; Carla 30 Dec 2026),
   other: "Something else", // or something else (they say what).
 }; // End of the words.
 
-// How they would like sessions (online or library by default; home sessions are only for special cases, booked by admins).
-export const DELIVERY = ["online", "library", "either"] as const; // The fixed list.
-export type Delivery = (typeof DELIVERY)[number]; // One of those (for type checking).
-export const DELIVERY_NAMES: Record<Delivery, string> = { // choice -> words:
-  online: "Online", // online,
-  library: "At a local library", // at a library,
-  either: "Either is fine", // or either.
-}; // End of the words.
-
 // When they would like to start.
-export const START_WHEN = ["asap", "term_1", "later", "not_sure"] as const; // The fixed list.
+export const START_WHEN = ["asap", "next_term", "later", "not_sure"] as const; // The fixed list ("next term" never goes out of date; Carla 30 Dec 2026).
 export type StartWhen = (typeof START_WHEN)[number]; // One of those (for type checking).
 export const START_WHEN_NAMES: Record<StartWhen, string> = { // choice -> words:
   asap: "As soon as possible", // straight away,
-  term_1: "From the start of Term 1", // the next school term,
+  next_term: "From the start of next term", // the next school term,
   later: "Later in the year", // later,
   not_sure: "Not sure yet", // or not sure.
 }; // End of the words.
 
-// What kind of tutoring they are interested in (names follow the CLG Packages document; prices are not shown here).
-export const INTERESTED_IN = ["weekly", "termly", "student_success", "not_sure"] as const; // The fixed list.
+// What they are interested in (Carla's list and order, 30 Dec 2026; names
+// follow the CLG Packages document; prices are not shown here).
+export const INTERESTED_IN = ["student_success", "home_education", "termly", "weekly"] as const; // The fixed list.
 export type InterestedIn = (typeof INTERESTED_IN)[number]; // One of those (for type checking).
 export const INTERESTED_IN_NAMES: Record<InterestedIn, string> = { // choice -> words:
-  weekly: "Weekly tutoring, paid each week", // weekly,
-  termly: "Tutoring for a whole term", // termly,
-  student_success: "The Student Success Program (Years 7 to 12)", // the Student Success Program,
-  not_sure: "Not sure yet, please explain the options", // or not sure.
+  student_success: "Student Success Program", // the Student Success Program,
+  home_education: "Home Education Program", // the Home Education Program,
+  termly: "Tutoring, paid per term", // tutoring paid each term,
+  weekly: "Tutoring, paid per week", // tutoring paid each week.
+}; // End of the words.
+
+// How they heard about CLG (a drop-down; Carla 30 Dec 2026). Choosing
+// "referral" opens a box for the name of the person who referred them.
+export const HEARD_FROM = ["facebook", "instagram", "google", "website", "referral", "school", "flyer", "other"] as const; // The fixed list.
+export type HeardFrom = (typeof HEARD_FROM)[number]; // One of those (for type checking).
+export const HEARD_FROM_NAMES: Record<HeardFrom, string> = { // choice -> words:
+  facebook: "Facebook", // Facebook,
+  instagram: "Instagram", // Instagram,
+  google: "Google search", // a Google search,
+  website: "The CLG website", // CLG's website,
+  referral: "Referral (someone told me about CLG)", // a person referred them,
+  school: "My school", // their school,
+  flyer: "A flyer or poster", // a flyer or poster,
+  other: "Somewhere else", // somewhere else.
 }; // End of the words.
 
 // Where an enquiry is up to, in the order the admin page shows them.
@@ -69,4 +78,4 @@ export const ENQUIRY_STATUS_NAMES: Record<EnquiryStatus, string> = { // status -
 }; // End of the words.
 
 // The version of the collection notice on the form. Change it when the notice changes.
-export const ENQUIRY_NOTICE_VERSION = "2026-12-12";
+export const ENQUIRY_NOTICE_VERSION = "2026-12-30";
