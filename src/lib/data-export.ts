@@ -85,6 +85,7 @@ const COLUMN_LABELS: Record<string, string> = { // Column name to plain name:
   went_well: "What went well", // summaries,
   next_step: "Next step", // summaries,
   home_tip: "Tip for home", // summaries,
+  no_show: "Recorded no-show", // summaries the app wrote for a no-show (Carla, 30 Dec 2026),
   what_was_hard: "What was hard", // reflections,
   what_i_will_try: "What I will try", // reflections,
   full_name: "Name", // names,

@@ -129,7 +129,7 @@ reset role; -- Goes back to the all-powerful test user (access rules off).
 
 select tests.claims('00000000-0000-0000-0000-000000000001'); -- Signs in as test account ...01.
 set role authenticated; -- Acts as a signed-in user, so the access rules apply.
-select tests.eq((select count(*) from public.session_notes), 2, 'parent sees child''s notes'); -- Checks: parent sees child's notes.
+select tests.eq((select count(*) from public.session_notes where not no_show), 2, 'parent sees child''s notes'); -- Checks: parent sees child's notes (the two the tutor wrote; no-shows recorded by earlier test files add their own no-show summaries, Carla 30 Dec 2026).
 select tests.eq((select count(*) from public.student_skill_levels), 1, 'parent sees skill levels'); -- Checks: parent sees skill levels.
 select tests.eq((select count(*) from public.session_note_skills), 1, 'parent sees skills worked on'); -- Checks: parent sees skills worked on.
 select tests.eq((select count(*) from public.session_staff_notes), 0, 'parent never sees staff notes'); -- Checks: parent never sees staff notes.
