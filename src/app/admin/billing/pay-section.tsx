@@ -77,7 +77,7 @@ export async function PaySection({
     supabase.from("billing_staff_pay").select("*"), // everyone's pay details,
     supabase.from("billing_pay_lines").select("*").gte("work_date", start).lte("work_date", end).order("work_date"), // the pay lines in this period, by day,
     supabase.from("billing_pay_problems").select("*").gte("work_date", start).lte("work_date", end), // sessions waiting on a pay rate,
-    supabase.from("billing_settings").select("pay_period_days, pay_period_anchor, casual_min_enabled").maybeSingle(), // the pay period settings,
+    supabase.from("billing_settings").select("pay_period_days, pay_period_anchor").maybeSingle(), // the pay period settings,
     supabase.from("account_private").select("account_id, email"), // everyone's email,
     supabase.from("billing_hour_logs").select("id, account_id, work_date, minutes, note, logged_late, work_type, source, work_category, achieved").eq("status", "submitted").order("work_date"), // hours waiting for approval, by day,
     supabase // work outside sessions from the last 8 weeks, to check what was achieved (Carla, 18 Nov 2026):
@@ -207,13 +207,6 @@ export async function PaySection({
           <TextLink href={`/admin/billing?section=pay&period=${addDays(start, -length)}`}>« Earlier</TextLink>{/* the earlier period, */}
           <TextLink href={`/admin/billing?section=pay&period=${addDays(start, length)}`}>Later »</TextLink>{/* the later period. */}
         </p>{/* End of the line. */}
-        {settings.data && !settings.data.casual_min_enabled && ( // If the casual minimum is off:
-          <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">{/* an amber note: */}
-            The 2 hr minimum top-up for casual staff is switched off for now, so short days are paid only for the time
-            worked. The awards require at least 2 hr pay for each day a casual attends work, so check this with your
-            employment adviser. {isOwner ? "You can turn it back on under Pay period below." : ""}{/* what the awards say, and for the owner where to turn it on. */}
-          </p> // End of the note.
-        )}{/* End of that part. */}
         {underAward.length > 0 && ( // If any lines are under the award:
           <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{/* a red note: */}
             {underAward.length} line(s) pay under the award minimum for that person&apos;s employment type. Check their
@@ -418,11 +411,10 @@ export async function PaySection({
       </Card>{/* End of the award rates card. */}
 
       {isOwner && settings.data && ( // For the owner:
-        <Card title="Pay period and casual minimum" collapsible defaultOpen={false}>{/* a closed card: */}
+        <Card title="Pay period" collapsible defaultOpen={false}>{/* a closed card: */}
           <PayPeriodForm // the pay period form:
             days={settings.data.pay_period_days} // weekly or fortnightly,
-            anchor={settings.data.pay_period_anchor} // a day a period starts,
-            casualMin={settings.data.casual_min_enabled} // and the casual minimum.
+            anchor={settings.data.pay_period_anchor} // and a day a period starts.
           />{/* (end of the form) */}
         </Card> // End of the card.
       )}{/* End of that part. */}

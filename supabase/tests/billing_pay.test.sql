@@ -11,6 +11,8 @@
 -- Re-running an older billing file resets its rules, so apply admin levels again.
 -- Runs the database change 20261029900200_admin_levels.sql first, as this test needs it.
 \ir ../migrations/20261029900200_admin_levels.sql
+-- The casual top-up is always on from 30 Dec 2026, but the rule can still be off in the database, so this test checks the switched-off case first.
+update public.billing_settings set casual_min_enabled = false; -- Turns the casual 2-hr minimum off for the first checks.
 
 -- Keeps Cara's student id as cara.
 select id as cara from public.students where full_name = 'Cara One' \gset
@@ -123,7 +125,7 @@ select public.billing_build_pay('2026-09-07', '2026-09-13'); -- Builds the pay f
 reset role; -- Goes back to the all-powerful test user (access rules off).
 select tests.claims(null); -- Signs out, so no one is signed in.
 
--- The casual top-up is off by default (Carla, 2026-10-28).
+-- With the casual top-up switched off (it was off by default until 30 Dec 2026).
 select tests.eq((select count(*) from public.billing_pay_lines where kind = 'min_topup'), 0, 'no top-ups while switched off'); -- Checks: no top-ups while switched off.
 update public.billing_settings set casual_min_enabled = true; -- Turns on the casual 2-hr minimum.
 select public.billing_build_pay('2026-09-07', '2026-09-13'); -- Builds the pay again.
