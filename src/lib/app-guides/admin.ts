@@ -40,6 +40,14 @@ All admins need two-step login, because the app holds children's information.
 - When you open something from a list (a report, an application, a training module, a handbook page, a material, a student's progress, or a student in Matching on a phone), a **Back** button at the top (and at the bottom of long pages) takes you back to the list.
 - **App guide** in the side menu opens this guide. If you help families and tutors, their guides are listed under **Other guides you can open** at the bottom, so you can talk them through the app.
 
+### Look around the example Family, Student and Tutor profiles
+The owner and the Deputy Child Safety Officer have extra tabs at the top marked **(example)**: **Family (example)** and **Student (example)** for both, and **Tutor (example)** for the Deputy Child Safety Officer. They show what families, students and tutors see, filled with a made-up family (Mia and Leo Example). Use them to explain the app or check its wording.
+1. Choose an **(example)** tab at the top.
+2. Use its side menu and links as a family, student or tutor would. Every page is made up: nobody in it is a real person.
+3. Buttons do not save anything. Choosing one only shows **Example only: nothing was saved**. To test anything that saves (booking, ticking a step, paying), use a test profile instead.
+
+Tip: The Deputy Child Safety Officer is whoever is chosen under **Child safety**, **Who receives concerns**. If that changes, the example tabs move to the new deputy.
+
 ### See what needs you on the Overview
 Your admin dashboard opens on **Overview**. It only shows what your admin level can open:
 - Quick-look boxes. Owner, Operations and Support see **Sessions today**, **Next 7 days** and **Waiting for a tutor**. Owner, Operations and Finance see **Families on hold** and **Invoices to approve** (Finance also sees **Pay to approve**). Owner and Operations see **Checks to renew**. Tap a box to open that page.
@@ -718,13 +726,6 @@ The **Quote of the day** at the top of every Overview goes through the list one 
 1. Choose **Quotes** in the side menu. **Today** shows what everyone sees today.
 2. Under **Quote of the month**, choose a quote for this month or next and choose **Save**. If you do not choose one, the month uses the next quote in the list.
 3. Under **All quotes**, choose **Add a quote**, or open a quote to change it, untick **In use**, or choose **Remove quote**. Write short forms out in full.
-
-### Preview the Family and Student dashboards
-See what a family or a student sees when they open the app, without having a Family or Student profile yourself.
-1. Choose **Profile previews** in the side menu.
-2. Choose **Family dashboard** or **Student dashboard** at the top.
-3. The page shows that dashboard's Overview and what is in its side menu, filled with made-up example information. Nothing in it is a real person, and nothing can be tapped or changed.
-4. For every step a family or a student can take, choose **Read the Family App guide** or **Read the Student App guide**.
 
 ### Change a family's hourly rate (Owner and Finance)
 1. In **Family billing**, find the family and go to **Family hourly rate**.
