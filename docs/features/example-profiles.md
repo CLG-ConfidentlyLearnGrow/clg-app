@@ -90,3 +90,12 @@ owner access).
 - SA child safety rules: no child's details are shown to anyone new.
 - UK GDPR / EU GDPR (data minimisation, Article 5(1)(c)): the same design
   meets these when CLG goes international.
+
+## 6. Operations admins (1 Jan 2027)
+
+Carla: "anyone who is classified as admin operations for day to day need to
+have the ability to see all four different profile types so when needed can
+talk someone through how to do certain things in their profile." Operations
+admins now get the Family, Student and Tutor example tabs, alongside their
+own Admin tab. The level is read once per page (already read for the menu),
+and no extra database read is made for them.

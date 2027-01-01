@@ -8,8 +8,8 @@
 // from or written to the database, and buttons save nothing.
 //
 // Who can open which example is decided in src/lib/example-access.ts: the
-// owner (Family and Student) and the Deputy Child Safety Officer (Family,
-// Student and Tutor). Anyone else is sent home. Opening an example gives no
+// owner (Family and Student), and Operations admins and the Deputy Child
+// Safety Officer (Family, Student and Tutor). Anyone else is sent home. Opening an example gives no
 // real role.
 //
 import { notFound, redirect } from "next/navigation"; // Shows "page not found", or sends the person to another page.
