@@ -27,6 +27,7 @@ export type ModuleRow = { // its details:
   status: string; // draft, published or retired,
   position: number; // order,
   in_order: boolean; // must be done in order (with the others ticked the same way),
+  children_only: boolean; // only needed by tutors of children (tutors of adults only skip it),
   needed_for: string | null; // a job it is needed before (drafting, term_review or study_plan), if any,
   practice_task: string | null; // a written task CLG checks before the module is finished, if any.
 }; // End of the shape.
@@ -64,6 +65,7 @@ function ModuleFields({ m, suggested }: { m?: ModuleRow; suggested?: number | nu
       <Tick name="required" label="Compulsory" hint="Everyone it is for must finish it. It is paid for the time each person really spends." defaultChecked={m?.required} />{/* compulsory, */}
       <Tick name="holds_matching" label="Needed before new students (safety)" hint="Tutors cannot be matched with new students once it is overdue. Only works if it is compulsory." defaultChecked={m?.holds_matching} />{/* holds matches, */}
       <Tick name="in_order" label="Must be done in order" hint="It can only be finished once every module above it with this ticked is done. Used for the safety modules 1 to 8." defaultChecked={m?.in_order} />{/* done in order, */}
+      <Tick name="children_only" label="Only for tutors of children" hint="Tutors whose students are all adults (18 or over) do not need it, and see it as optional. They must finish it before they can be matched with a student under 18. Used for the child safety modules 1 to 3." defaultChecked={m?.children_only} />{/* only for tutors of children, */}
       <Select label="Needed before a job" name="needed_for" defaultValue={m?.needed_for ?? ""}>{/* a job it is needed before: */}
         <option value="">No</option>{/* none, */}
         <option value="drafting">Before drafting work</option>{/* drafting, */}

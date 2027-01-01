@@ -48,7 +48,7 @@ export default async function TrainingModulePage({ params, searchParams }: PageP
   const lessonRows = (lessons.data ?? []) as { id: string; title: string; body: string; file_path: string | null; file_name: string | null; link_url: string | null; link_label: string | null }[]; // The lessons.
   const myStates = new Map(((mine.data ?? []) as MyModule[]).map((x) => [x.module_id, x.state])); // Where they are up to with each of their modules.
   const thisInOrder = ((ordered.data ?? []) as { id: string; title: string; position: number; in_order: boolean }[]).find((x) => x.id === id); // This module, if it is done in order.
-  const waitingFor = thisInOrder ? ((ordered.data ?? []) as { id: string; title: string; position: number }[]).find((x) => x.position < thisInOrder.position && myStates.has(x.id) && !["done", "renew_soon"].includes(myStates.get(x.id) ?? "")) : undefined; // The first earlier in-order module they have not finished (if any).
+  const waitingFor = thisInOrder ? ((ordered.data ?? []) as { id: string; title: string; position: number }[]).find((x) => x.position < thisInOrder.position && myStates.has(x.id) && !["done", "renew_soon", "optional"].includes(myStates.get(x.id) ?? "")) : undefined; // The first earlier in-order module they have not finished (if any).
   const assigned = assignment.data as { due_on: string; reason: string | null } | null; // CLG's assignment of this module to them (if any).
   const doneLessons = new Set((place.data?.done_lessons ?? []) as string[]); // The lessons they have marked as done.
   const savedAnswers = (place.data?.saved_answers ?? []) as number[]; // The quiz answers they saved for later.
@@ -64,7 +64,8 @@ export default async function TrainingModulePage({ params, searchParams }: PageP
   const adelaideToday = new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Adelaide" }); // Today's date in Adelaide, as YYYY-MM-DD.
   const lastCheckDay = last ? new Date(Date.parse(`${last.completed_on}T00:00:00Z`) + checkDays * 86400000).toISOString().slice(0, 10) : ""; // The last day the time can be checked (86,400,000 ms is one day).
   const checkTime = last && last.paid && last.recorded_minutes !== null && !last.time_confirmed_at && adelaideToday <= lastCheckDay ? last : null; // A paid completion whose time they have not checked, still within the days allowed.
-  const paidModule = Boolean(me && (m.required || assigned)); // Whether this module is paid automatically for them.
+  const neededByMe = m.required && me?.state !== "optional"; // Compulsory for them (a child safety module is optional for a tutor of adults only).
+  const paidModule = Boolean(me && (neededByMe || assigned)); // Whether this module is paid automatically for them.
   const notWorkDay = Boolean(me && allowed.data === false); // A casual on a day they are not booked to work: no training today (Carla, 30 Dec 2026).
   const block = blockRes.data as TrainingBlock | null; // Their 2-hour training block before their first session (new casual tutors only).
   const now = new Date().getTime(); // The time now, to tell whether the block is still to come.
@@ -79,16 +80,16 @@ export default async function TrainingModulePage({ params, searchParams }: PageP
       <div className="space-y-2">{/* the module's heading block: */}
         <h2 className="text-xl font-semibold tracking-tight">{m.title}</h2>{/* its name, */}
         <p className="text-sm text-zinc-600">{/* its details: */}
-          About {timeText(m.minutes)}{m.required ? " · Compulsory" : " · Optional"}{/* the guide time, and compulsory or not, */}
+          About {timeText(m.minutes)}{neededByMe ? " · Compulsory" : " · Optional"}{/* the guide time, and compulsory or not, */}
           {me && <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${STATE_STYLES[me.state]}`}>{STATE_NAMES[me.state]}</span>}{/* where they're up to, */}
           {me?.due_on && (me.state === "to_do" || me.state === "overdue") && <span className="ml-2">Due {plainDate(me.due_on)}</span>}{/* and the due date. */}
         </p>{/* End of the details. */}
         {m.summary && <p className="text-sm text-zinc-700">{m.summary}</p>}{/* the summary, if any. */}
         {assigned && <p className="text-sm text-teal-900">CLG has assigned you this module, due by {plainDate(assigned.due_on)}.{assigned.reason ? ` ${assigned.reason}.` : ""}</p>}{/* an assignment from CLG, */}
-        {me && (m.required || assigned) ? ( // compulsory or assigned:
+        {me && (neededByMe || assigned) ? ( // compulsory or assigned:
           <p className="text-sm text-zinc-600">You are paid for the time you really spend on this module, once, when you finish it. The guide time is about {timeText(m.minutes)}: take as long as you need. Going back over it after you have finished is in your own time.</p> // the pay rule,
         ) : me ? ( // optional and not assigned:
-          <p className="text-sm text-zinc-600">This module is optional. You can do it in your own time. It is only paid if CLG approved it first.</p> // the pay rule for optional training,
+          <p className="text-sm text-zinc-600">This module is optional{m.required ? " for you, because all your students are adults. You will need it before you can be matched with a student under 18" : ""}. You can do it in your own time. It is only paid if CLG approved it first.</p> // the pay rule for optional training,
         ) : null}{/* End of the pay rule. */}
         {me && waitingFor && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">These modules are done in order. Please finish <TextLink href={`/training/${waitingFor.id}?as=${role}`}>{waitingFor.title}</TextLink> first. You can read this module now, but you can only finish it after that one.</p>}{/* a note when an earlier in-order module is not done, */}
         {me && doneCount > 0 && ( // Started before:

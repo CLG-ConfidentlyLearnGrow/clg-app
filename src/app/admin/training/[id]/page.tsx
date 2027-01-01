@@ -17,7 +17,7 @@ export default async function AdminTrainingModulePage({ params }: PageProps<"/ad
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound(); // Odd id: not found.
   const supabase = await createClient(); // Connects to the database.
   const [mod, lessons, questions, settings, done, people, assigned, pictures, suggested] = await Promise.all([ // Reads nine things at once:
-    supabase.from("training_modules").select("id, title, summary, audience, stage, required, holds_matching, counts_toward_certified, minutes, renew_months, status, position, version, in_order, needed_for, practice_task").eq("id", id).maybeSingle(), // the module,
+    supabase.from("training_modules").select("id, title, summary, audience, stage, required, holds_matching, counts_toward_certified, minutes, renew_months, status, position, version, in_order, children_only, needed_for, practice_task").eq("id", id).maybeSingle(), // the module,
     supabase.from("training_lessons").select("id, title, body, position, file_path, file_name, link_url, link_label").eq("module_id", id).order("position").order("id"), // its lessons,
     supabase.rpc("training_questions_for_admin", { p_module: id }), // its questions with answers,
     supabase.from("training_settings").select("video_max_mb").eq("id", true).maybeSingle(), // the largest upload allowed,
