@@ -1,5 +1,5 @@
 // Summary: the tabs across the top for each dashboard a person can use.
-// The owner and the Deputy Child Safety Officer also get "(example)" tabs
+// The owner, Operations admins and the Deputy Child Safety Officer also get "(example)" tabs
 // after their own, for the example Family, Student and Tutor profiles
 // (Carla, 30 Dec 2026). Example tabs have a dashed underline, so they never
 // look like a real profile.

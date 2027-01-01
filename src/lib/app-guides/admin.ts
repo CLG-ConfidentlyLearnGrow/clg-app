@@ -41,7 +41,7 @@ All admins need two-step login, because the app holds children's information.
 - **App guide** in the side menu opens this guide. If you help families and tutors, their guides are listed under **Other guides you can open** at the bottom, so you can talk them through the app.
 
 ### Look around the example Family, Student and Tutor profiles
-The owner and the Deputy Child Safety Officer have extra tabs at the top marked **(example)**: **Family (example)** and **Student (example)** for both, and **Tutor (example)** for the Deputy Child Safety Officer. They show what families, students and tutors see, filled with a made-up family (Mia and Leo Example). Use them to explain the app or check its wording.
+The owner, Operations admins and the Deputy Child Safety Officer have extra tabs at the top marked **(example)**: **Family (example)** and **Student (example)** for all of them, and **Tutor (example)** for Operations admins and the Deputy Child Safety Officer. With your own **Admin** tab, that is all four kinds of profile. They show what families, students and tutors see, filled with a made-up family (Mia and Leo Example). Use them to talk someone through their profile, or to check the wording.
 1. Choose an **(example)** tab at the top.
 2. Use its side menu and links as a family, student or tutor would. Every page is made up: nobody in it is a real person.
 3. Buttons do not save anything. Choosing one only shows **Example only: nothing was saved**. To test anything that saves (booking, ticking a step, paying), use a test profile instead.
