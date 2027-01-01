@@ -29,7 +29,7 @@ export function TrainingBlockNote({ block, now }: { block: TrainingBlock | null;
         {started ? `Your 2-hour training block is on now, until ${timeOnly(block.ends_at)} (Adelaide time).` : `Your 2-hour training block: ${dayAndTime(block.starts_at)} to ${timeOnly(block.ends_at)} (Adelaide time), before your first session that day.`}{/* on now, or when it is */}
       </p>{/* End of the heading line. */}
       <p>Before you start, please make sure you are free for the whole 2 hours. This includes 30 minutes to prepare for your first student. The rest is for the compulsory child safety, conduct and privacy modules. All of it is paid.</p>{/* what the 2 hours are for */}
-      {!started && <p>These modules are due in this block, so they are not due before then. The rest of the starting course is due 4 weeks later, on your working days. If your first session moves, the block moves with it.</p>}{/* when training starts, before the block */}
+      {!started && <p>These modules are due in this block, so they are not due before then. If they are not finished in time, your first session still goes ahead, but they must be done at least 24 hours before your next session, or CLG cancels that session. The rest of the starting course is due 4 weeks later, on your working days. If your first session moves, the block moves with it.</p>}{/* when training starts, before the block */}
     </div> // End of the box.
   ); // End of what is shown.
 } // end of TrainingBlockNote
