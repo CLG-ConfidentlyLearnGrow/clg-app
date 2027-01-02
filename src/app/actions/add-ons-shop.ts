@@ -10,12 +10,13 @@ import { z } from "zod"; // The form-checking library.
 import { FINANCE, requireAdminLevel, requireViewer } from "@/lib/auth"; // The billing admin group, and the sign-in and admin-level checks.
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // Turns a database error into a reply. The shop's own refusals are written
 // for people, so they are shown as they are; anything else gets a general
 // message.
 function plain(error: { code?: string; message: string }, fallback: string): FormState { // Takes the error and the general message.
-  const ours = ["42501", "22023"].includes(error.code ?? ""); // True for the shop's own plain refusals.
+  const ours = ownWords(error, ["42501", "22023"]); // True for the shop's own plain refusals.
   return { error: ours ? error.message : fallback }; // Shows that message, or the general one.
 } // End of plain.
 

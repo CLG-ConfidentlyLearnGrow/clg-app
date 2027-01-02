@@ -14,6 +14,7 @@ import { requireViewer } from "@/lib/auth"; // Makes sure someone is signed in.
 import type { FormState } from "@/lib/forms"; // The form reply shape.
 import { REPORTING_LINES } from "@/lib/child-safety"; // The states, for checking the state chosen.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // The state codes the database accepts, for checking the form.
 const STATES = REPORTING_LINES.map((l) => l.state) as [string, ...string[]]; // e.g. SA, VIC, NSW ...
@@ -22,7 +23,7 @@ const STATES = REPORTING_LINES.map((l) => l.state) as [string, ...string[]]; // 
 // wrote for people (refusal codes 42501, 22023 and 54000) are shown as they
 // are; anything else gets a general message with the safe fallback.
 function plainError(error: { code?: string; message: string }, fallback: string): string { // Takes the database error and a general message.
-  return ["42501", "22023", "54000"].includes(error.code ?? "") ? error.message : fallback; // The database's own words, or the fallback.
+  return ownWords(error, ["42501", "22023", "54000"]) ? error.message : fallback; // The database's own words, or the fallback.
 } // End of plainError.
 
 // ---------------------------------------------------------------------------

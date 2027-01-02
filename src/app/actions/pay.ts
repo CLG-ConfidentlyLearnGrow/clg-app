@@ -14,6 +14,7 @@ import { WORK_CATEGORIES } from "@/lib/billing/work-categories"; // The kinds of
 import { listXeroEmployees, sendTimesheets } from "@/lib/billing/payroll"; // Reads Xero's employees, and sends draft timesheets to Xero Payroll.
 import { xeroConnection } from "@/lib/billing/xero"; // Reads the stored Xero connection.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // Tutor and staff pay. Every action re-checks admin access here, and the
 // database checks again.
@@ -25,7 +26,7 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date."); // The ru
 // Turns a database error into a reply: its own plain message, or a general one.
 function plain(error: { code?: string; message: string } | null, fallback: string): FormState {
   if (!error) return {}; // No error: nothing to report.
-  const ours = ["42501", "22023", "23505", "23514"].includes(error.code ?? ""); // True for the database's own plain refusals.
+  const ours = ownWords(error, ["42501", "22023", "23505", "23514"]); // True for the database's own plain refusals.
   return { error: ours ? `${error.message}.` : fallback }; // Shows that message, or the general one.
 } // End of plain.
 
@@ -120,10 +121,10 @@ export async function linkXeroByEmail(): Promise<FormState> { // (The form sends
   const supabase = await createClient(); // Connects to the database as the signed-in person.
   const [roles, emails] = await Promise.all([ // Reads two things at once:
     supabase.from("account_roles").select("account_id").in("role", ["tutor", "admin"]), // everyone who is a tutor or admin,
-    supabase.from("account_private").select("account_id, email"), // and everyone's email.
+    supabase.rpc("billing_staff_emails"), // and each tutor's and admin's email (only staff emails, so Finance can do this without seeing families' details).
   ]); // End of the reads.
   const staffIds = new Set((roles.data ?? []).map((r) => r.account_id)); // The staff, by id.
-  const links = (emails.data ?? []) // Goes through the emails:
+  const links = ((emails.data ?? []) as { account_id: string; email: string }[]) // Goes through the staff emails (each an id and an email):
     .filter((e) => staffIds.has(e.account_id) && e.email) // keeps staff with an email,
     .map((e) => ({ account_id: e.account_id, xero_employee_id: xeroByEmail.get(e.email.trim().toLowerCase()) })) // finds their Xero employee by email,
     .filter((l) => l.xero_employee_id); // and keeps those with a match.

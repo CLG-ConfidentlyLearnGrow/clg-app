@@ -14,6 +14,7 @@ import { ADDRESS_NOT_FOUND, findMapPoint } from "@/lib/geocode"; // Finds an add
 import { YEAR_LEVELS, mathsProblem } from "@/lib/students"; // Year levels, and the maths subject-name rule.
 import type { FormState } from "@/lib/forms"; // The type for a form's result.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 async function requireTutor() { // Makes sure the person is a tutor.
   const viewer = await requireViewer(); // The signed-in person.
@@ -194,12 +195,12 @@ export async function submitMyCheck(_prev: FormState, formData: FormData): Promi
   if (error) { // If it didn't work:
     // Don't leave an unattached copy behind.
     await supabase.storage.from("check-documents").remove([path]); // removes the uploaded copy,
-    return { error: error.code === "23514" ? `${error.message}.` : "Could not save your check. Please try again." }; // and says why (the database's own words for a date rule).
+    return { error: ownWords(error, ["23514"]) ? `${error.message}.` : "Could not save your check. Please try again." }; // and says why (the database's own words for a date rule).
   } // End of the error part.
 
   revalidatePath("/dashboard", "layout"); // Refreshes the dashboards,
   revalidatePath("/admin"); // and the admin page.
-  return { message: "Saved. CLG will check your copy against the official record." }; // Says it's saved and will be checked.
+  return { message: "Sent. CLG will check your copy against the official record. Until then it shows as \"Sent, waiting for CLG\" in Where you stand." }; // Says it was sent, will be checked, and where to see that it is waiting.
 } // End of submitMyCheck.
 
 const teachingSchema = z // The shape of the subject form:

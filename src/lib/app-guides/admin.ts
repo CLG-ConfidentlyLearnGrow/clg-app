@@ -548,7 +548,7 @@ Under **Set a student's curriculum**, choose the student and the confirmed curri
 ### Add staff
 1. Open **Staff and accounts** in the side menu.
 2. Under **Add staff**, enter the person's email and role, and send. The link works once, for 7 days, only for that email.
-3. **Invitations not used yet** shows who has not joined. Choose **Cancel** to withdraw an invitation, or add them again for a new link.
+3. **Invitations not used yet** shows who has not joined and the role they were invited as (for admins, with their level, for example Finance admin). Choose **Cancel** to withdraw an invitation, or add them again for a new link.
 
 ### Unlock an account
 If someone is locked out after too many wrong tries, enter their email under **Unlock an account**. They can sign in straight away.

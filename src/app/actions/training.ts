@@ -11,6 +11,7 @@ import { requireAdmin, requireViewer } from "@/lib/auth"; // Checks for a full a
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
 import { AUDIENCES, STAGES } from "@/lib/training"; // The audience and stage choices.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // Every action checks who's asking here, and the database checks again
 // (row level security and its own functions).
@@ -21,7 +22,7 @@ const ADMIN_PAGE = "/admin/training"; // The training admin page, refreshed afte
 // Turns a database error into a reply: its own plain message, or a general one.
 function plain(error: { code?: string; message: string } | null, fallback: string): FormState { // Takes the error and a general message.
   if (!error) return {}; // No error: nothing to report.
-  const ours = ["42501", "22023", "23505", "23514"].includes(error.code ?? ""); // True for the database's own plain refusals.
+  const ours = ownWords(error, ["42501", "22023", "23505", "23514"]); // True for the database's own plain refusals.
   return { error: ours ? `${error.message}.` : fallback }; // Shows that message, or the general one.
 } // End of plain.
 

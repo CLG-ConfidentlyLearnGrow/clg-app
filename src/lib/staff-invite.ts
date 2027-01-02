@@ -11,6 +11,7 @@ import { emailSignInLink } from "@/lib/email/sign-in-link"; // Emails a sign-in 
 import { siteUrl } from "@/lib/env"; // The app's web address, for invitation links.
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // Gives someone the tutor or admin role if they already have an account,
 // otherwise makes and emails an invite link. The caller must already have
@@ -37,7 +38,7 @@ export async function sendStaffInvite(email: string, role: "tutor" | "admin", le
     return signInLinkReply(email, sent, `${email} already has a CLG account as ${roleNow}, so we have emailed them a fresh link to set a password and sign in.`); // Tells the admin what happened.
   } // End of that case.
   if (existing.error) { // It failed:
-    const plain = ["42501", "22023", "23505"].includes(existing.error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ownWords(existing.error, ["42501", "22023", "23505"]); // true for the database's own plain refusals,
     return { error: plain ? `${existing.error.message}.` : "Could not add them. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   if (existing.data === true) { // They already had an account:
@@ -59,7 +60,7 @@ export async function sendStaffInvite(email: string, role: "tutor" | "admin", le
   // A new link replaces any earlier one for the same email.
   const made = await supabase.rpc("create_staff_invite_link", { p_email: email, p_role: role, p_level: level }); // Makes the invite link's secret code.
   if (made.error || typeof made.data !== "string") { // It failed:
-    const plain = ["42501", "22023", "23505"].includes(made.error?.code ?? ""); // true for the database's own plain refusals,
+    const plain = ownWords(made.error, ["42501", "22023", "23505"]); // true for the database's own plain refusals,
     if (made.error) console.error("Invite link failed:", made.error.code, made.error.message); // notes the failure in the server log,
     return { error: plain && made.error ? `${made.error.message}.` : "Could not make the invitation. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.

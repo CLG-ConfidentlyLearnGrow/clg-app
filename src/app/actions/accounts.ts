@@ -8,6 +8,7 @@ import { z } from "zod"; // The form-checking library.
 import { requireAdminLevel } from "@/lib/auth"; // Makes sure the person is an admin at the right level.
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // The owner removes one role from an account, or deletes the account. The
 // database checks the owner, the typed name, and what must be kept.
@@ -42,7 +43,7 @@ export async function removeRoleOrAccount(_prev: FormState, formData: FormData):
       : await supabase.rpc("admin_remove_role", { p_account: found.account_id, p_role: what, p_confirm_name: confirm_name }); // otherwise removes just that role.
   if (result.error) { // It failed:
     console.error("Remove role or account failed:", result.error.code, result.error.message); // notes why in the server log,
-    const plain = ["22023", "23514", "42501"].includes(result.error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ownWords(result.error, ["22023", "23514", "42501"]); // true for the database's own plain refusals,
     return { error: plain ? `${result.error.message}.` : "We could not do that. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
 

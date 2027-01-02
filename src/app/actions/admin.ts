@@ -13,6 +13,7 @@ import { emailIsSetUp, sendEmails } from "@/lib/email/send"; // Checks email is 
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
 import { sendStaffInvite } from "@/lib/staff-invite"; // Adds a staff role, or makes and emails a staff invite link.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // Every action re-checks admin access here, and the database checks again.
 
@@ -307,7 +308,7 @@ export async function setAdminLevel(_prev: FormState, formData: FormData): Promi
     p_level: parsed.data.level, // to this level.
   }); // End of the request.
   if (error) { // It failed:
-    const plain = ["42501", "22023"].includes(error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ownWords(error, ["42501", "22023"]); // true for the database's own plain refusals,
     return { error: plain ? `${error.message}.` : "Could not change the level. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   revalidatePath("/admin"); // Refreshes the admin pages.
@@ -355,7 +356,7 @@ export async function requestEmergencyAccess(_prev: FormState, formData: FormDat
   const supabase = await createClient(); // Connects to the database.
   const { data: id, error } = await supabase.rpc("request_emergency_owner_access", { p_reason: parsed.data.reason }); // Asks the database to record the request (it checks the level).
   if (error || typeof id !== "string") { // It failed:
-    const plain = ["42501", "22023", "23505"].includes(error?.code ?? ""); // true for the database's own plain refusals,
+    const plain = ownWords(error, ["42501", "22023", "23505"]); // true for the database's own plain refusals,
     return { error: plain && error ? `${error.message}.` : "Could not send the request. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   revalidatePath("/admin"); // Refreshes the admin pages.
@@ -397,7 +398,7 @@ export async function approveEmergencyAccess(_prev: FormState, formData: FormDat
   const supabase = await createClient(); // Connects to the database.
   const { error } = await supabase.rpc("approve_emergency_owner_access", { p_id: parsed.data.id }); // Asks the database to approve the request.
   if (error) { // It failed:
-    const plain = ["42501", "22023"].includes(error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ownWords(error, ["42501", "22023"]); // true for the database's own plain refusals,
     return { error: plain ? `${error.message}.` : "Could not approve it. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   revalidatePath("/admin"); // Refreshes the admin pages.
@@ -413,7 +414,7 @@ export async function cancelEmergencyAccess(_prev: FormState, formData: FormData
   const supabase = await createClient(); // Connects to the database.
   const { data: askedBy, error } = await supabase.rpc("cancel_emergency_owner_access", { p_id: parsed.data.id }); // Asks the database to cancel it, and gets who asked for it.
   if (error) { // It failed:
-    const plain = ["42501", "22023"].includes(error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ownWords(error, ["42501", "22023"]); // true for the database's own plain refusals,
     return { error: plain ? `${error.message}.` : "Could not cancel it. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   revalidatePath("/admin"); // Refreshes the admin pages.

@@ -257,10 +257,10 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       ? ((( // (reads)
           await supabase // the invitations:
             .from("invitations") // from invitations,
-            .select("id, email, role, expires_at") // these details,
+            .select("id, email, role, admin_level, expires_at") // these details (with the admin level, so admin invitations say which level),
             .is("accepted_at", null) // not yet accepted,
             .order("created_at", { ascending: false }) // newest first.
-        ).data ?? []) as { id: string; email: string; role: string; expires_at: string }[]) // (the rows)
+        ).data ?? []) as { id: string; email: string; role: string; admin_level: AdminLevel | null; expires_at: string }[]) // (the rows)
       : []; // otherwise none.
   // Parents of each student, and possible double-ups (Families section only).
   const [parentLinksRes, duplicatesRes] = // Reads two more things:
@@ -810,7 +810,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                     return ( // shows:
                       <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 py-2">{/* a row: */}
                         <span>{/* (a group) */}
-                          <span className="font-medium">{i.email}</span> as {i.role}{/* the email and role, */}
+                          <span className="font-medium">{i.email}</span> as {i.role === "admin" && i.admin_level ? `${ADMIN_LEVEL_NAMES[i.admin_level]} admin` : i.role}{/* the email and role (for admins, with their level, for example "Finance admin"), */}
                           <span className="text-zinc-500">{/* in grey: */}
                             {" "}{/* a space, */}
                             · {expired ? "expired" : `works until ${new Date(i.expires_at).toLocaleDateString("en-AU", { timeZone: "Australia/Adelaide" })}`}{/* expired, or works until when (Adelaide date). */}

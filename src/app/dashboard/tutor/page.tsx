@@ -157,6 +157,7 @@ export default async function TutorDashboard({ searchParams }: PageProps<"/dashb
 
   const statusRows = (checks.data ?? []) as CheckStatus[]; // Each check's standing.
   const myChecks = (mine.data ?? []) as MyCheck[]; // The checks they sent.
+  const waitingKinds = new Set(myChecks.filter((c) => !c.verified_at && !c.declined_at).map((c) => c.kind)); // The kinds of check sent and still waiting for CLG to confirm (test finding, 2 Jan 2027).
   const students = ((assigned.data ?? []) as unknown as { // Their students:
     id: string; // each has an id,
     subject: string; // a subject,
@@ -332,14 +333,19 @@ export default async function TutorDashboard({ searchParams }: PageProps<"/dashb
               } // (end of the description)
             >{/* (end of the card's settings) */}
               {statusRows.length === 0 ? ( // if no checks confirmed:
-                <Empty>No checks confirmed yet. Add your checks below.</Empty> // says so.
+                <Empty>{waitingKinds.size > 0 ? "No checks confirmed yet. The checks you sent are waiting for CLG to confirm them." : "No checks confirmed yet. Add your checks below."}</Empty> // says so, and whether any are waiting for CLG.
               ) : ( // otherwise:
                 <Table headings={["Check", "Due again", "Status"]}>{/* a table: */}
                   {statusRows.map((c) => ( // for each check:
-                    <tr key={c.kind} className={c.status === "current" ? "" : "text-red-700"}>{/* a row (red if not current): */}
+                    <tr key={c.kind} className={c.status === "current" || waitingKinds.has(c.kind) ? "" : "text-red-700"}>{/* a row (red if not current and nothing new was sent): */}
                       <td className="font-medium">{checkName(c.kind)}</td>{/* the check's name, */}
                       <td>{day(c.expires_on)}</td>{/* when it's due again, */}
-                      <td>{STATUS_NAMES[c.status] ?? c.status}</td>{/* its status. */}
+                      <td>{/* the status cell: */}
+                        {STATUS_NAMES[c.status] ?? c.status}{/* its status, */}
+                        {c.status !== "current" && waitingKinds.has(c.kind) && ( // and, if a new copy was sent and CLG has not checked it yet:
+                          <span className="block text-xs text-zinc-600">Sent, waiting for CLG</span> // says it is waiting for CLG, so the tutor knows the send worked.
+                        )}{/* End of this part. */}
+                      </td>{/* End of the cell. */}
                     </tr> // End of the row.
                   ))}{/* End of the loop. */}
                 </Table> // End of the table.

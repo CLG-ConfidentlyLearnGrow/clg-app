@@ -12,12 +12,13 @@ import { z } from "zod"; // The form-checking library.
 import { requireViewer } from "@/lib/auth"; // Makes sure someone is signed in (the database checks the rest).
 import type { FormState } from "@/lib/forms"; // The form reply shape.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // Turns a database refusal into a plain message. Messages the database wrote
 // for people (codes 42501, 22023 and P0002) are shown as they are; anything
 // else gets the general message.
 function plainError(error: { code?: string; message: string }): string { // Takes the database error.
-  return ["42501", "22023", "P0002"].includes(error.code ?? "") ? error.message : "We could not save this. Please try again."; // The database's own words, or the general message.
+  return ownWords(error, ["42501", "22023", "P0002"]) ? error.message : "We could not save this. Please try again."; // The database's own words, or the general message.
 } // End of plainError.
 
 // Runs one database request and gives back the form reply.

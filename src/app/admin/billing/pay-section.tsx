@@ -78,7 +78,7 @@ export async function PaySection({
     supabase.from("billing_pay_lines").select("*").gte("work_date", start).lte("work_date", end).order("work_date"), // the pay lines in this period, by day,
     supabase.from("billing_pay_problems").select("*").gte("work_date", start).lte("work_date", end), // sessions waiting on a pay rate,
     supabase.from("billing_settings").select("pay_period_days, pay_period_anchor").maybeSingle(), // the pay period settings,
-    supabase.from("account_private").select("account_id, email"), // everyone's email,
+    supabase.rpc("billing_staff_emails"), // each tutor's and admin's email (only staff emails, so Finance can match people to Xero without seeing families' details),
     supabase.from("billing_hour_logs").select("id, account_id, work_date, minutes, note, logged_late, work_type, source, work_category, achieved").eq("status", "submitted").order("work_date"), // hours waiting for approval, by day,
     supabase // work outside sessions from the last 8 weeks, to check what was achieved (Carla, 18 Nov 2026):
       .from("billing_hour_logs") // (from the hour logs table)
@@ -142,7 +142,7 @@ export async function PaySection({
   const lineRows = (lines.data ?? []) as Line[]; // The pay lines.
   const byPerson = new Map<string, Line[]>(); // The pay lines grouped by person.
   for (const l of lineRows) byPerson.set(l.staff_name, [...(byPerson.get(l.staff_name) ?? []), l]); // Adds each line to its person's group.
-  const emailOf = new Map((emails.data ?? []).map((e) => [e.account_id, e.email.toLowerCase()])); // Each person's email in lower case, by id.
+  const emailOf = new Map(((emails.data ?? []) as { account_id: string; email: string }[]).map((e) => [e.account_id, e.email.toLowerCase()])); // Each person's email in lower case, by id.
 
   // Xero Payroll lists, when Xero is connected, so admins pick from them.
   let xeroEmployees: { id: string; name: string; email: string }[] | null = null; // Xero employees (none until read).

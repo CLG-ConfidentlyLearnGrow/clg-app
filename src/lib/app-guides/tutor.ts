@@ -83,7 +83,7 @@ CLG can only match you with students, and show you their sessions, while your ch
 4. Add a copy: a PDF or a clear photo of the whole card or certificate. Only you and CLG admins can open it.
 5. Choose **Send to CLG**. CLG checks it against the official record and confirms it.
 
-Tip: **Where you stand** shows what is confirmed and when each check runs out. You get a reminder 60 days and again 30 days before a check expires (CLG's admins are told at 30 days too). If a check lapses, your sessions are hidden until it is renewed.
+Tip: **Where you stand** shows what is confirmed and when each check runs out. A check you have sent shows **Sent, waiting for CLG** until CLG confirms it. You get a reminder 60 days and again 30 days before a check expires (CLG's admins are told at 30 days too). If a check lapses, your sessions are hidden until it is renewed.
 
 ### Say what you teach
 1. In the side menu, choose **What you teach**.
