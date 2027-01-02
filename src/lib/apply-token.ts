@@ -42,7 +42,7 @@ export function checkFormStamp(stamp: string | null | undefined, now = Date.now(
   } // End of the signature check.
   const seconds = (now - Number(at)) / 1000; // How long the form was open.
   if (!Number.isFinite(seconds) || seconds < MIN_FILL_SECONDS) { // Filled in too fast to be a person:
-    return "That was very quick. Please check your answers and press Send again."; // a gentle message (a person can simply press again).
+    return "That was very quick. Please check your answers and send the form again."; // a gentle message that fits every form's button (a person can simply press it again).
   } // End of the speed check.
   if (seconds > MAX_FILL_HOURS * 3600) { // Opened more than a day ago:
     return "This form has expired. Please refresh the page and try again. Copy your longer answers first so you do not lose them."; // asks them to reload.

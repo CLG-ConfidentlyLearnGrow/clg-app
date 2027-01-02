@@ -49,6 +49,7 @@ import { BusyButton } from "@/components/busy-button"; // A button that shows it
 import { loadBirthDates } from "@/lib/birth-dates"; // Reads students' birth dates through the database's check.
 import { StudentDetailsCard } from "./student-details-section"; // The "change a student's details" card.
 import { SspSection } from "./ssp-section"; // The Student Success Program card (requests, places and deposits).
+import { adelaideDay } from "@/lib/adelaide-day"; // Turns a database time into the day it was in Adelaide.
 
 type PendingLink = { // A parent's link to a child waiting for CLG:
   parent_id: string; // the parent,
@@ -901,7 +902,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                         {h.student?.full_name ?? // the student's name,
                           h.account?.full_name ?? // or the account's,
                           "Deleted record"}{/* or "Deleted record", */}
-                        : {h.reason} (since {h.placed_at.slice(0, 10)}){/* then why and since when. */}
+                        : {h.reason} (since {adelaideDay(h.placed_at)}){/* then why and since when. */}
                       </span>{/* End of the group. */}
                       <form action={releaseHold}>{/* the release form: */}
                         <input type="hidden" name="hold_id" value={h.id} />{/* the hold (hidden), */}

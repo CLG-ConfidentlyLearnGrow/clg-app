@@ -11,6 +11,7 @@ import { Card, Empty, Select, TextArea } from "@/components/ui"; // The card, "n
 import { DELETION_STATUS_LABELS, deletionIsOpen, type DeletionRequest } from "@/lib/account-closure"; // Request words and shape.
 import { dollars } from "@/lib/billing/money"; // Writes cents as dollars.
 import { plainDate } from "@/lib/privacy"; // Dates in words.
+import { adelaideDay } from "@/lib/adelaide-day"; // Turns a database time into the day it was in Adelaide.
 
 // A deletion request with the asker's name (read by the page).
 export type AdminDeletionRequest = DeletionRequest & { asker: { full_name: string } | null }; // the request, and who asked
@@ -28,7 +29,7 @@ export function DeletionRequestsCard({ rows, isOwner }: { rows: AdminDeletionReq
       ) : ( // otherwise:
         <ul className="space-y-6">{/* a list: */}
           {rows.map((r) => { // for each request:
-            const late = r.delete_on !== null && r.delete_on.slice(0, 10) > r.legal_due_on; // whether the 14 days end after the reply date,
+            const late = r.delete_on !== null && adelaideDay(r.delete_on) > r.legal_due_on; // whether the 14 days end after the reply date,
             const refundWaiting = (r.refund_cents > 0 || r.deposit_cents > 0) && !r.refund_done_at; // whether money is still to give back,
             return ( // shows:
               <li key={r.id} className="border-b border-zinc-100 pb-6 last:border-0">{/* an item: */}

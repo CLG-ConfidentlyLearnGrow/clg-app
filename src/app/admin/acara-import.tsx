@@ -8,6 +8,7 @@ import { importAcara } from "@/app/actions/curriculum"; // The server action tha
 import { Button, FormMessage } from "@/components/ui"; // The button and reply message.
 import { ACARA_SHEET, parseAcara, type AcaraCurriculum } from "@/lib/acara"; // The sheet to read, the reader, and the type of one curriculum.
 import { initialFormState } from "@/lib/forms"; // The starting (empty) form reply.
+import { useKeepTyped } from "@/components/use-keep-typed"; // Keeps what was typed when an action refuses.
 
 // Subjects ticked to start with: the ones CLG tutors most.
 const CORE = new Set(["English", "Mathematics", "Science", "HASS F-6", "History 7-10", "Geography 7-10"]); // The core subjects.
@@ -17,6 +18,7 @@ const CORE = new Set(["English", "Mathematics", "Science", "HASS F-6", "History 
 // subjects are sent, each as a draft for an admin to confirm.
 export function AcaraImportForm({ loadedCodes }: { loadedCodes: string[] }) {
   const [state, formAction, pending] = useActionState(importAcara, initialFormState); // The reply, the action to send, and whether it's sending.
+  const keepTyped = useKeepTyped(state, formAction); // The form's send step, so a refusal keeps what was typed.
   const [curricula, setCurricula] = useState<AcaraCurriculum[]>([]); // The subjects found in the file.
   const [chosen, setChosen] = useState<Set<string>>(new Set()); // The codes of the ticked subjects.
   const [readError, setReadError] = useState(""); // Any problem reading the file.
@@ -98,7 +100,7 @@ export function AcaraImportForm({ loadedCodes }: { loadedCodes: string[] }) {
       {readError && <p className="text-sm text-red-700">{readError}</p>}{/* any reading problem in red. */}
 
       {curricula.length > 0 && ( // When subjects are found:
-        <form action={formAction} className="space-y-4">{/* a form: */}
+        <form onSubmit={keepTyped} action={formAction} className="space-y-4">{/* a form: */}
           <FormMessage state={state} />{/* the reply message, */}
           <input type="hidden" name="payload" value={payload} />{/* the ticked subjects, as hidden data, */}
           <div className="flex flex-wrap gap-3 text-sm">{/* a row of buttons: */}

@@ -185,7 +185,7 @@ export default async function AdminTrainingPage({ searchParams }: PageProps<"/ad
             <div className="space-y-6">{/* the tasks, with space between: */}
               {waitingTasks.map((t) => ( // each task:
                 <div key={t.id} className="space-y-3 rounded-xl border border-zinc-200 p-4">{/* a box: */}
-                  <p className="text-sm font-medium">{persons.find((p) => p.account_id === t.account_id)?.full_name ?? "Someone"} · {modules.find((m) => m.id === t.module_id)?.title ?? "A module"}<span className="block text-xs font-normal text-zinc-500">Sent {plainDate(t.updated_at.slice(0, 10))}</span></p>{/* who, which module and when, */}
+                  <p className="text-sm font-medium">{persons.find((p) => p.account_id === t.account_id)?.full_name ?? "Someone"} · {modules.find((m) => m.id === t.module_id)?.title ?? "A module"}<span className="block text-xs font-normal text-zinc-500">Sent {plainDate(t.updated_at)}</span></p>{/* who, which module and when, */}
                   <p className="whitespace-pre-wrap rounded-lg bg-zinc-50 p-3 text-sm">{t.answer}</p>{/* what they wrote, */}
                   <TaskReviewForm submissionId={t.id} />{/* and the approve or send back form. */}
                 </div> // End of the box.
@@ -205,7 +205,7 @@ export default async function AdminTrainingPage({ searchParams }: PageProps<"/ad
                     <td><Link href={`/admin/training/handbook/${p.id}`} className={`underline underline-offset-4 ${p.urgent ? "font-semibold text-red-800" : "text-teal-700"}`}>{p.title}</Link></td>{/* the heading (linking to edit it), */}
                     <td>{AUDIENCE_NAMES[p.audience as Audience]}</td>{/* who it's for, */}
                     <td className="capitalize">{p.status}</td>{/* its status, */}
-                    <td className="text-xs">{plainDate(String(p.updated_at).slice(0, 10))}</td>{/* and when it was updated. */}
+                    <td className="text-xs">{plainDate(String(p.updated_at))}</td>{/* and when it was updated. */}
                   </tr> // End of the row.
                 ))}{/* End of the pages. */}
               </Table> // End of the table.

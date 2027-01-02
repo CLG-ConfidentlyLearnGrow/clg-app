@@ -49,8 +49,8 @@ const STATUS_NAMES: Record<string, string> = { // The words for each check statu
   missing: "Missing", // missing.
 }; // End of the words.
 
-const day = (iso: string | null) => // Shows a date like "5 Nov 2026":
-  iso ? new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }) : "-"; // or a dash if there's none.
+const day = (iso: string | null) => // Shows a date like "5 Nov 2026" (the day in Adelaide):
+  iso ? new Date(iso).toLocaleDateString("en-AU", { timeZone: "Australia/Adelaide", day: "numeric", month: "short", year: "numeric" }) : "-"; // or a dash if there's none.
 
 export default async function TutorDashboard({ searchParams }: PageProps<"/dashboard/tutor">) { // The page itself (reads the address's settings).
   const viewer = await requireViewer(); // The signed-in person.
@@ -187,7 +187,7 @@ export default async function TutorDashboard({ searchParams }: PageProps<"/dashb
                       ? "on hold for now. Please do not run these sessions until CLG says they are back on." // says not to run sessions,
                       : "back on."}{/* otherwise back on. */}
                     {" · "}{/* a dot, */}
-                    {shortDate(p.created_at.slice(0, 10))}{/* the date. */}
+                    {shortDate(p.created_at)}{/* the date. */}
                   </span>{/* End of the grey part. */}
                 </li> // End of the row.
               ))}{/* End of the loop. */}

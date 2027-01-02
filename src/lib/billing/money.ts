@@ -1,6 +1,7 @@
 // Summary: money helpers and labels shared by the billing pages: showing cents
 // as dollars, reading a typed price, and the plain names for payment plans,
 // payment methods and invoice statuses. Amounts are whole cents throughout.
+import { adelaideDay } from "@/lib/adelaide-day"; // Turns a database time into the day it was in Adelaide.
 
 // The version of the family billing terms families accept in the app.
 export const FAMILY_TERMS_VERSION = "2026-10-draft";
@@ -52,9 +53,9 @@ export const STATUS_LABELS = {
   void: "Cancelled", // Cancelled.
 } as const; // "as const" keeps these names fixed.
 
-// "2026-11-09" to "Mon 9 Nov 2026".
+// "2026-11-09" to "Mon 9 Nov 2026". A full database time is shown as its Adelaide day.
 export function plainDate(day: string | null | undefined): string {
   if (!day) return ""; // No date gives blank text.
-  const d = new Date(`${day}T00:00:00`); // Reads the date as the start of that day.
+  const d = new Date(`${adelaideDay(day)}T00:00:00`); // Reads the day (in Adelaide, for a full time) as the start of that day.
   return d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short", year: "numeric" }); // Writes it as "Mon 9 Nov 2026".
 } // End of plainDate.

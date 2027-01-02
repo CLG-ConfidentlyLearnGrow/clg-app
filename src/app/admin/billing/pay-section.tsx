@@ -10,6 +10,7 @@ import { listXeroEarningsRates, listXeroEmployees } from "@/lib/billing/payroll"
 import { xeroConnection } from "@/lib/billing/xero"; // Reads the saved Xero connection.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { AdminTimeForm, AwardRatesForm, DeclineHoursForm, LinkXeroByEmailForm, PayPeriodForm, SendTimesheetsForm, StaffPayForm, WorkOutPayForm, XeroTaskDoneForm, type StaffPay } from "./pay-forms"; // The pay forms, and the pay details type.
+import { adelaideDay } from "@/lib/adelaide-day"; // Turns a database time into the day it was in Adelaide.
 
 // A pay line as the database gives it.
 type Line = {
@@ -291,7 +292,7 @@ export async function PaySection({
                     {nameOf.get(t.account_id) ?? "Former staff member"} · {t.kind === "left" ? "Left CLG" : t.kind === "penalty_pay" ? "Penalty rate top-up to pay" : "Pay details changed"}{/* who, and what kind of change, */}
                   </p>{/* End of the first line. */}
                   <p className="mt-1 text-sm text-zinc-700">{t.details}</p>{/* what to change, */}
-                  <p className="mt-1 text-xs text-zinc-500">Changed in the app {t.created_at.slice(0, 10)}</p>{/* when it changed, */}
+                  <p className="mt-1 text-xs text-zinc-500">Changed in the app {adelaideDay(t.created_at)}</p>{/* when it changed, */}
                   <div className="mt-2"><XeroTaskDoneForm id={t.id} /></div>{/* and the "Done in Xero" button. */}
                 </li> // End of the box.
               ))}{/* End of the loop. */}

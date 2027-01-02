@@ -27,7 +27,7 @@ export default async function HandbookEntryPage({ params, searchParams }: PagePr
       <p><BackButton href={`/handbook?as=${role}`}>Back to all handbook pages</BackButton></p>{/* a button back to the list, */}
       {page.status !== "published" && <p className="text-sm text-amber-800">Admin preview: this page is a draft.</p>}{/* a note when an admin previews a draft, */}
       <div className={page.urgent ? "rounded-2xl border-2 border-red-300 bg-red-50 p-1" : ""}>{/* a red frame when pinned: */}
-        <Card title={page.title} description={`Last updated ${plainDate(page.updated_at.slice(0, 10))}`}>{/* a card with the heading and when it was updated: */}
+        <Card title={page.title} description={`Last updated ${plainDate(page.updated_at)}`}>{/* a card with the heading and when it was updated: */}
           <TrainingText text={page.body} />{/* the page's text. */}
         </Card>{/* End of the card. */}
       </div>{/* End of the frame. */}

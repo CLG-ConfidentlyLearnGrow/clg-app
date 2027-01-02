@@ -375,7 +375,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
                           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm">{/* a row: */}
                             <span>{/* the words: */}
                               <strong>{i.number}</strong> · due {plainDate(i.due_on)} · {pending ? "Payment on its way" : STATUS_LABELS[i.status]}{/* number, due date and status, */}
-                              {i.amended_at ? ` · updated ${plainDate(i.amended_at.slice(0, 10))} after an hourly rate change` : ""}{/* and when it was updated, if it was. */}
+                              {i.amended_at ? ` · updated ${plainDate(i.amended_at)} after an hourly rate change` : ""}{/* and when it was updated, if it was. */}
                             </span>{/* End of the words. */}
                             {open.includes(i) && (owed.get(i.id) ?? 0) > 0 && ( // If unpaid and they owe something:
                               <form action={payInvoiceNow}>{/* a form that pays it: */}
