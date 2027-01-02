@@ -133,7 +133,7 @@ export default async function TrainingModulePage({ params, searchParams }: PageP
       ))}{/* End of the lessons. */}
 
       {me && !notWorkDay && m.practice_task && ( // A module with a practice task, for them (not on a day with no work):
-        <Card title="Practice task (checked by CLG)" description="Write it here. Lauren or Carla checks it and approves it, or sends it back with what to change. The module is finished once the quiz is passed and this is approved. Use only the made-up details given: never write about a real student.">{/* the task card: */}
+        <Card title="Practice task (checked by CLG)" description="Write it here. CLG checks it and approves it, or sends it back with what to change. The module is finished once the quiz is passed and this is approved. Use only the made-up details given: never write about a real student.">{/* the task card: */}
           <div className="space-y-4">{/* a block: */}
             <TrainingText text={m.practice_task} />{/* the task's instructions, */}
             {taskNow?.status === "approved" ? ( // approved:

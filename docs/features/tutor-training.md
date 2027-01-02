@@ -202,3 +202,7 @@ Carla: "The session can not go ahead until the safety modules are done - or is t
 - **Pay.** Training is paid at the school rate for any tutor who has one; only a tutor who teaches tertiary students alone has training paid at the tertiary rate.
 - **Legal notes.** SA law requires the checks (WWCC, RRHAN-EC for education) before working with children; CLG's training is its own safety step (National Principles 7: staff are trained in child safety), so a short, time-limited leeway for one session, with checks already cleared, keeps the law. Skipping child modules for adult-only tutors is safe because no child is involved, and the hold before a first child match keeps National Principle 7.
 - **Evidence.** EEF guidance on professional development: training is most useful close to when it is applied; adult-only tutors do not apply child safety steps.
+
+## 19. Lauren's name removed, 2 Jan 2027
+
+The whole-app test found Lauren still named in the Practice task card, the tutor App guide, four training lessons, three quiz answers and three handbook pages. Lauren no longer works at CLG, and CLG's documents name people by role, not by name (Carla's notes of 21 and 27 Dec 2026). Her old jobs in that wording (first contact for sessions, bookings and families; checking term reviews; checking practice tasks) now say "CLG's admin team" or "CLG". Carla can change the words in Training setup and Handbooks. Migration `20270102800100_training_handbook_remove_lauren.sql` replaces only the exact old sentences, so any other edits stay.
