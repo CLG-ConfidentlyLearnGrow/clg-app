@@ -115,7 +115,5 @@ export function totalMinutes(sessions: OverviewSession[]): number { // Takes the
   return sessions.reduce((t, s) => t + (new Date(s.ends_at).getTime() - new Date(s.starts_at).getTime()) / 60000, 0); // Adds up each one's length.
 } // End of totalMinutes.
 
-// "1 session" or "3 sessions": a count with the right word.
-export function plural(n: number, word: string, many = `${word}s`): string { // Takes the number, the word, and (optionally) its plural.
-  return `${n} ${n === 1 ? word : many}`; // The number and the word that fits.
-} // End of plural.
+// "1 session" or "3 sessions": a count with the right word (kept in its own file, shared here for the Overview pages).
+export { plural } from "@/lib/plural"; // Passes on the shared helper, so the Overview pages keep importing it from here.

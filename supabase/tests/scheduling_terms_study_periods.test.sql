@@ -92,11 +92,11 @@ insert into public.bookings (student_id, tutor_id, family_id, subject, weekday, 
                              first_date, last_date, status, confirmed_at) -- (with its dates and status)
 select :'sam', '00000000-0000-0000-0000-000000000013', :'sam_family', 'General Maths', -- (for Sam, General Maths)
        extract(isodow from current_date + 1)::smallint, '19:00', 60, 'online', -- tomorrow's weekday, 7pm, online,
-       current_date + 1, current_date + 1, 'confirmed', now() -- just tomorrow, confirmed now,
+       current_date + 1, current_date + 8, 'confirmed', now() -- tomorrow and a week later (weekly: a one-off session is never asked, 2 Jan 2027), confirmed now,
 -- and keeps its id as tertiary.
 returning id as tertiary \gset
 select private.queue_renewals(); -- Queues the "book again?" questions.
-select tests.eq((select count(*) from public.term_renewals where booking_id = :'tertiary' and book_until = current_date + 1 and own_term_id is null and term_id is null), 1, 'asked about the last date, not the study period'); -- Checks: asked about the last date, not the study period.
+select tests.eq((select count(*) from public.term_renewals where booking_id = :'tertiary' and book_until = current_date + 8 and own_term_id is null and term_id is null), 1, 'asked about the last date, not the study period'); -- Checks: asked about the last date, not the study period.
 select private.queue_renewals(); -- Queues them again (should not repeat).
 select tests.eq((select count(*) from public.term_renewals where booking_id = :'tertiary'), 1, 'asked only once'); -- Checks: asked only once.
 -- Keeps the question's id as renewal.
@@ -104,12 +104,12 @@ select id as renewal from public.term_renewals where booking_id = :'tertiary' \g
 
 select tests.claims('00000000-0000-0000-0000-000000000003'); -- Signs in as test account ...03.
 set role authenticated; -- Acts as a signed-in user, so the access rules apply.
-select tests.eq((select count(*) from public.list_renewals() where booking_id = :'tertiary' and book_until = current_date + 1 and term_label is null), 1, 'family sees the date the sessions stop'); -- Checks: family sees the date the sessions stop.
+select tests.eq((select count(*) from public.list_renewals() where booking_id = :'tertiary' and book_until = current_date + 8 and term_label is null), 1, 'family sees the date the sessions stop'); -- Checks: family sees the date the sessions stop.
 -- The family says same again until Semester 1 ends, no holidays, and keeps the new booking's id.
 select public.answer_book_again(:'renewal', true, current_date + 120, false, false) as next_booking \gset
 reset role; -- Goes back to the all-powerful test user (access rules off).
 select tests.claims(null); -- Signs out, so no one is signed in.
-select tests.eq((select count(*) from public.bookings where id = :'next_booking' and first_date = current_date + 8 -- Checks same again runs from the next session day to the new book-till date:
+select tests.eq((select count(*) from public.bookings where id = :'next_booking' and first_date = current_date + 15 -- Checks same again runs from the next session day to the new book-till date:
   and last_date = current_date + 120 and skip_holidays and skip_public_holidays), 1, 'same again runs to the new book-till date, skipping breaks'); -- (skipping breaks and public holidays).
 
 -- Admins see study dates to check.

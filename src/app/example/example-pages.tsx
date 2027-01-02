@@ -40,7 +40,7 @@ export function ParentChildren() { // No inputs.
       <ul className="divide-y divide-zinc-100 text-sm">{/* a list: */}
         {EXAMPLE_CHILDREN.map((c) => ( // for each child:
           <li key={c.id} className="space-y-1 py-4 first:pt-0 last:pb-0">{/* a row: */}
-            <p className="flex flex-wrap items-baseline justify-between gap-2"><span className="font-medium">{c.full_name} · {c.year_level}</span><TextLink href={`/dashboard/parent/learning?child=${c.id}`}>{c.first}&apos;s learning</TextLink></p>{/* the name, year level and a link to their learning, */}
+            <p className="flex flex-wrap items-baseline justify-between gap-2"><span className="font-medium">{c.full_name} · {c.year_level}</span><TextLink href={`/example/parent/learning?child=${c.id}`}>{c.first}&apos;s learning</TextLink></p>{/* the name, year level and a link to their example learning page (made-up ids never go to the real pages), */}
             <p className="text-zinc-600">School: {c.school}</p>{/* their school, */}
             <p className="text-zinc-600">Subjects: {c.subjects.join(", ")}</p>{/* their subjects, */}
             <p className="text-zinc-600">Learning needs: {c.needs}</p>{/* their learning needs, */}

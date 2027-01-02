@@ -29,6 +29,7 @@ import { // The billing forms:
 } from "./forms"; // End of the forms.
 import { PaySection } from "./pay-section"; // The staff pay section.
 import { BILLING_TABS } from "@/lib/menu-sub-tabs"; // This page's sub-tabs (shared with the side menu, Carla 20 Nov 2026).
+import { tightTime } from "@/lib/adelaide-day"; // Writes times as "3:01am" (no space), like the rest of the app.
 
 const SECTIONS = BILLING_TABS; // This page's sub-tabs, from the shared list the side menu also uses (so the menu can show them from any page).
 
@@ -84,7 +85,7 @@ type WaiverRow = { // A family cancel or no-show that could be waived:
 
 // Writes a time as "Mon 5 Oct, 4:00pm" in Adelaide time.
 function whenText(value: string): string { // Takes the time.
-  return new Date(value).toLocaleString("en-AU", { timeZone: "Australia/Adelaide", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); // Formats it for Adelaide.
+  return tightTime(new Date(value).toLocaleString("en-AU", { timeZone: "Australia/Adelaide", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })); // Formats it for Adelaide, as "4:00pm".
 } // End of whenText.
 
 // Writes the notice given for a cancel, such as "1 hr 30 min notice".
@@ -134,7 +135,7 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
     supabase.from("admin_profiles").select("level").eq("account_id", viewer.id).maybeSingle(), // this admin's own level,
     supabase // the families:
       .from("families") // from families,
-      .select("id, name, students(id, full_name, parent_student_links(parent_id, parent:parent_profiles(account:accounts(full_name))))") // with their students and parents,
+      .select("id, name") // with their names (students and parents are read below, so Finance sees them too),
       .order("name"), // by name.
     supabase // the billing accounts:
       .from("billing_accounts") // from billing_accounts,
@@ -171,7 +172,21 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
   // invoices, credit and split payments are for the owner and Finance admins.
   const canChangeMoney = PAY.includes(viewer.level) || isOwner; // Whether they can change invoices, credit and splits.
   const canOverride = settings.data?.override_by === "admin" || isOwner; // Whether they can lift a pause (set in billing settings; the owner always can).
-  const familyRows = (families.data ?? []) as unknown as Family[]; // The families.
+  // Each family's students and their parents, through a database helper that
+  // Finance may use too (Finance cannot read student records directly, so the
+  // Students line and the Bill payer list were empty and Save plan cleared
+  // the bill payer; test finding, 2 Jan 2027).
+  const peopleRes = await supabase.rpc("billing_family_people"); // Reads every family's students and parents.
+  type Person = { family_id: string; student_id: string; student_name: string; parent_id: string | null; parent_name: string | null }; // One student and one of their parents (or none).
+  const studentsOf = new Map<string, Family["students"]>(); // Each family's students, by family id.
+  for (const r of (peopleRes.data ?? []) as Person[]) { // For each row:
+    const list = studentsOf.get(r.family_id) ?? []; // the family's students so far,
+    let st = list.find((x) => x.id === r.student_id); // this student, if already added,
+    if (!st) { st = { id: r.student_id, full_name: r.student_name, parent_student_links: [] }; list.push(st); } // otherwise adds them,
+    if (r.parent_id) st.parent_student_links.push({ parent_id: r.parent_id, parent: { account: { full_name: r.parent_name ?? "Parent" } } }); // adds the parent (if any),
+    studentsOf.set(r.family_id, list); // and keeps the list.
+  } // End of the rows.
+  const familyRows: Family[] = ((families.data ?? []) as { id: string; name: string }[]).map((f) => ({ ...f, students: studentsOf.get(f.id) ?? [] })); // The families, each with their students and parents.
   const accountOf = new Map(((accounts.data ?? []) as Account[]).map((a) => [a.family_id, a])); // Each family's billing account, by family.
   const balance = new Map<string, number>(); // Each family's credit total.
   for (const c of credits.data ?? []) { // For each credit:
@@ -240,7 +255,7 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
                 <ul className="space-y-1 text-sm">{/* a list: */}
                   {paused.map((f) => ( // for each paused family:
                     <li key={f.id}>{/* a row: */}
-                      <strong>{f.name}</strong>, paused since {plainDate(accountOf.get(f.id)?.paused_since?.slice(0, 10))}{/* its name and since when. */}
+                      <strong>{f.name}</strong>, paused since {plainDate(accountOf.get(f.id)?.paused_since)}{/* its name and since when. */}
                     </li> // End of the row.
                   ))}{/* End of the loop. */}
                 </ul>{/* End of the list. */}
@@ -404,7 +419,7 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
                     <li key={o.id}>{/* a row: */}
                       <p>{/* the words: */}
                         <strong>{o.item?.name ?? "Add-on"}</strong>{o.subject ? ` (${o.subject})` : ""} for {o.student?.full_name ?? "Student"} ({o.family?.name ?? "family"}), {EVERY_NAMES[o.pay_every] ?? o.pay_every}: {ORDER_STATUS_NAMES[o.status] ?? o.status}{/* what, who, how often and where it is up to, */}
-                        {o.paid_until && o.pay_every !== "once" ? `, paid until ${plainDate(o.paid_until)}` : ""}{o.end_note ? ` (${o.end_note})` : ""}{o.delivery_note ? ` (${o.delivery_note})` : ""}, bought {plainDate(o.created_at.slice(0, 10))}{/* how long it is paid for, why it ended or a delivery note, and when it was bought. */}
+                        {o.paid_until && o.pay_every !== "once" ? `, paid until ${plainDate(o.paid_until)}` : ""}{o.end_note ? ` (${o.end_note})` : ""}{o.delivery_note ? ` (${o.delivery_note})` : ""}, bought {plainDate(o.created_at)}{/* how long it is paid for, why it ended or a delivery note, and when it was bought. */}
                       </p>{/* End of the words. */}
                       {o.status === "to_deliver" && ( // If it needs to be delivered:
                         <details className="mt-1">{/* a section that opens when clicked: */}
@@ -466,7 +481,7 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
                         {STATUS_LABELS[i.status]}{/* the status, */}
                         {i.amended_at && ( // if it was re-priced after a rate change:
                           <span className="block text-xs text-zinc-500">{/* a small note: */}
-                            Amended {plainDate(i.amended_at.slice(0, 10))}{/* when, */}
+                            Amended {plainDate(i.amended_at)}{/* when, */}
                             {i.xero_invoice_id && (!i.xero_amended_at || i.xero_amended_at < i.amended_at) ? ", Xero update waiting" : ""}{/* and whether Xero still needs updating. */}
                           </span> // End of the note.
                         )}{/* End of this part. */}
@@ -503,6 +518,7 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
             periodParam={typeof params.period === "string" ? params.period : null} // the pay period from the address (if any),
             isOwner={isOwner} // whether they're the owner,
             canEdit={canEditPay} // whether they can change pay,
+            viewerId={viewer.id} // who is looking (nobody approves their own hours),
             today={adelaideToday()} // and today's date.
           /> // (end of the pay section)
         )}{/* End of the staff pay section. */}
@@ -554,7 +570,7 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
                 <ul className="space-y-1 text-sm">{/* a list: */}
                   {((deposits.data ?? []) as unknown as { id: string; status: string; amount_cents: number; created_at: string; note: string | null; student: { full_name: string } | null }[]).map((d) => ( // for each deposit:
                     <li key={d.id}>{/* a row: */}
-                      {d.student?.full_name ?? "Student"}: {dollars(d.amount_cents)}, {DEPOSIT_STATUS_NAMES[d.status] ?? d.status}{d.note ? ` (${d.note})` : ""}, {plainDate(d.created_at.slice(0, 10))}{/* the student, amount, where it is up to, why, and when it was made. */}
+                      {d.student?.full_name ?? "Student"}: {dollars(d.amount_cents)}, {DEPOSIT_STATUS_NAMES[d.status] ?? d.status}{d.note ? ` (${d.note})` : ""}, {plainDate(d.created_at)}{/* the student, amount, where it is up to, why, and when it was made. */}
                     </li> // End of the row.
                   ))}{/* End of the loop. */}
                 </ul> // End of the list.

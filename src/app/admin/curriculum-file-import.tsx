@@ -9,12 +9,14 @@ import { Button, Field, FormMessage, TextArea } from "@/components/ui"; // The b
 import { splitCsvLine } from "@/lib/csv"; // Splits one line of a CSV file into columns.
 import { parseCurriculumRows, type FileSkill } from "@/lib/curriculum-file"; // Turns the file's rows into skills, and the type of a skill.
 import { initialFormState } from "@/lib/forms"; // The starting (empty) form reply.
+import { useKeepTyped } from "@/components/use-keep-typed"; // Keeps what was typed when an action refuses.
 
 // Load any curriculum (for example SACE for Years 11 and 12) from a
 // spreadsheet in CLG's simple layout. The file is read here in the browser;
 // the skills are sent as one draft for an admin to confirm.
 export function CurriculumFileForm() {
   const [state, formAction, pending] = useActionState(importCurriculumFile, initialFormState); // The reply, the action to send, and whether it's sending.
+  const keepTyped = useKeepTyped(state, formAction); // The form's send step, so a refusal keeps what was typed.
   const [skills, setSkills] = useState<FileSkill[]>([]); // The skills found in the file.
   const [readError, setReadError] = useState(""); // Any problem reading the file.
 
@@ -42,7 +44,7 @@ export function CurriculumFileForm() {
   const levels = [...new Set(skills.map((s) => s.level_band))]; // The different year levels found.
 
   return ( // Shows:
-    <form action={formAction} className="space-y-4">{/* a form: */}
+    <form onSubmit={keepTyped} action={formAction} className="space-y-4">{/* a form: */}
       <ol className="list-decimal space-y-1 pl-5 text-sm text-zinc-700">{/* a numbered list of steps: */}
         <li>{/* step: */}
           <a href="/templates/curriculum-template.csv" download className="text-teal-800 underline">{/* a link that downloads the template: */}

@@ -2,6 +2,8 @@
 // 30 Dec 2026), used by the Your privacy page and the admin privacy page.
 // See docs/features/take-a-break-and-delete-requests.md.
 
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
+
 // A deletion request as the pages read it (never the kept email address).
 export type DeletionRequest = {
   id: string; // its id,
@@ -56,5 +58,5 @@ const READABLE_CODES = new Set(["22023", "23514", "42501", "02000", "54000"]); /
 // words when they are written for people, otherwise a general message.
 export function readableError(error: { code?: string; message: string } | null, fallback: string): string | null {
   if (!error) return null; // no error: nothing to show
-  return error.code && READABLE_CODES.has(error.code) ? error.message : fallback; // the database's words, or the general message
+  return ownWords(error, [...READABLE_CODES]) ? error.message : fallback; // the database's own plain words, or the general message (never a built-in technical message)
 } // End of readableError.

@@ -12,6 +12,7 @@ import { POLICY_VERSION, type FormState } from "@/lib/forms"; // The current pol
 import { giveParentalConsent } from "@/lib/consent"; // Records a parent's consent for children.
 import { PRIVACY_REQUEST_KINDS, REGIONS } from "@/lib/privacy"; // The kinds of privacy request, and the breach regions.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // ---------------------------------------------------------------------------
 // For everyone: requests, marketing emails, parental consent
@@ -36,7 +37,7 @@ export async function makePrivacyRequest(_prev: FormState, formData: FormData): 
     p_student: parsed.data.student_id || undefined, // and the child, if chosen.
   }); // End of the request.
   if (error) { // It failed:
-    return { error: error.code === "54000" ? error.message : "We could not send that. Please try again, or email CLG." }; // shows the "too many requests" message, or a general one.
+    return { error: ownWords(error, ["54000"]) ? error.message : "We could not send that. Please try again, or email CLG." }; // shows the "too many requests" message, or a general one.
   } // End of the failure case.
   revalidatePath("/my-privacy"); // Refreshes the privacy page.
   return { message: "Sent. CLG will reply within 28 days, and you can follow it below." }; // Confirms and says when to expect a reply.

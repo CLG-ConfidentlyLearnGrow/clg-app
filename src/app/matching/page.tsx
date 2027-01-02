@@ -780,7 +780,7 @@ async function TutorFillView({ tutorId }: { tutorId: string }) { // Takes the ch
       ) : ( // A tutor is chosen:
         <>{/* (a group) */}
           <p className="mb-3 text-sm text-zinc-600">{/* a grey line: */}
-            {chosen.tutor_name} has {hoursBooked} h a week booked{chosen.max_weekly_hours !== null ? ` of ${chosen.max_weekly_hours} h at most` : ""}.{/* how full their week is. */}
+            {chosen.tutor_name} has {hoursBooked} hr a week booked{chosen.max_weekly_hours !== null ? ` of ${chosen.max_weekly_hours} hr at most` : ""}.{/* how full their week is. */}
           </p>{/* End of the line. */}
           {rows.length === 0 ? ( // Nobody fits:
             <Empty>No waiting student fits {chosen.tutor_name}&apos;s free times right now.</Empty> // says so.

@@ -5,18 +5,19 @@
 // shows them they must keep the whole 2 hours free: 30 minutes to prepare
 // for their first student, and the rest for the compulsory training modules.
 //
+import { tightTime } from "@/lib/adelaide-day"; // Writes times as "3:01am" (no space), like the rest of the app.
 
 // The block as read from the database (start and end times).
 export type TrainingBlock = { starts_at: string; ends_at: string }; // the two times, as text
 
-// Writes a time as "Monday 4 January, 2:00 pm" in Adelaide time.
+// Writes a time as "Monday 4 January, 2:00pm" in Adelaide time.
 function dayAndTime(at: string) { // takes the time
-  return new Date(at).toLocaleString("en-AU", { timeZone: "Australia/Adelaide", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }); // the day, date and time in Adelaide
+  return tightTime(new Date(at).toLocaleString("en-AU", { timeZone: "Australia/Adelaide", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })); // the day, date and time in Adelaide ("2:00pm")
 } // end of dayAndTime
 
-// Writes only the time, as "4:00 pm", in Adelaide time.
+// Writes only the time, as "4:00pm", in Adelaide time.
 function timeOnly(at: string) { // takes the time
-  return new Date(at).toLocaleString("en-AU", { timeZone: "Australia/Adelaide", hour: "numeric", minute: "2-digit" }); // the time in Adelaide
+  return tightTime(new Date(at).toLocaleString("en-AU", { timeZone: "Australia/Adelaide", hour: "numeric", minute: "2-digit" })); // the time in Adelaide ("4:00pm")
 } // end of timeOnly
 
 // Shows the note, or nothing when there is no block still to come or on now.

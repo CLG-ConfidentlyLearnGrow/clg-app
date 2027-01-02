@@ -7,6 +7,7 @@ import "server-only";
 import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 // The local time zone (Adelaide).
 import { LOCAL_TIME_ZONE } from "@/lib/scheduling";
+import { tightTime } from "@/lib/adelaide-day"; // Writes times as "3:01am" (no space), like the rest of the app.
 
 // Makes the copy a tutor opens: every page carries their name, email and
 // the date, across the middle and along the bottom. If a copy turns up
@@ -27,14 +28,14 @@ export type Stamp = { name: string; email: string; openedAt: Date }; // Who open
 
 // Builds the two lines of stamp text.
 function stampText(s: Stamp) {
-  const when = new Intl.DateTimeFormat("en-AU", { // Formats the opening time:
+  const when = tightTime(new Intl.DateTimeFormat("en-AU", { // Formats the opening time (then as "4:30pm"):
     timeZone: LOCAL_TIME_ZONE, // in Adelaide time,
     day: "numeric", // with the day number,
     month: "short", // short month name,
     year: "numeric", // year,
     hour: "numeric", // hour,
     minute: "2-digit", // and two-digit minutes.
-  }).format(s.openedAt); // Applies it to the opening time.
+  }).format(s.openedAt)); // Applies it to the opening time.
   return { // Hands back:
     middle: plain(`${s.name} - ${s.email}`), // the large middle text (name and email),
     footer: plain(`CLG material opened by ${s.name} (${s.email}) on ${when}. For CLG sessions only. Do not share or upload.`), // and the small footer text.

@@ -15,6 +15,7 @@ import { POLICY_VERSION, type FormState } from "@/lib/forms"; // The policy vers
 import { makeAccount, sentText } from "@/lib/family-invite"; // Makes a family account and words the "sent" message.
 import { createAdminClient } from "@/lib/supabase/admin"; // The all-powerful database helper (secret key).
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // An admin sets up a family's account for them, for example during a phone
 // call or for families already with CLG. The family gets a link to choose
@@ -99,7 +100,7 @@ export async function setUpFamily(_prev: FormState, formData: FormData): Promise
     console.error("Admin add child failed:", added.error.code, added.error.message); // notes why in the server log,
     const start = isNew ? `The account for ${email} was made, but` : ""; // mentions the account was made, if it was,
     return { // and explains:
-      error: `${start} we could not add ${child.data.full_name}. ${added.error.code === "22023" ? added.error.message + "." : "Please try again."} Adding the child again will not make a second account.`.trim(), // (the message)
+      error: `${start} we could not add ${child.data.full_name}. ${ownWords(added.error, ["22023"]) ? added.error.message + "." : "Please try again."} Adding the child again will not make a second account.`.trim(), // (the message)
     }; // End of the message.
   } // End of the failure case.
 
@@ -231,7 +232,7 @@ async function offerOwnLogin(
   const offer = await supabase.rpc(rpc, { p_student: student_id, p_email: email }); // Asks the database to record the offer (it checks age, email and rights).
   if (offer.error) { // It failed:
     console.error("Student login offer failed:", offer.error.code, offer.error.message); // notes why in the server log,
-    return { error: offer.error.code === "22023" ? `${offer.error.message}.` : "We could not do that. Please try again." }; // shows the database's plain message, or a general one.
+    return { error: ownWords(offer.error, ["22023"]) ? `${offer.error.message}.` : "We could not do that. Please try again." }; // shows the database's plain message, or a general one.
   } // End of the failure case.
 
   const student = await supabase.from("students").select("full_name").eq("id", student_id).single(); // Reads the student's name.

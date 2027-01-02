@@ -541,14 +541,14 @@ Open **Curriculum** in the side menu.
 2. It arrives as a draft. Open it under **Curricula to check and confirm**, check how many skills it has for each year, then confirm it.
 
 ### Set a student's curriculum
-Under **Set a student's curriculum**, choose the student and the confirmed curriculum they follow. Tutors then choose skills from it for goals.
+Under **Set a student's curriculum**, choose the student and the confirmed curriculum they follow. Tutors then choose skills from it for goals. **Who follows which curriculum**, under the form, lists every student's curricula.
 
 ## Staff, leaving and records
 
 ### Add staff
 1. Open **Staff and accounts** in the side menu.
 2. Under **Add staff**, enter the person's email and role, and send. The link works once, for 7 days, only for that email.
-3. **Invitations not used yet** shows who has not joined. Choose **Cancel** to withdraw an invitation, or add them again for a new link.
+3. **Invitations not used yet** shows who has not joined and the role they were invited as (for admins, with their level, for example Finance admin). Choose **Cancel** to withdraw an invitation, or add them again for a new link.
 
 ### Unlock an account
 If someone is locked out after too many wrong tries, enter their email under **Unlock an account**. They can sign in straight away.

@@ -14,6 +14,8 @@ import { requireViewer } from "@/lib/auth"; // Makes sure someone is signed in.
 import type { FormState } from "@/lib/forms"; // The form reply shape.
 import { REPORTING_LINES } from "@/lib/child-safety"; // The states, for checking the state chosen.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
+import { plural } from "@/lib/plural"; // A count with the right word ("1 session", "2 sessions").
 
 // The state codes the database accepts, for checking the form.
 const STATES = REPORTING_LINES.map((l) => l.state) as [string, ...string[]]; // e.g. SA, VIC, NSW ...
@@ -22,7 +24,7 @@ const STATES = REPORTING_LINES.map((l) => l.state) as [string, ...string[]]; // 
 // wrote for people (refusal codes 42501, 22023 and 54000) are shown as they
 // are; anything else gets a general message with the safe fallback.
 function plainError(error: { code?: string; message: string }, fallback: string): string { // Takes the database error and a general message.
-  return ["42501", "22023", "54000"].includes(error.code ?? "") ? error.message : fallback; // The database's own words, or the fallback.
+  return ownWords(error, ["42501", "22023", "54000"]) ? error.message : fallback; // The database's own words, or the fallback.
 } // End of plainError.
 
 // ---------------------------------------------------------------------------
@@ -164,7 +166,7 @@ export async function endMatch(_prev: FormState, formData: FormData): Promise<Fo
   if (error) return { error: plainError(error, "We could not do that. Please try again.") }; // Failed: plain message.
   revalidatePath("/safety/concerns"); // Refreshes the concerns page.
   const left = Number(data ?? 0); // How many bookings the pair still has.
-  return { message: left > 0 ? `Match ended. They have ${left} upcoming booking(s) with this student, so the student is now at the top of the Matching page as "Urgent: needs a new tutor" (no reason shown).` : "Match ended. The tutor can no longer open this student's records." }; // Confirms, and says where the urgent re-match shows.
+  return { message: left > 0 ? `Match ended. They have ${plural(left, "upcoming booking")} with this student, so the student is now at the top of the Matching page as "Urgent: needs a new tutor" (no reason shown).` : "Match ended. The tutor can no longer open this student's records." }; // Confirms, and says where the urgent re-match shows.
 } // End of endMatch.
 
 // Lifts a quiet step.

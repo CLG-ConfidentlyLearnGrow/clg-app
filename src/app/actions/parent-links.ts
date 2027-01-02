@@ -9,6 +9,7 @@ import { FRONT_DESK, requireAdminLevel } from "@/lib/auth"; // The front-desk ad
 import { makeAccount, sentText } from "@/lib/family-invite"; // Makes a family account and words the "sent" message.
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // CLG links more than one parent or guardian to a student, removes a link,
 // and sorts out double-ups (the same child added twice).
@@ -28,7 +29,7 @@ type Found = { account_id: string; full_name: string; is_parent: boolean; is_stu
 
 // Plain words for the database's own error messages.
 function plain(error: { code?: string; message: string }, fallback: string) {
-  return error.code === "22023" ? `${error.message}.` : fallback; // The database's own message, or the general one.
+  return ownWords(error, ["22023"]) ? `${error.message}.` : fallback; // The database's own message, or the general one.
 } // End of plain.
 
 // Links a parent to a student, making their account first if needed.

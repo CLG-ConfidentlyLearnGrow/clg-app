@@ -11,9 +11,10 @@ import { checkDates } from "@/lib/check-dates"; // Works out a check's expiry da
 import { CHECK_KINDS } from "@/lib/checks"; // The list of check types.
 import { MAX_DOCUMENT_BYTES, documentType } from "@/lib/documents"; // The biggest file allowed, and a reader for the file's real type.
 import { ADDRESS_NOT_FOUND, findMapPoint } from "@/lib/geocode"; // Finds an address's map point, and the message when it cannot.
-import { YEAR_LEVELS, mathsProblem } from "@/lib/students"; // Year levels, and the maths subject-name rule.
+import { YEAR_LEVELS, listedSubjectName, mathsProblem } from "@/lib/students"; // Year levels, the app's own subject names, and the maths subject-name rule.
 import type { FormState } from "@/lib/forms"; // The type for a form's result.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 async function requireTutor() { // Makes sure the person is a tutor.
   const viewer = await requireViewer(); // The signed-in person.
@@ -194,12 +195,12 @@ export async function submitMyCheck(_prev: FormState, formData: FormData): Promi
   if (error) { // If it didn't work:
     // Don't leave an unattached copy behind.
     await supabase.storage.from("check-documents").remove([path]); // removes the uploaded copy,
-    return { error: error.code === "23514" ? `${error.message}.` : "Could not save your check. Please try again." }; // and says why (the database's own words for a date rule).
+    return { error: ownWords(error, ["23514"]) ? `${error.message}.` : "Could not save your check. Please try again." }; // and says why (the database's own words for a date rule).
   } // End of the error part.
 
   revalidatePath("/dashboard", "layout"); // Refreshes the dashboards,
   revalidatePath("/admin"); // and the admin page.
-  return { message: "Saved. CLG will check your copy against the official record." }; // Says it's saved and will be checked.
+  return { message: "Sent. CLG will check your copy against the official record. Until then it shows as \"Sent, waiting for CLG\" in Where you stand." }; // Says it was sent, will be checked, and where to see that it is waiting.
 } // End of submitMyCheck.
 
 const teachingSchema = z // The shape of the subject form:
@@ -223,7 +224,8 @@ export async function addTeaching(_prev: FormState, formData: FormData): Promise
   if (!parsed.success) return { error: parsed.error.issues[0].message }; // Not right: says why.
 
   const supabase = await createClient(); // Connects to the database.
-  const { error } = await supabase.from("tutor_teaching").insert({ tutor_id: viewer.id, ...parsed.data }); // Saves the subject for this tutor.
+  const subject = listedSubjectName(parsed.data.subject); // Uses the app's own name for the subject when it is on the list, so matching finds the tutor.
+  const { error } = await supabase.from("tutor_teaching").insert({ tutor_id: viewer.id, ...parsed.data, subject }); // Saves the subject for this tutor.
   if (error) { // If it didn't work:
     return { // gives back:
       error: // a message:
@@ -233,7 +235,7 @@ export async function addTeaching(_prev: FormState, formData: FormData): Promise
     }; // (end of the message)
   } // End of the error part.
   revalidatePath("/dashboard", "layout"); // Refreshes the dashboards.
-  return { message: `${parsed.data.subject} added.` }; // Says it's added.
+  return { message: `${subject} added.` }; // Says it is added (with the name it was saved as).
 } // End of addTeaching.
 
 export async function removeTeaching(formData: FormData) { // Removes a subject the tutor teaches.

@@ -122,3 +122,26 @@ Why: separation of duties for money (the people who keep bookings right are
 not the people who issue credit or cancel invoices), and Essential Eight
 "restrict administrative privileges". Legal: Privacy Act APP 11 (access by
 need), and ATO record keeping is unchanged (invoices are never deleted).
+
+## Finance can do staff pay (2 Jan 2027)
+
+Found in testing (test FI4): a Finance admin's Pay rates list showed only
+their own line, so Finance could not set anyone's pay. The pay page read
+three things that only the owner and Operations could see. Now, as narrowly
+as the pay job needs:
+
+- Finance sees who is a tutor or an admin (tutor and admin role rows only,
+  never family or student roles).
+- Finance gets staff emails, for matching staff to Xero Payroll, through
+  `billing_staff_emails()`, which gives only tutor and admin emails (no phone
+  numbers, no family details).
+- The "pay rate not entered" list is worked out by a function that gives
+  only the tutor, the day and what is missing, so Finance still cannot read
+  sessions (they hold children's details).
+
+Migration `20270102500100_finance_sees_staff_for_pay.sql`. Tests:
+`supabase/tests/finance_staff_pay_access.test.sql`.
+
+Why: Finance's job is tutor pay, and the least access that does that job.
+Legal: Privacy Act APP 11 (access by need) and APP 6 (use for the purpose
+collected); children's data stays closed to Finance.

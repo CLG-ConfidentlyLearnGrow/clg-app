@@ -17,6 +17,7 @@ import { WeekGrid } from "@/components/week-grid"; // The seven-day grid of sess
 import { requireViewer, type Role } from "@/lib/auth"; // The signed-in person, and the role type.
 import { currentTime, lengthLabel, placeLabel } from "@/lib/scheduling"; // The time now, length wording, place wording.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { requireFamilyAgreement } from "@/lib/consent"; // Sends a family to agree to the terms first if they have not.
 import { // The calendar helpers:
   clockIn, // a time of day on a given clock,
   dateIn, // a date on a given clock,
@@ -55,6 +56,7 @@ export default async function FamilyCalendarPage({ searchParams }: PageProps<"/d
   const params = await searchParams; // The address's settings.
   const asked = (typeof params.as === "string" ? params.as : "") as Role; // The dashboard in the address, if any.
   const role: Role = mine.includes(asked) ? asked : mine[0]; // That dashboard if they have it, otherwise their first family one.
+  if (role === "parent" || role === "student") await requireFamilyAgreement(viewer); // A family dashboard needs the terms agreed first, as on Home (test finding, 2 Jan 2027).
 
   const supabase = await createClient(); // Connects to the database.
   // The students this dashboard is for: a parent's children, or the student themself.

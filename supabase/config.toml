@@ -38,7 +38,7 @@ subject = "Confirm your CLG account"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.invite]
-subject = "You're invited to join CLG"
+subject = "Your CLG Tutoring account is ready"
 content_path = "./supabase/templates/invite.html"
 
 [auth.email.template.recovery]

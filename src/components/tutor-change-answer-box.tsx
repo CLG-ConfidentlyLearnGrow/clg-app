@@ -15,6 +15,7 @@ import { FreeTimePicker } from "@/components/free-time-picker"; // Picks up to t
 import { Card, Field } from "@/components/ui"; // The card and the text box.
 import { sessionWhen, shortDate } from "@/lib/scheduling"; // A session's time and short dates in words.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { plural } from "@/lib/plural"; // A count with the right word ("1 session", "2 sessions").
 
 // One change to answer, as the database gives it.
 type ToAnswer = { id: string; answer_as: "tutor" | "family"; student_name: string; subject: string; from_tutor_name: string | null; to_tutor_name: string | null; from_date: string; sessions: number; old_time: string; new_time: string }; // who answers as what, the student, subject, tutors, date, count and times.
@@ -44,7 +45,7 @@ export async function TutorChangeAnswerBox() { // The boxes themselves.
               {r.answer_as === "tutor" ? `Take over ${r.student_name}'s ${r.subject} sessions` : `${r.student_name}'s ${r.subject} sessions with ${r.to_tutor_name ?? "a new tutor"}`}{/* for a tutor, taking over; for a family, the new tutor */}
             </p>{/* End of the heading. */}
             <p className="mt-1">{/* the details: */}
-              From {shortDate(r.from_date)}, {r.sessions} session(s) booked.{r.answer_as === "family" && r.from_tutor_name ? ` Currently with ${r.from_tutor_name}.` : ""}{/* the date, how many, and (for families) the current tutor, */}
+              From {shortDate(r.from_date)}, {plural(r.sessions, "session")} booked.{r.answer_as === "family" && r.from_tutor_name ? ` Currently with ${r.from_tutor_name}.` : ""}{/* the date, how many, and (for families) the current tutor, */}
               {r.new_time ? ` New time: ${r.new_time}${r.old_time ? ` (was ${r.old_time})` : ""}.` : r.old_time ? ` Same time: ${r.old_time}.` : " Same days and times."}{/* and the new or same time. */}
             </p>{/* End of the details. */}
             <div className="mt-3 grid gap-4 sm:grid-cols-2">{/* the two answers side by side: */}
@@ -55,7 +56,7 @@ export async function TutorChangeAnswerBox() { // The boxes themselves.
               <ActionForm action={answerTutorChange} submitLabel="Decline">{/* a no: */}
                 <input type="hidden" name="id" value={r.id} />{/* (which change) */}
                 <input type="hidden" name="answer" value="no" />{/* (no) */}
-                <Field label="Why does not it suit?" name="note" required minLength={2} maxLength={500} placeholder="e.g. Thursdays do not work for us" />{/* the reason box. */}
+                <Field label="Why does it not suit?" name="note" required minLength={2} maxLength={500} placeholder="e.g. Thursdays do not work for us" />{/* the reason box. */}
               </ActionForm>{/* End of the no. */}
             </div>{/* End of the answers. */}
           </li> // End of the box.

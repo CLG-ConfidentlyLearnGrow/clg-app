@@ -130,6 +130,14 @@ function normSubject(s: string) {
     .trim(); // and trims again.
 } // End of normSubject.
 
+// The app's own name for a subject typed another way (for example
+// "Essential Mathematics" gives "Mathematics: Essential"), so tutors and
+// families use the same names; a subject not on the list is kept as typed.
+export function listedSubjectName(typed: string): string {
+  const tidy = normSubject(typed); // The typed name, tidied.
+  return SUBJECT_SUGGESTIONS.find((s) => normSubject(s) === tidy) ?? typed.trim(); // The list's name when it is the same subject, otherwise what was typed.
+} // End of listedSubjectName.
+
 // True if a requested subject matches a curriculum's subject.
 export function subjectFits(requested: string, curriculum: string) {
   const req = normSubject(requested); // The tidied request.

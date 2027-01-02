@@ -119,7 +119,7 @@ select tests.fails(format($$select public.answer_makeup_times(%L, 1)$$, :'offer_
 reset role; -- Goes back to the all-powerful test user (access rules off).
 select tests.claims('00000000-0000-0000-0000-000000000013', 'aal2'); -- Signs in as tutor T3 with two-step sign-in.
 set role authenticated; -- Acts as a signed-in user, so the access rules apply.
-select tests.fails_with(format($$select public.answer_makeup_times(%L, 0)$$, :'offer_tue'), 'why neither', '"neither" with no reason'); -- Checks: "neither" needs a reason.
+select tests.fails_with(format($$select public.answer_makeup_times(%L, 0)$$, :'offer_tue'), 'Please say why', '"neither" with no reason'); -- Checks: "neither" needs a reason (the wording fits one time or several, 2 Jan 2027).
 select public.answer_makeup_times(:'offer_tue', 0, 'Teaching all day Thursday and Saturday'); -- The tutor says neither works, and why.
 reset role; -- Goes back to the all-powerful test user (access rules off).
 select tests.eq((select count(*) from public.session_makeup_offers where id = :'offer_tue' and status = 'declined' and answer_note like 'Teaching%'), 1, 'offer marked neither'); -- Checks: the offer shows neither works, with the reason.

@@ -1,6 +1,7 @@
 // Summary: shared labels and date formats for the privacy pages: the kinds of
 // privacy request people can make, their statuses, and who to tell about a
 // data breach in each region. See docs/features/privacy-laws-baseline.md.
+import { tightTime } from "@/lib/adelaide-day"; // Writes times as "3:01am" (no space), like the rest of the app.
 
 // The kinds of privacy request, each with its label and a hint shown under it.
 export const PRIVACY_REQUEST_KINDS = [
@@ -44,14 +45,14 @@ export function plainDate(iso: string): string {
   return d.toLocaleDateString("en-AU", { timeZone: "Australia/Adelaide", weekday: "short", day: "numeric", month: "short", year: "numeric" });
 } // End of plainDate.
 
-// A date and time as "Mon 3 Nov, 4:30 pm", Adelaide time.
+// A date and time as "Mon 3 Nov, 4:30pm", Adelaide time.
 export function plainDateTime(iso: string): string {
-  return new Date(iso).toLocaleString("en-AU", { // Writes it the Australian way:
+  return tightTime(new Date(iso).toLocaleString("en-AU", { // Writes it the Australian way (then as "4:30pm"):
     timeZone: "Australia/Adelaide", // in Adelaide's time zone,
     weekday: "short", // with a short day name ("Mon"),
     day: "numeric", // the day number,
     month: "short", // a short month name ("Nov"),
     hour: "numeric", // the hour,
     minute: "2-digit", // and two-digit minutes.
-  }); // End of the format settings.
+  })); // End of the format settings.
 } // End of plainDateTime.

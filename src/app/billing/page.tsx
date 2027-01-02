@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server"; // Connects to the databas
 import { CancelPlanChangeForm, ChoosePlanForm } from "./plan-form"; // The forms for choosing a plan and cancelling a booked change.
 import { AcceptTermsForm } from "./terms-form"; // The form for agreeing to the payment terms.
 import { BuyAddOnForm, CancelAddOnForm, type ShopItem } from "./shop-form"; // The add-ons shop forms (Carla, 4 Dec 2026), and the shape of an add-on on offer.
+import { requireFamilyAgreement } from "@/lib/consent"; // Sends a family to agree to the terms first if they have not.
 
 // A family's billing account as the database gives it.
 type Account = {
@@ -176,6 +177,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
   // Billing is a tab on the parent menu (or the student menu for an adult
   // learner), so it shows inside that dashboard. Anyone else gets a plain page.
   const role = viewer.roles.includes("parent") ? "parent" : viewer.roles.includes("student") ? "student" : null; // The dashboard to show it in, if any.
+  if (role) await requireFamilyAgreement(viewer); // A family needs the terms agreed first, as on Home (test finding, 2 Jan 2027).
   const frame = (children: ReactNode) => // Puts the page's contents in a frame:
     role ? ( // for a parent or student:
       <DashboardFrame role={role} roles={viewer.roles} current="billing">{/* the dashboard tabs and menu, with Billing open: */}
@@ -375,7 +377,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
                           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm">{/* a row: */}
                             <span>{/* the words: */}
                               <strong>{i.number}</strong> · due {plainDate(i.due_on)} · {pending ? "Payment on its way" : STATUS_LABELS[i.status]}{/* number, due date and status, */}
-                              {i.amended_at ? ` · updated ${plainDate(i.amended_at.slice(0, 10))} after an hourly rate change` : ""}{/* and when it was updated, if it was. */}
+                              {i.amended_at ? ` · updated ${plainDate(i.amended_at)} after an hourly rate change` : ""}{/* and when it was updated, if it was. */}
                             </span>{/* End of the words. */}
                             {open.includes(i) && (owed.get(i.id) ?? 0) > 0 && ( // If unpaid and they owe something:
                               <form action={payInvoiceNow}>{/* a form that pays it: */}

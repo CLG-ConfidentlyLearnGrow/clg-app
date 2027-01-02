@@ -13,11 +13,12 @@ import { requireViewer } from "@/lib/auth"; // Makes sure someone is signed in.
 import type { FormState } from "@/lib/forms"; // The form reply shape.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { newestOwnRequest, readWantedTimes, saveWantedTimes, wantedTimesText } from "@/lib/wanted-times"; // Reads, writes in words, and saves the times a family picked from the tutor's free times.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // Turns a database refusal into a plain message: the database's own words
 // when it wrote them for people, otherwise the general message given.
 function plainError(error: { code?: string; message: string }, fallback: string): string { // Takes the error and a general message.
-  return ["42501", "22023", "23514"].includes(error.code ?? "") ? error.message : fallback; // Its words, or the general message.
+  return ownWords(error, ["42501", "22023", "23514"]) ? error.message : fallback; // Its words, or the general message.
 } // End of plainError.
 
 // Refreshes the pages that show tutor changes.

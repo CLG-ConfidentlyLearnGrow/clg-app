@@ -8,6 +8,7 @@ import { z } from "zod"; // The form-checking library.
 import { requireAdminLevel } from "@/lib/auth"; // Makes sure the person is an admin at the right level.
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // An admin writes a short overview of a university or TAFE unit, so the
 // tutor can read about it before the first session. Blank clears it.
@@ -31,7 +32,7 @@ export async function setCourseOverview(_prev: FormState, formData: FormData): P
   }); // End of the save.
   if (error) { // The save failed:
     console.error("Set course overview failed:", error.code, error.message); // notes why in the server log,
-    return { error: error.code === "22023" ? `${error.message}.` : "We could not save the overview. Please try again." }; // shows the database's own plain message if it gave one, otherwise a general one.
+    return { error: ownWords(error, ["22023"]) ? `${error.message}.` : "We could not save the overview. Please try again." }; // shows the database's own plain message if it gave one, otherwise a general one.
   } // End of the failure case.
   revalidatePath("/admin"); // Refreshes the admin pages so they show the change.
   return { message: parsed.data.overview ? "Overview saved. The tutor will see it." : "Overview cleared." }; // Confirms it saved (or cleared).

@@ -49,6 +49,17 @@ const smallButton = "rounded-full border border-zinc-300 px-3 py-1 text-xs font-
 // Shows the Flagged words page.
 export default async function FlagsPage() { // The page itself.
   const viewer = await requireViewer(); // Makes sure someone is signed in, and gets who they are.
+  const isStaff = viewer.roles.includes("admin") || viewer.roles.includes("tutor"); // Only staff could ever be let in (test finding, 2 Jan 2027: families were told to set up two-step sign-in).
+  if (!isStaff) { // A family or student:
+    return ( // Shows:
+      <Page title="Flagged words">{/* a page */}
+        <Card>{/* with a card: */}
+          <p className="text-sm">Only the Child Safety Officer, the deputy and the owner can open this page.</p>{/* who can, */}
+          <p className="mt-2 text-sm"><Link href="/safety" className="text-teal-800 underline underline-offset-4">Back to Child safety</Link></p>{/* and a link back. */}
+        </Card>{/* End of the card. */}
+      </Page> // End of the page.
+    ); // End of what's shown.
+  } // End of the check.
   if (viewer.aal !== "aal2") { // Without two-step sign-in the database shows nothing, so explain why:
     return ( // Shows:
       <Page title="Flagged words">{/* a page */}

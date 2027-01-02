@@ -26,6 +26,7 @@ import { // Brings in:
   sendInvoiceToXero, // send an invoice,
   xeroConnection, // and read the stored connection.
 } from "./xero"; // End of the Xero helpers.
+import { adelaideDay } from "@/lib/adelaide-day"; // Turns a database time into the day it was in Adelaide.
 
 // The daily billing run and the handling of Stripe's messages. Uses the
 // server's own database access, so it is only ever called from the server
@@ -506,7 +507,7 @@ async function syncPaymentsToXero(summary: Summary) {
   }[]) { // End of the payment shape.
     if (!p.invoice?.xero_invoice_id) continue; // Invoice not in Xero yet: waits.
     try { // Sending could fail.
-      const xeroPayment = await recordXeroPayment(p.invoice.xero_invoice_id, p.amount_cents, p.updated_at.slice(0, 10), p.provider_ref); // Records the payment in Xero.
+      const xeroPayment = await recordXeroPayment(p.invoice.xero_invoice_id, p.amount_cents, adelaideDay(p.updated_at), p.provider_ref); // Records the payment in Xero.
       await db.from("billing_payments").update({ xero_payment_id: xeroPayment }).eq("id", p.id); // Saves Xero's id on the payment so it isn't sent again.
     } catch (e) { // Something went wrong:
       summary.problems.push(`Payment ${p.provider_ref} to Xero: ${(e as Error).message}`); // notes which payment and why.

@@ -10,7 +10,7 @@ import { z } from "zod"; // The form-checking library.
 import { requireViewer } from "@/lib/auth"; // Makes sure someone is signed in, and says who they are.
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
 import { ADDRESS_NOT_FOUND, findMapPoint } from "@/lib/geocode"; // Finds an address's map point, and the message when it cannot.
-import { clockTime, localClock } from "@/lib/scheduling"; // A time of day in words, and a moment's Adelaide clock time.
+import { clockTime, localClock, shortDate } from "@/lib/scheduling"; // A time of day in words, a moment's Adelaide clock time, and dates in words.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { runTeamsSyncQuietly } from "@/lib/teams/sync"; // Updates Teams meeting links, without stopping on errors.
 import { newestOwnRequest, readWantedTimes, saveWantedTimes, wantedTimesText } from "@/lib/wanted-times"; // Reads, writes in words, and saves the times a family picked from the tutor's free times.
@@ -1025,6 +1025,13 @@ export async function saveBookingLength(_prev: FormState, formData: FormData): P
   if (error) { // It failed:
     return { error: error.code === "23514" ? "The last date must be from today and within a year." : plainError(error, "Could not save this.") }; // explains the date rule, or a plain message.
   } // End of the failure case.
+  const later = await supabase // Looks for weekly bookings that already run past the new date (test finding, 2 Jan 2027):
+    .from("bookings") // from the bookings,
+    .select("id", { count: "exact", head: true }) // counting only,
+    .eq("student_id", v.data.student_id) // for this child,
+    .eq("status", "confirmed") // confirmed,
+    .gt("last_date", v.data.book_until); // with sessions after the new date.
+  if ((later.count ?? 0) > 0) return done(`Saved. Sessions already booked after ${shortDate(v.data.book_until)} stay booked. To stop them, cancel them under Sessions.`); // Says the booked sessions stay, and how to stop them.
   return done("Saved. You can change this at any time."); // Refreshes, updates Teams, and confirms it.
 } // End of saveBookingLength.
 

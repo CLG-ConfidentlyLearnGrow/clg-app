@@ -16,6 +16,7 @@ import { requireViewer } from "@/lib/auth"; // Makes sure someone is signed in.
 import { CONTACT_ROLE_LABELS, REPORTED_LABELS, STATUS_LABELS, lineFor, telHref } from "@/lib/child-safety"; // Labels, the state's reporting line and the phone link maker.
 import { plainDate, plainDateTime } from "@/lib/privacy"; // Dates (and dates with times) in words.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { plural } from "@/lib/plural"; // A count with the right word ("1 session", "2 sessions").
 
 // A concern, as the database gives it.
 type Concern = { // Its fields:
@@ -57,6 +58,17 @@ type Reader = { concern_id: string; account_id: string; reason: string }; // the
 // Shows the concerns sent to this person.
 export default async function ConcernsPage() { // The page itself.
   const viewer = await requireViewer(); // Makes sure someone is signed in, and gets who they are.
+  const isStaff = viewer.roles.includes("admin") || viewer.roles.includes("tutor"); // Only staff are ever sent concerns (test finding, 2 Jan 2027: families were told to set up two-step sign-in).
+  if (!isStaff) { // A family or student:
+    return ( // Shows:
+      <Page title="Concerns sent to you">{/* a page */}
+        <Card>{/* with a card: */}
+          <p className="text-sm">Only the Child Safety Officer, the deputy and staff a concern is shared with can open this page. To raise a concern, go to Child safety.</p>{/* who can, and where to raise one, */}
+          <p className="mt-2 text-sm"><Link href="/safety" className="text-teal-800 underline underline-offset-4">Back to Child safety</Link></p>{/* and a link back. */}
+        </Card>{/* End of the card. */}
+      </Page> // End of the page.
+    ); // End of what's shown.
+  } // End of the check.
   if (viewer.aal !== "aal2") { // Without two-step sign-in the database shows nothing, so explain why:
     return ( // Shows:
       <Page title="Concerns sent to you">{/* a page */}
@@ -174,7 +186,7 @@ export default async function ConcernsPage() { // The page itself.
                     <p className="font-medium">Match with {c.child_name} ended. They cannot be matched again while this is in place.</p>{/* says so, */}
                     {(rematchFor.get(c.id) ?? []).filter((r) => r.tutor_id === t.tutor_id).map((r) => ( // any urgent re-match flag for this tutor:
                       <p key={r.tutor_id} className="text-zinc-700">{/* a line: */}
-                        {r.sorted_at ? `New tutor sorted: ${r.sorted_note ?? "done"}.` : `Urgent on the Matching page: ${r.paid_sessions} paid session(s) of ${r.upcoming_sessions} booked need a new tutor.`}{/* sorted, or still urgent with the counts. */}
+                        {r.sorted_at ? `New tutor sorted: ${r.sorted_note ?? "done"}.` : `Urgent on the Matching page: ${plural(r.paid_sessions, "paid session")} of ${r.upcoming_sessions} booked need a new tutor.`}{/* sorted, or still urgent with the counts. */}
                       </p> // End of the line.
                     ))}{/* End of the flags. */}
                     <input type="hidden" name="hold" value={t.end_match_id} />{/* (which step) */}
@@ -184,7 +196,7 @@ export default async function ConcernsPage() { // The page itself.
                   <ActionForm action={endMatch} submitLabel={`End match with ${c.child_name}`}>{/* a form to take the step: */}
                     <p className="text-zinc-700">{/* what it does: */}
                       {t.matched_now ? `Ends ${t.full_name}'s match with ${c.child_name} today, so they can no longer open ${c.child_name}'s records.` : `${t.full_name} is not matched with ${c.child_name} now. This stops them being matched in future.`}
-                      {t.upcoming_bookings > 0 ? ` They have ${t.upcoming_bookings} upcoming booking(s) together. ${c.child_name} will go to the top of the Matching page as "Urgent: needs a new tutor", with paid sessions counted and no reason shown.` : ""}{/* and what happens to booked sessions. */}
+                      {t.upcoming_bookings > 0 ? ` They have ${plural(t.upcoming_bookings, "upcoming booking")} together. ${c.child_name} will go to the top of the Matching page as "Urgent: needs a new tutor", with paid sessions counted and no reason shown.` : ""}{/* and what happens to booked sessions. */}
                     </p>{/* End of the explanation. */}
                     <input type="hidden" name="id" value={c.id} />{/* (which concern) */}
                     <input type="hidden" name="tutor" value={t.tutor_id} />{/* (which tutor) */}

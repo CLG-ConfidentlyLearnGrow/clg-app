@@ -13,6 +13,7 @@ import { MAX_DOCUMENT_BYTES, documentType } from "@/lib/documents"; // The bigge
 import { ATTENDANCE, EVIDENCE_KINDS, SKILL_LEVELS } from "@/lib/progress"; // Attendance choices, kinds of evidence and skill levels.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { readPlan, savePlan, storeSessionFile } from "@/lib/session-plans-server"; // Reads and saves the plan for the next session, and stores session files.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // The database decides who may do each of these (the student's tutor,
 // an admin, or the family); these actions only check the form is complete.
@@ -48,7 +49,7 @@ export async function addGoal(_prev: FormState, formData: FormData): Promise<For
     .select("id") // and gets back its id,
     .single(); // (just the one row).
   if (goal.error) { // It failed:
-    return { error: goal.error.code === "23514" ? goal.error.message : "Could not save the goal." }; // shows the database's plain rule message, or a general one.
+    return { error: ownWords(goal.error, ["23514"]) ? goal.error.message : "Could not save the goal." }; // shows the database's plain rule message, or a general one.
   } // End of the failure case.
 
   const linked = await supabase // Links the skills to the goal:
@@ -148,7 +149,7 @@ export async function saveSessionNote(_prev: FormState, formData: FormData): Pro
   }); // End of the request.
   if (error) { // It failed:
     // The database explains rule breaks in plain words.
-    const plain = ["23514", "22023", "42501"].includes(error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ownWords(error, ["23514", "22023", "42501"]); // true for the database's own plain refusals,
     return { error: plain ? error.message : "Could not save the note. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
 
@@ -315,7 +316,7 @@ export async function addRoadmapTarget(_prev: FormState, formData: FormData): Pr
     }) // (end of the values)
     .select("id") // and gets back its id,
     .single(); // (just the one row).
-  if (error) return { error: error.code === "23514" ? error.message : "Could not save it. Please try again." }; // Failed: the database's plain rule message, or a general one.
+  if (error) return { error: ownWords(error, ["23514"]) ? error.message : "Could not save it. Please try again." }; // Failed: the database's plain rule message, or a general one.
 
   // Assessments get a study plan straight away; it can be edited after.
   const planned = v.kind === "assessment" && formData.get("plan") === "on"; // True if it's an assessment and "plan" was ticked.
@@ -378,7 +379,7 @@ export async function addRoadmapStep(_prev: FormState, formData: FormData): Prom
     title: v.title, // the step's words,
     due_on: v.due_on || null, // the due date (or none).
   }); // End of the save.
-  if (error) return { error: error.code === "23514" ? error.message : "Could not add the step. Please try again." }; // Failed: the database's plain rule message, or a general one.
+  if (error) return { error: ownWords(error, ["23514"]) ? error.message : "Could not add the step. Please try again." }; // Failed: the database's plain rule message, or a general one.
   revalidatePath(progressPath(v.student_id)); // Refreshes the student's progress page,
   revalidatePath("/dashboard/student"); // and the student's dashboard.
   return { message: "Step added." }; // Confirms it.
@@ -460,7 +461,7 @@ export async function saveTermReview(_prev: FormState, formData: FormData): Prom
     p_submit: submit, // and whether to send it.
   }); // End of the request.
   if (error) { // It failed:
-    const plain = ["23514", "22023"].includes(error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ownWords(error, ["23514", "22023"]); // true for the database's own plain refusals,
     return { error: plain ? error.message : "Could not save the review. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   revalidatePath(progressPath(v.student_id)); // Refreshes the student's progress page,
@@ -483,7 +484,7 @@ export async function checkTermReview(_prev: FormState, formData: FormData): Pro
     p_reason: v.reason ?? "", // the reason (or blank).
   }); // End of the request.
   if (error) { // It failed:
-    const plain = ["23514", "22023", "42501"].includes(error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ownWords(error, ["23514", "22023", "42501"]); // true for the database's own plain refusals,
     return { error: plain ? error.message : "Could not save that. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   revalidatePath("/admin"); // Refreshes the admin pages.
@@ -504,7 +505,7 @@ export async function replyTermReview(_prev: FormState, formData: FormData): Pro
     p_reply: v.reply ?? "", // the reply (or blank),
     p_wants_call: formData.get("wants_call") === "on", // and whether they'd like a call.
   }); // End of the request.
-  if (error) return { error: error.code === "23514" ? error.message : "Could not send it. Please try again." }; // Failed: the database's plain rule message, or a general one.
+  if (error) return { error: ownWords(error, ["23514"]) ? error.message : "Could not send it. Please try again." }; // Failed: the database's plain rule message, or a general one.
   revalidatePath(progressPath(v.student_id)); // Refreshes the student's progress page.
   return { message: "Thanks! CLG and the tutor will see this." }; // Thanks them.
 } // End of replyTermReview.
@@ -528,7 +529,7 @@ export async function answerTermReviewOffer(_prev: FormState, formData: FormData
     p_no_charge: free, // and whether CLG gives it at no charge.
   }); // End of the request.
   if (error) { // It failed:
-    const plain = ["22023", "42501"].includes(error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ownWords(error, ["22023", "42501"]); // true for the database's own plain refusals,
     return { error: plain ? error.message : "Could not save your answer. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   revalidatePath(progressPath(v.student_id)); // Refreshes the student's progress page,
@@ -610,7 +611,7 @@ export async function addEvidence(_prev: FormState, formData: FormData): Promise
   if (error) { // It failed:
     // Don't leave an unattached copy behind.
     await supabase.storage.from("learning-evidence").remove([path]); // removes the stored file,
-    return { error: error.code === "23514" ? `${error.message}.` : "Could not save it. Please try again." }; // and shows the database's plain rule message, or a general one.
+    return { error: ownWords(error, ["23514"]) ? `${error.message}.` : "Could not save it. Please try again." }; // and shows the database's plain rule message, or a general one.
   } // End of the failure case.
 
   revalidatePath(progressPath(v.student_id)); // Refreshes the student's progress page.
@@ -644,7 +645,7 @@ export async function reviewEvidence(_prev: FormState, formData: FormData): Prom
     p_comment: parsed.data.comment ?? "", // the comment (or blank),
     p_skills: skills, // the skills.
   }); // End of the request.
-  if (error) return { error: error.code === "23514" ? `${error.message}.` : "Could not save it. Please try again." }; // Failed: the database's plain rule message, or a general one.
+  if (error) return { error: ownWords(error, ["23514"]) ? `${error.message}.` : "Could not save it. Please try again." }; // Failed: the database's plain rule message, or a general one.
   revalidatePath(progressPath(parsed.data.student_id)); // Refreshes the student's progress page.
   return { message: "Saved." }; // Confirms it.
 } // End of reviewEvidence.
@@ -685,7 +686,7 @@ export async function addSeniorSubject(_prev: FormState, formData: FormData): Pr
     status: v.status, // the status,
     grade: v.status === "finished" ? v.grade : null, // the grade, only when finished.
   }); // End of the save.
-  if (error) return { error: error.code === "23514" ? `${error.message}.` : "Could not save it. Please try again." }; // Failed: the database's plain rule message, or a general one.
+  if (error) return { error: ownWords(error, ["23514"]) ? `${error.message}.` : "Could not save it. Please try again." }; // Failed: the database's plain rule message, or a general one.
   revalidatePath(progressPath(v.student_id)); // Refreshes the student's progress page.
   return { message: "Subject added." }; // Confirms it.
 } // End of addSeniorSubject.
@@ -710,7 +711,7 @@ export async function updateSeniorSubject(_prev: FormState, formData: FormData):
     .from("senior_subjects") // in the senior subjects table,
     .update({ status: v.status, grade: v.status === "finished" ? v.grade : null }) // the status, and the grade only when finished,
     .eq("id", v.id); // for this subject.
-  if (error) return { error: error.code === "23514" ? `${error.message}.` : "Could not save it. Please try again." }; // Failed: the database's plain rule message, or a general one.
+  if (error) return { error: ownWords(error, ["23514"]) ? `${error.message}.` : "Could not save it. Please try again." }; // Failed: the database's plain rule message, or a general one.
   revalidatePath(progressPath(v.student_id)); // Refreshes the student's progress page.
   return { message: "Saved." }; // Confirms it.
 } // End of updateSeniorSubject.

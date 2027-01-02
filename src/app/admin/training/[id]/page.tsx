@@ -9,6 +9,7 @@ import { plainDate } from "@/lib/billing/money"; // Dates in words.
 import { requireAdmin } from "@/lib/auth"; // Makes sure the person is a full admin.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { AssignForm, LessonFileForm, LessonForm, ModuleForm, QuestionForm, QuestionImageForm, SmallAction, type LessonRow, type ModuleRow, type QuestionRow } from "../forms"; // The admin forms and their shapes.
+import { plural } from "@/lib/plural"; // A count with the right word ("1 session", "2 sessions").
 
 // Shows the module editing page.
 export default async function AdminTrainingModulePage({ params }: PageProps<"/admin/training/[id]">) { // Reads the address's id.
@@ -44,7 +45,7 @@ export default async function AdminTrainingModulePage({ params }: PageProps<"/ad
   return ( // Shows:
     <DashboardFrame role="admin" roles={viewer.roles} current="training-admin">{/* the dashboard tabs and menu, with Training setup open: */}
       <p className="flex flex-wrap items-center gap-4"><BackButton href="/admin/training">Back to all modules</BackButton><TextLink href={`/training/${m.id}?as=admin`}>Preview as staff</TextLink></p>{/* a button back to the module list, and a link to a preview, */}
-      <Card title="Module details" description={`Version ${m.version}. ${done.count ?? 0} completion(s) so far.`}>{/* the details card: */}
+      <Card title="Module details" description={`Version ${m.version}. ${plural(done.count ?? 0, "completion")} so far.`}>{/* the details card: */}
         <ModuleForm m={m} suggested={(suggested.data as number | null) ?? null} />{/* the details form (showing the worked-out time). */}
       </Card>{/* End of the details card. */}
 

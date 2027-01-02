@@ -34,6 +34,19 @@ select tests.eq((select count(*) from public.session_notices where account_id = 
   and booking_id = :'till' and kind = 'renewal_due' and title = 'Book again?'), 1, 'parent gets a Book again notice'); -- (one notice).
 select private.queue_renewals(); -- Runs it again (should not repeat).
 select tests.eq((select count(*) from public.term_renewals where booking_id = :'till'), 1, 'asked only once'); -- Checks: asked only once.
+-- A one-off extra session (first and last dates the same) is never asked
+-- "Book again?" (test finding, 2 Jan 2027).
+insert into public.bookings (student_id, tutor_id, family_id, subject, weekday, start_time, minutes, delivery, -- Adds a confirmed one-off booking:
+                             first_date, last_date, status, confirmed_at) -- (with its dates and status)
+select :'sam', '00000000-0000-0000-0000-000000000013', :'sam_family', 'General Maths', -- (for Sam with tutor T3, General Maths)
+       extract(isodow from current_date + 5)::smallint, '05:45', 60, 'online', -- that day's weekday, 5:45am (a time no other test uses), online,
+       current_date + 5, current_date + 5, 'confirmed', now() -- one date only, confirmed now,
+-- and keeps its id as oneoff.
+returning id as oneoff \gset
+select private.queue_renewals(); -- Runs the daily question.
+select tests.eq((select count(*) from public.term_renewals where booking_id = :'oneoff'), 0, 'a one-off session is not asked Book again'); -- Checks: no question for it.
+delete from public.sessions where booking_id = :'oneoff'; -- Removes its session again, so later tests are not affected,
+delete from public.bookings where id = :'oneoff'; -- and the one-off booking.
 -- Keeps the question's id as renewal.
 select id as renewal from public.term_renewals where booking_id = :'till' \gset
 

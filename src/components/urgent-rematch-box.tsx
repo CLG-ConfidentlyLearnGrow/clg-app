@@ -11,6 +11,7 @@ import { ActionForm } from "@/components/action-form"; // The form that sends to
 import { Field } from "@/components/ui"; // The text box.
 import { shortDate } from "@/lib/scheduling"; // Short dates in words.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { plural } from "@/lib/plural"; // A count with the right word ("1 session", "2 sessions").
 
 // One urgent flag, as the database gives it.
 type Urgent = { id: string; student_id: string; student_name: string; tutor_name: string | null; subjects: string; upcoming_sessions: number; paid_sessions: number; first_session: string | null; upcoming_bookings: number }; // the child, current tutor, subjects, counts and first date.
@@ -33,7 +34,7 @@ export async function UrgentRematchBox() { // The box itself.
           <li key={r.id} className="rounded-xl border border-red-200 bg-white p-4 text-sm text-zinc-900">{/* a white box: */}
             <p className="font-semibold">{r.student_name}{r.subjects ? `: ${r.subjects}` : ""}</p>{/* the child and subjects, */}
             <p className="mt-1">{/* the counts: */}
-              {r.paid_sessions} paid session(s) of {r.upcoming_sessions} booked{r.first_session ? `, first on ${shortDate(r.first_session)}` : ""}{r.upcoming_bookings ? `; ${r.upcoming_bookings} weekly booking(s) to move` : ""}. Currently booked with {r.tutor_name ?? "a former tutor"}.{/* paid, booked, first date, bookings and the current tutor. */}
+              {plural(r.paid_sessions, "paid session")} of {r.upcoming_sessions} booked{r.first_session ? `, first on ${shortDate(r.first_session)}` : ""}{r.upcoming_bookings ? `; ${plural(r.upcoming_bookings, "weekly booking")} to move` : ""}. Currently booked with {r.tutor_name ?? "a former tutor"}.{/* paid, booked, first date, bookings and the current tutor. */}
             </p>{/* End of the counts. */}
             <p className="mt-2"><Link href={`/schedule/change-tutor?student=${r.student_id}`} className="font-medium text-red-900 underline underline-offset-4">Move sessions to a new tutor</Link></p>{/* a link to move this child's sessions. */}
             <div className="mt-3 max-w-md">{/* the form: */}

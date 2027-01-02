@@ -10,6 +10,8 @@ import type { FormState } from "@/lib/forms"; // The shape of a form's reply (er
 import { graphConfig } from "@/lib/teams/graph"; // Checks whether the Microsoft settings are in Vercel.
 import { runTeamsSync } from "@/lib/teams/sync"; // The Teams links job.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
+import { plural } from "@/lib/plural"; // A count with the right word ("1 session", "2 sessions").
 
 // Teams links: admin actions. Each re-checks the admin here, and the
 // database checks again.
@@ -19,7 +21,7 @@ const PAGE = "/admin/teams"; // The admin Teams page, refreshed after changes.
 // Turns a database error into a reply: its own plain message, or a general one.
 function plain(error: { code?: string; message: string } | null, fallback: string): FormState {
   if (!error) return {}; // No error: nothing to report.
-  const ours = ["42501", "22023", "P0002"].includes(error.code ?? ""); // True for the database's own plain refusals.
+  const ours = ownWords(error, ["42501", "22023", "P0002"]); // True for the database's own plain refusals.
   return { error: ours ? error.message : fallback }; // Shows that message, or the general one.
 } // End of plain.
 
@@ -60,7 +62,7 @@ export async function runTeamsNow(): Promise<FormState> {
   if (!s.ran && !s.problems.length) { // Nothing ran and no problems:
     return { error: "Nothing ran. Check Teams links are switched on with an organiser email and Object ID, or wait 10 seconds and try again." }; // explains why that might be.
   } // End of that case.
-  const done = `Made ${s.made} link(s), deleted ${s.removed} finished or cancelled meeting(s).`; // What was done.
+  const done = `Made ${plural(s.made, "link")}, deleted ${plural(s.removed, "finished or cancelled meeting")}.`; // What was done.
   return s.problems.length ? { error: `${done} Problems: ${[...new Set(s.problems)].join(" ")}` } : { message: done }; // Shows that with any problems (no repeats), or just what was done.
 } // End of runTeamsNow.
 

@@ -270,7 +270,7 @@ export async function RequestsSection({ // The requests and public holidays sect
                 <li key={r.id} className="space-y-2 py-4 first:pt-0">{/* a row: */}
                   <p className="font-medium">{line(r)}</p>{/* the request's line, */}
                   <p className="text-zinc-600">{/* a grey line: */}
-                    {REQUEST_STATUS[r.status] ?? r.status} · asked {shortDate(r.created_at.slice(0, 10))}{/* its status and when asked, */}
+                    {REQUEST_STATUS[r.status] ?? r.status} · asked {shortDate(r.created_at)}{/* its status and when asked, */}
                     {r.tutor_name && ` · tutor ${r.tutor_name}`}{/* and the tutor (if any). */}
                   </p>{/* End of the line. */}
                   {r.note && <p className="text-zinc-600">Note: {r.note}</p>}{/* the family's note (if any), */}
@@ -358,6 +358,20 @@ export async function BlocksSection({ // The blocks section, given:
         ? b.blocked_by_role === "family" && familyStudentIds.includes(b.student_id) // blocks their family made;
         : true, // in the admin dashboard, all of them.
   ); // End of the blocks.
+  // Blocks an adult learner made themselves say so, not "their family"
+  // (test finding, 2 Jan 2027). Reads who made each family block and each
+  // learner's own login, only when there are family blocks to show.
+  const familyBlockIds = blocks.filter((b) => b.blocked_by_role === "family").map((b) => b.id); // The family blocks shown.
+  const [byRes, learnerRes] = familyBlockIds.length // If there are any:
+    ? await Promise.all([ // reads, at the same time:
+        supabase.from("match_blocks").select("id, blocked_by").in("id", familyBlockIds), // who made each one,
+        supabase.from("students").select("id, account_id").in("id", blocks.map((b) => b.student_id)), // and each learner's own login (if any).
+      ]) // (end of the reads)
+    : [{ data: [] }, { data: [] }]; // Otherwise nothing to read.
+  const learnerLogin = new Map(((learnerRes.data ?? []) as { id: string; account_id: string | null }[]).map((r) => [r.id, r.account_id])); // Each learner's own login.
+  const selfBlocked = new Set(((byRes.data ?? []) as { id: string; blocked_by: string | null }[]) // The blocks the learner made themselves:
+    .filter((r) => { const b = blocks.find((x) => x.id === r.id); return Boolean(b && r.blocked_by && learnerLogin.get(b.student_id) === r.blocked_by); }) // made by the learner's own login,
+    .map((r) => r.id)); // kept by id.
   // Who each person can block: tutors their students they have had; families
   // the tutors their children have had.
   const seen = new Set<string>(); // Tutor-student pairs already added.
@@ -401,11 +415,11 @@ export async function BlocksSection({ // The blocks section, given:
               <li key={b.id} className={`space-y-2 py-4 first:pt-0 ${b.lifted_at ? "text-zinc-400" : ""}`}>{/* a row (greyed if lifted): */}
                 <p>{/* a line: */}
                   <span className="font-medium">{/* in bold: */}
-                    {b.blocked_by_role === "tutor" ? `${b.tutor_name} blocked ${b.student_name}` : `${b.student_name}'s family blocked ${b.tutor_name}`}{/* who blocked whom. */}
+                    {b.blocked_by_role === "tutor" ? `${b.tutor_name} blocked ${b.student_name}` : selfBlocked.has(b.id) ? `${b.student_name} blocked ${b.tutor_name}` : `${b.student_name}'s family blocked ${b.tutor_name}`}{/* who blocked whom (the learner themselves, or their family). */}
                   </span>{/* End of the bold part. */}
                   <span className="text-zinc-600">{/* in grey: */}
                     {" "}{/* a space, */}
-                    · {shortDate(b.created_at.slice(0, 10))}{/* the date, */}
+                    · {shortDate(b.created_at)}{/* the date, */}
                     {b.lifted_at ? " · lifted" : b.followed_up_at ? " · followed up" : isAdmin ? " · to follow up" : ""}{/* and lifted, followed up, or to follow up. */}
                   </span>{/* End of the grey part. */}
                 </p>{/* End of the line. */}

@@ -10,6 +10,7 @@ import { listXeroEarningsRates, listXeroEmployees } from "@/lib/billing/payroll"
 import { xeroConnection } from "@/lib/billing/xero"; // Reads the saved Xero connection.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { AdminTimeForm, AwardRatesForm, DeclineHoursForm, LinkXeroByEmailForm, PayPeriodForm, SendTimesheetsForm, StaffPayForm, WorkOutPayForm, XeroTaskDoneForm, type StaffPay } from "./pay-forms"; // The pay forms, and the pay details type.
+import { plural } from "@/lib/plural"; // A count with the right word ("1 session", "2 sessions").
 
 // A pay line as the database gives it.
 type Line = {
@@ -56,11 +57,13 @@ export async function PaySection({
   periodParam, // the pay period asked for (any day in it),
   isOwner, // whether this person is the owner,
   canEdit = true, // whether they can change pay (yes by default),
+  viewerId, // who is looking,
   today, // and today's date.
 }: { // (their types:)
   periodParam: string | null; // a date or nothing,
   isOwner: boolean; // true or false,
   canEdit?: boolean; // true or false (optional),
+  viewerId: string; // an id,
   today: string; // a date.
 }) { // (end of the settings)
   const supabase = await createClient(); // Connects to the database.
@@ -78,7 +81,7 @@ export async function PaySection({
     supabase.from("billing_pay_lines").select("*").gte("work_date", start).lte("work_date", end).order("work_date"), // the pay lines in this period, by day,
     supabase.from("billing_pay_problems").select("*").gte("work_date", start).lte("work_date", end), // sessions waiting on a pay rate,
     supabase.from("billing_settings").select("pay_period_days, pay_period_anchor").maybeSingle(), // the pay period settings,
-    supabase.from("account_private").select("account_id, email"), // everyone's email,
+    supabase.rpc("billing_staff_emails"), // each tutor's and admin's email (only staff emails, so Finance can match people to Xero without seeing families' details),
     supabase.from("billing_hour_logs").select("id, account_id, work_date, minutes, note, logged_late, work_type, source, work_category, achieved").eq("status", "submitted").order("work_date"), // hours waiting for approval, by day,
     supabase // work outside sessions from the last 8 weeks, to check what was achieved (Carla, 18 Nov 2026):
       .from("billing_hour_logs") // (from the hour logs table)
@@ -142,7 +145,7 @@ export async function PaySection({
   const lineRows = (lines.data ?? []) as Line[]; // The pay lines.
   const byPerson = new Map<string, Line[]>(); // The pay lines grouped by person.
   for (const l of lineRows) byPerson.set(l.staff_name, [...(byPerson.get(l.staff_name) ?? []), l]); // Adds each line to its person's group.
-  const emailOf = new Map((emails.data ?? []).map((e) => [e.account_id, e.email.toLowerCase()])); // Each person's email in lower case, by id.
+  const emailOf = new Map(((emails.data ?? []) as { account_id: string; email: string }[]).map((e) => [e.account_id, e.email.toLowerCase()])); // Each person's email in lower case, by id.
 
   // Xero Payroll lists, when Xero is connected, so admins pick from them.
   let xeroEmployees: { id: string; name: string; email: string }[] | null = null; // Xero employees (none until read).
@@ -186,7 +189,9 @@ export async function PaySection({
                 </p>{/* End of the line. */}
                 {h.achieved && <p className="mb-3 text-zinc-700">Finished or achieved: {h.achieved}</p>}{/* what they say they achieved (Carla, 18 Nov 2026), */}
                 {h.work_category === "no_show_time" && <p className="mb-3 text-xs text-zinc-600">This time is already paid with the session. Approving marks the work checked and adds no pay.</p>}{/* a note that no-show time is not paid again. */}
-                {canEdit ? ( // If this person can change pay:
+                {canEdit && h.account_id === viewerId ? ( // If these are their own hours (test finding, 2 Jan 2027):
+                  <p className="text-zinc-600">These are your own hours, so someone else with pay access approves them.</p> // says someone else approves them.
+                ) : canEdit ? ( // If this person can change pay:
                   <div className="grid gap-4 sm:grid-cols-2">{/* two columns on wider screens: */}
                     <form action={approveHours}>{/* a form that approves it: */}
                       <input type="hidden" name="id" value={h.id} />{/* which log (hidden), */}
@@ -209,7 +214,7 @@ export async function PaySection({
         </p>{/* End of the line. */}
         {underAward.length > 0 && ( // If any lines are under the award:
           <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{/* a red note: */}
-            {underAward.length} line(s) pay under the award minimum for that person&apos;s employment type. Check their
+            {plural(underAward.length, "line")} {underAward.length === 1 ? "pays" : "pay"} under the award minimum for that person&apos;s employment type. Check their
             rate before sending.{/* how many, and to check the rate. */}
           </p> // End of the note.
         )}{/* End of that part. */}
@@ -291,7 +296,7 @@ export async function PaySection({
                     {nameOf.get(t.account_id) ?? "Former staff member"} · {t.kind === "left" ? "Left CLG" : t.kind === "penalty_pay" ? "Penalty rate top-up to pay" : "Pay details changed"}{/* who, and what kind of change, */}
                   </p>{/* End of the first line. */}
                   <p className="mt-1 text-sm text-zinc-700">{t.details}</p>{/* what to change, */}
-                  <p className="mt-1 text-xs text-zinc-500">Changed in the app {t.created_at.slice(0, 10)}</p>{/* when it changed, */}
+                  <p className="mt-1 text-xs text-zinc-500">Changed in the app {plainDate(t.created_at)}</p>{/* when it changed, */}
                   <div className="mt-2"><XeroTaskDoneForm id={t.id} /></div>{/* and the "Done in Xero" button. */}
                 </li> // End of the box.
               ))}{/* End of the loop. */}

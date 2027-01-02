@@ -10,6 +10,7 @@ import { z } from "zod"; // The form-checking library.
 import { MAX_DOCUMENT_BYTES, documentType } from "@/lib/documents"; // The biggest allowed file size, and a check of the file's real type.
 import { MAX_PLAN_MATERIALS } from "@/lib/session-plans"; // The most materials one plan can link.
 import type { createClient } from "@/lib/supabase/server"; // The database connection maker (its type only).
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 type Supabase = Awaited<ReturnType<typeof createClient>>; // The database connection's type.
 
@@ -71,7 +72,7 @@ export async function savePlan(supabase: Supabase, noteId: string, plan: PlanInp
     p_materials: plan.materials, // and the linked materials.
   }); // End of the request.
   if (!error) return null; // Saved: no problem.
-  const plain = ["23514", "22023", "42501", "P0002"].includes(error.code ?? ""); // True for the database's own plain refusals.
+  const plain = ownWords(error, ["23514", "22023", "42501", "P0002"]); // True for the database's own plain refusals.
   return plain ? error.message : "The plan could not be saved. Please try again."; // That message, or a general one.
 } // End of savePlan.
 
@@ -104,5 +105,5 @@ export async function storeSessionFile( // Takes:
   }); // End of the record.
   if (!error) return null; // Saved: no problem.
   await supabase.storage.from("session-files").remove([path]); // Failed: removes the stored copy so nothing is left behind.
-  return error.code === "23514" ? error.message : "The file could not be saved. Please try again."; // The database's plain rule message, or a general one.
+  return ownWords(error, ["23514"]) ? error.message : "The file could not be saved. Please try again."; // The database's plain rule message, or a general one.
 } // End of storeSessionFile.
