@@ -1,4 +1,4 @@
--- Summary: four fixes from testing on 2 Jan 2027.
+-- Summary: six fixes from testing on 2 Jan 2027.
 --   1. The database now works in Adelaide time. It ran on UTC time, so
 --      "today" in the database (current_date, and any time turned into a
 --      date) was still yesterday in Adelaide between midnight and 10:30 am
@@ -23,6 +23,17 @@
 --   4. Reports counted a new learner who has not chosen a subject yet (for
 --      example a new adult learner) as "Did not go ahead". They now count as
 --      still waiting until they choose a subject.
+--   5. A make-up session on a public holiday (or in school holidays) was
+--      announced as booked but never made: the rule that skips holiday weeks
+--      of a weekly booking also silently dropped the agreed make-up. Now that
+--      rule only skips the weekly sessions; a make-up at a time the family
+--      picked and the tutor confirmed is kept (agreed, as the family terms
+--      allow). A make-up at a library that is closed that day is refused with
+--      a plain message when the time is offered, and booking now stops with
+--      a message instead of reporting a session that was never made.
+--   6. Saying no to offered times without a reason asked "why neither time
+--      works" even when only one time was offered. It now says "that time"
+--      for one time and "none of the times offered" for more.
 -- Safe to run more than once.
 
 -- ---------------------------------------------------------------------------
@@ -87,4 +98,67 @@ select private.retarget_function( -- changes the report figures function:
   'private.report_figures', -- this function,
   'exists (select 1 from private.matching_rows() r where r.student_id = s.id', -- where it only asked "is matching still finding a tutor",
   'not exists (select 1 from public.student_subjects ss0 where ss0.student_id = s.id) or exists (select 1 from private.matching_rows() r where r.student_id = s.id' -- to also count "no subject chosen yet" as waiting
+); -- (end of the change)
+
+-- ---------------------------------------------------------------------------
+-- 5. Make-up sessions are never silently dropped
+-- ---------------------------------------------------------------------------
+-- The public holiday rule: only the weekly sessions of a booking are skipped
+-- on a holiday; an agreed make-up (it has makeup_for set) is kept, and a
+-- make-up at a closed library is refused with the plain message.
+select private.retarget_function( -- changes the public holiday rule:
+  'private.skip_public_holiday_session', -- this function,
+  'if new.booking_id is not null then -- part of a weekly booking:', -- where any session of a booking at a closed library was skipped,
+  'if new.booking_id is not null and new.makeup_for is null then -- part of a weekly booking (an agreed make-up gets the plain message below instead):' -- to skip only the weekly ones
+) where pg_catalog.pg_get_functiondef('private.skip_public_holiday_session'::regproc) not like '%new.booking_id is not null and new.makeup_for is null%' -- (only if not changed already, so a second run changes nothing)
+; -- (end of the change)
+select private.retarget_function( -- changes the public holiday rule again:
+  'private.skip_public_holiday_session', -- this function,
+  'if new.booking_id is null -- if the session is not part of a booking,', -- where only sessions outside a booking were kept on a holiday,
+  'if new.booking_id is null or new.makeup_for is not null -- if the session is not part of a booking, or is a make-up everyone agreed,' -- to keep agreed make-ups too
+) where pg_catalog.pg_get_functiondef('private.skip_public_holiday_session'::regproc) not like '%new.booking_id is null or new.makeup_for is not null%' -- (only if not changed already, so a second run changes nothing)
+; -- (end of the change)
+-- The school holiday rule: the same, only weekly sessions are skipped.
+select private.retarget_function( -- changes the school holiday rule:
+  'private.skip_holiday_session', -- this function,
+  'if new.booking_id is null', -- where only sessions outside a booking were kept in the holidays,
+  'if new.booking_id is null or new.makeup_for is not null' -- to keep agreed make-ups too
+) where pg_catalog.pg_get_functiondef('private.skip_holiday_session'::regproc) not like '%new.makeup_for is not null%' -- (only if not changed already, so a second run changes nothing)
+; -- (end of the change)
+-- Booking a make-up stops with a plain message if no session was made, so
+-- nobody is told "booked" for a session that does not exist.
+select private.retarget_function( -- changes the make-up booking:
+  'private.book_makeup', -- this function,
+  ') returning id into v_new; -- keeps its id', -- right after the session is added,
+  ') returning id into v_new; -- keeps its id
+  if v_new is null then -- no session was made (a rule refused it):
+    raise exception ''That make-up time could not be booked. Please offer another time.'' using errcode = ''23514''; -- stops with a plain message, so nothing says it was booked
+  end if; -- (end of that check)' -- (the check added)
+) where pg_catalog.pg_get_functiondef('private.book_makeup'::regproc) not like '%if v_new is null then%' -- (only if not changed already, so a second run changes nothing)
+; -- (end of the change)
+-- Offering a make-up time: a library closed that day is refused straight away.
+select private.retarget_function( -- changes the make-up time checks:
+  'private.makeup_time_problem', -- this function,
+  '  return null; -- all fine', -- at the end of its checks,
+  '  if p_session.delivery = ''library'' and p_session.library_id is not null and private.library_closed_on(p_session.library_id, v_local::date) then -- the library is closed that day:
+    return ''The library is closed on '' || trim(to_char(v_local, ''Dy FMDD Mon'')) || ''. Please choose another day, or online.''; -- plain message
+  end if; -- (end of that check)
+  return null; -- all fine' -- (the check added before "all fine")
+) where pg_catalog.pg_get_functiondef('private.makeup_time_problem'::regproc) not like '%The library is closed on%' -- (only if not changed already, so a second run changes nothing)
+; -- (end of the change)
+
+-- ---------------------------------------------------------------------------
+-- 6. "Neither time" only when there is more than one time
+-- ---------------------------------------------------------------------------
+-- Answering make-up times (up to three offered). (A second run finds the old words gone and changes nothing.)
+select private.retarget_function( -- changes the make-up answer:
+  'public.answer_makeup_times', -- this function,
+  'raise exception ''Please say why neither time works'' using', -- where the reason request always said "neither time",
+  'raise exception ''%'', case when v_o.option_2 is null then ''Please say why that time does not work.'' else ''Please say why none of the times offered works.'' end using' -- to fit one time or several
+); -- (end of the change)
+-- Answering a session move (one or two times offered).
+select private.retarget_function( -- changes the move answer:
+  'public.answer_session_move', -- this function,
+  'raise exception ''Please say why neither time works.'' using', -- where the reason request always said "neither time",
+  'raise exception ''%'', case when v_o.option_2 is null then ''Please say why that time does not work.'' else ''Please say why neither time works.'' end using' -- to fit one time or two
 ); -- (end of the change)

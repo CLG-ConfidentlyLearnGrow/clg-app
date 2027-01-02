@@ -1,8 +1,10 @@
--- Summary: tests the three fixes in
+-- Summary: tests the five fixes in
 -- 20270102600100_adelaide_time_and_billing_plan_reads.sql (testing, 2 Jan 2027):
 -- the database works in Adelaide time, so "today" is Adelaide's date, and
 -- admins can read when a family's billing plan was chosen, and subjects
--- written in different ways still match tutors.
+-- written in different ways still match tutors, reports count a learner
+-- with no subject as waiting, and an agreed make-up on a holiday is kept.
+-- (Named to run after the scheduling tests, whose people and bookings it uses.)
 -- Reuses access_rules.test.sql people: owner (...a0) and operations admin
 -- (...b0, made Finance here), and parent P2 (...02). Everything is rolled back.
 
@@ -60,6 +62,31 @@ select tests.eq(private.tutor_teaches('00000000-0000-0000-0000-000000000011', 'M
 -- ---------------------------------------------------------------------------
 select tests.eq((pg_get_functiondef('private.report_figures'::regproc) like '%not exists (select 1 from public.student_subjects ss0 where ss0.student_id = s.id) or exists%')::int, 1, 'reports count a learner with no subject as waiting'); -- the change is in place
 select tests.eq((private.report_figures((now() - interval '40 days')::date, now()::date) is not null)::int, 1, 'the report figures still run'); -- no error
+
+-- ---------------------------------------------------------------------------
+-- 5. Make-up sessions on holidays are kept, not silently dropped
+-- ---------------------------------------------------------------------------
+select tests.claims(null); -- acts as the database itself while setting up
+select id as sam from public.students where full_name = 'Sam Three' \gset
+-- (keeps Sam's student id as sam; Sam lives in South Australia)
+select id as bk from public.bookings limit 1 \gset
+-- (keeps any booking's id as bk, to stand in for Sam's weekly booking)
+update public.bookings set skip_public_holidays = true where id = :'bk'; -- the booking skips public holidays (rolled back at the end)
+select (current_date + 30) as hol \gset
+-- (a day a month from now, kept as hol, made a public holiday for this test)
+insert into public.public_holidays (state, holiday_on, name) values ('SA', :'hol', 'Test holiday') on conflict (state, holiday_on) do nothing; -- a South Australian public holiday that day
+insert into public.sessions (student_id, tutor_id, subject, level_kind, delivery, starts_at, ends_at) values -- a session a few days before, to be made up (outside the booking, so no holiday rule can drop it):
+  (:'sam', '00000000-0000-0000-0000-000000000013', 'Makeup Test Maths', 'school', 'online', ((:'hol'::date - 2) + time '10:00') at time zone 'Australia/Adelaide', ((:'hol'::date - 2) + time '11:00') at time zone 'Australia/Adelaide') -- online, 10 to 11 am (it stands in for the cancelled one)
+  returning id as gone \gset
+-- (keeps the cancelled session's id as gone)
+insert into public.sessions (student_id, tutor_id, booking_id, subject, level_kind, delivery, starts_at, ends_at) values -- the booking's own weekly session on the holiday:
+  (:'sam', '00000000-0000-0000-0000-000000000013', :'bk', 'Weekly Test Maths', 'school', 'online', (:'hol'::date + time '10:00') at time zone 'Australia/Adelaide', (:'hol'::date + time '11:00') at time zone 'Australia/Adelaide'); -- 10 to 11 am on the holiday
+select tests.eq((select count(*) from public.sessions where subject = 'Weekly Test Maths'), 0, 'a weekly session on a skipped holiday is still left out'); -- unchanged rule
+insert into public.sessions (student_id, tutor_id, booking_id, subject, level_kind, delivery, starts_at, ends_at, makeup_for) values -- the agreed make-up on the holiday:
+  (:'sam', '00000000-0000-0000-0000-000000000013', :'bk', 'Makeup Test Maths', 'school', 'online', (:'hol'::date + time '12:00') at time zone 'Australia/Adelaide', (:'hol'::date + time '13:00') at time zone 'Australia/Adelaide', :'gone'); -- noon to 1 pm on the holiday, making up the cancelled one
+select tests.eq((select count(*) from public.sessions where makeup_for = :'gone'), 1, 'an agreed make-up on a public holiday is kept'); -- the finding: it used to vanish
+select tests.eq((select count(*) from pg_proc where proname = 'book_makeup' and (length(prosrc) - length(replace(prosrc, 'if v_new is null then', ''))) = length('if v_new is null then')), 1, 'booking a make-up checks the session was made (once, even after two runs)'); -- no silent "booked"
+select tests.eq((select count(*) from pg_proc where proname = 'makeup_time_problem' and (length(prosrc) - length(replace(prosrc, 'The library is closed on', ''))) = length('The library is closed on')), 1, 'offering a make-up checks the library is open (once, even after two runs)'); -- closed libraries refused when offered
 
 -- Undoes everything above.
 rollback;

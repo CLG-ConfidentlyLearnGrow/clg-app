@@ -685,7 +685,8 @@ export function CancelForm({ // Its settings:
 // For admins: who asked for the cancel (decides credits and pay).
 function WhoAsked() {
   return ( // Shows:
-    <Select label="Who asked?" name="on_behalf" defaultValue="family">{/* a drop-down for who asked: */}
+    <Select label="Who asked?" name="on_behalf" defaultValue="" required>{/* a drop-down for who asked (the admin must choose, as it decides credits and pay): */}
+      <option value="" disabled>Choose…</option>{/* a "Choose…" prompt that cannot be picked, */}
       <option value="family">The family</option>{/* the family, */}
       <option value="tutor">The tutor</option>{/* the tutor, */}
       <option value="admin">CLG</option>{/* or CLG. */}
