@@ -135,7 +135,7 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
     supabase.from("admin_profiles").select("level").eq("account_id", viewer.id).maybeSingle(), // this admin's own level,
     supabase // the families:
       .from("families") // from families,
-      .select("id, name, students(id, full_name, parent_student_links(parent_id, parent:parent_profiles(account:accounts(full_name))))") // with their students and parents,
+      .select("id, name") // with their names (students and parents are read below, so Finance sees them too),
       .order("name"), // by name.
     supabase // the billing accounts:
       .from("billing_accounts") // from billing_accounts,
@@ -172,7 +172,21 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
   // invoices, credit and split payments are for the owner and Finance admins.
   const canChangeMoney = PAY.includes(viewer.level) || isOwner; // Whether they can change invoices, credit and splits.
   const canOverride = settings.data?.override_by === "admin" || isOwner; // Whether they can lift a pause (set in billing settings; the owner always can).
-  const familyRows = (families.data ?? []) as unknown as Family[]; // The families.
+  // Each family's students and their parents, through a database helper that
+  // Finance may use too (Finance cannot read student records directly, so the
+  // Students line and the Bill payer list were empty and Save plan cleared
+  // the bill payer; test finding, 2 Jan 2027).
+  const peopleRes = await supabase.rpc("billing_family_people"); // Reads every family's students and parents.
+  type Person = { family_id: string; student_id: string; student_name: string; parent_id: string | null; parent_name: string | null }; // One student and one of their parents (or none).
+  const studentsOf = new Map<string, Family["students"]>(); // Each family's students, by family id.
+  for (const r of (peopleRes.data ?? []) as Person[]) { // For each row:
+    const list = studentsOf.get(r.family_id) ?? []; // the family's students so far,
+    let st = list.find((x) => x.id === r.student_id); // this student, if already added,
+    if (!st) { st = { id: r.student_id, full_name: r.student_name, parent_student_links: [] }; list.push(st); } // otherwise adds them,
+    if (r.parent_id) st.parent_student_links.push({ parent_id: r.parent_id, parent: { account: { full_name: r.parent_name ?? "Parent" } } }); // adds the parent (if any),
+    studentsOf.set(r.family_id, list); // and keeps the list.
+  } // End of the rows.
+  const familyRows: Family[] = ((families.data ?? []) as { id: string; name: string }[]).map((f) => ({ ...f, students: studentsOf.get(f.id) ?? [] })); // The families, each with their students and parents.
   const accountOf = new Map(((accounts.data ?? []) as Account[]).map((a) => [a.family_id, a])); // Each family's billing account, by family.
   const balance = new Map<string, number>(); // Each family's credit total.
   for (const c of credits.data ?? []) { // For each credit:

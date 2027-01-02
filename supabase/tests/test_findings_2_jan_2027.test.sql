@@ -1,5 +1,6 @@
--- Summary: tests the five fixes in
--- 20270102600100_adelaide_time_and_billing_plan_reads.sql (testing, 2 Jan 2027):
+-- Summary: tests the fixes in
+-- 20270102600100_adelaide_time_and_billing_plan_reads.sql (testing, 2 Jan 2027),
+-- section by section. Among them:
 -- the database works in Adelaide time, so "today" is Adelaide's date, and
 -- admins can read when a family's billing plan was chosen, and subjects
 -- written in different ways still match tutors, reports count a learner
@@ -12,6 +13,10 @@
 \set QUIET on
 -- Starts a transaction so nothing here is kept.
 begin;
+-- billing.test.sql re-runs the first billing file, which puts back the
+-- original invoice builder; this puts back the live one first, so the
+-- changes below are checked against what the live app really runs.
+\ir ../migrations/20261125300100_plan_fees_rate_changes_payment_reminders.sql
 -- Runs the database change again (checks it can run twice).
 \ir ../migrations/20270102600100_adelaide_time_and_billing_plan_reads.sql
 
@@ -105,6 +110,84 @@ select tests.eq((select count(*) from pg_proc where proname = 'block_match' and 
 -- 11. Adult learners do not need a school
 -- ---------------------------------------------------------------------------
 select tests.eq((select count(*) from pg_proc where proname = 'add_me_as_learner' and prosrc like '%is distinct from ''Adult learner''%'), 1, 'an adult learner can add their own profile without a school'); -- the change is in place
+
+-- ---------------------------------------------------------------------------
+-- 12. No DELETE or UPDATE without WHERE (Supabase refuses them from the app)
+-- ---------------------------------------------------------------------------
+select tests.eq((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace, regexp_matches(p.prosrc, '((?:delete from|update)\s+[a-z_.]+\s*(?:set\s+[^;]*)?;)', 'gi') m where n.nspname in ('public', 'private') and m[1] !~* '\mwhere\M'), 0, 'every DELETE and UPDATE in CLG functions has a WHERE, so Supabase runs them'); -- checks every function, so a new one cannot bring the problem back
+
+-- ---------------------------------------------------------------------------
+-- 13. Billing admins see each family's students and parents; nobody else does
+-- ---------------------------------------------------------------------------
+select tests.claims(null); -- acts as the database itself while setting up
+update public.admin_profiles set level = 'finance' where account_id = '00000000-0000-0000-0000-0000000000b0'; -- makes admin ...b0 a Finance admin (rolled back at the end)
+select count(*) as links from public.parent_student_links l join public.students s on s.id = l.student_id where s.family_id is not null \gset
+-- (keeps how many parent links there are, as links, read as the database itself)
+select tests.claims('00000000-0000-0000-0000-0000000000b0', 'aal2'); -- signs in as that Finance admin
+set role authenticated; -- with the access rules on
+select tests.eq((select (count(*) > 0)::int from public.billing_family_people()), 1, 'Finance sees each family''s students and parents for billing'); -- the finding: Finance saw none
+select tests.eq((select count(*) from public.billing_family_people() where parent_id is not null), :links, 'Finance sees every parent who can be a bill payer'); -- the Bill payer list is complete
+reset role; -- back to the test user
+select tests.claims('00000000-0000-0000-0000-0000000000a0', 'aal2'); -- signs in as the owner admin
+set role authenticated; -- with the access rules on
+select tests.eq((select (count(*) > 0)::int from public.billing_family_people()), 1, 'the owner sees each family''s students for billing'); -- the owner gets rows
+reset role; -- back to the test user
+select tests.claims('00000000-0000-0000-0000-000000000003', 'aal2'); -- signs in as a parent
+set role authenticated; -- with the access rules on
+select tests.eq((select count(*) from public.billing_family_people()), 0, 'a parent gets nothing from the billing people list'); -- families get nothing
+reset role; -- back to the test user
+select tests.claims('00000000-0000-0000-0000-000000000013', 'aal2'); -- signs in as a tutor
+set role authenticated; -- with the access rules on
+select tests.eq((select count(*) from public.billing_family_people()), 0, 'a tutor gets nothing from the billing people list'); -- tutors get nothing
+reset role; -- back to the test user
+select tests.claims(null); -- signs out
+
+-- ---------------------------------------------------------------------------
+-- 14. A late cancellation made before the invoice is built is still billed
+-- ---------------------------------------------------------------------------
+select tests.claims(null); -- acts as the database itself while setting up
+select id as cal, family_id as fam2 from public.students where full_name = 'Cal Two' \gset
+-- (keeps Cal's student id as cal and his family id as fam2)
+insert into public.billing_accounts (family_id, bill_payer_id, plan) values (:'fam2', '00000000-0000-0000-0000-000000000002', 'monthly') -- monthly billing for Cal's family, paid by parent P2,
+on conflict (family_id) do update set bill_payer_id = excluded.bill_payer_id, plan = excluded.plan; -- (or updated if already set up)
+select (private.billing_today() + 200) as lday \gset
+-- (a day about 200 days away, kept as lday, far from every other test's sessions)
+insert into public.sessions (student_id, tutor_id, family_id, subject, level_kind, delivery, starts_at, ends_at) values -- a session cancelled 1 hr before by the family:
+  (:'cal', '00000000-0000-0000-0000-000000000011', :'fam2', 'Late Cancel Maths', 'school', 'online', (:'lday'::date + time '09:00') at time zone 'Australia/Adelaide', (:'lday'::date + time '10:00') at time zone 'Australia/Adelaide') -- 9 to 10 am
+  returning id as late1 \gset
+-- (keeps its id as late1)
+insert into public.sessions (student_id, tutor_id, family_id, subject, level_kind, delivery, starts_at, ends_at) values -- a session cancelled 3 days before by the family:
+  (:'cal', '00000000-0000-0000-0000-000000000011', :'fam2', 'Early Cancel Maths', 'school', 'online', (:'lday'::date + time '11:00') at time zone 'Australia/Adelaide', (:'lday'::date + time '12:00') at time zone 'Australia/Adelaide') -- 11 am to noon
+  returning id as early1 \gset
+-- (keeps its id as early1)
+update public.sessions set status = 'cancelled', cancelled_by_role = 'family', cancel_reason = 'Test', cancelled_at = starts_at - interval '1 hour' where id = :'late1'; -- cancelled 1 hr before (no credit)
+update public.sessions set status = 'cancelled', cancelled_by_role = 'family', cancel_reason = 'Test', cancelled_at = starts_at - interval '3 days' where id = :'early1'; -- cancelled 3 days before (full credit)
+select tests.claims('00000000-0000-0000-0000-0000000000a0', 'aal2'); -- signs in as the owner admin
+set role authenticated; -- with the access rules on
+select public.billing_build_invoice(:'fam2', :'lday', :'lday') as linv \gset
+-- (builds the invoice for that day, kept as linv)
+reset role; -- back to the test user
+select tests.eq((select count(*) from public.billing_invoice_lines where session_id = :'late1' and active), 1, 'a session cancelled under 2 hr before is billed, even when the invoice is built afterwards'); -- the finding: it was left off
+select tests.eq((select count(*) from public.billing_invoice_lines where session_id = :'early1'), 0, 'a session cancelled more than 24 hr before is still left off'); -- full credit: nothing to bill
+
+-- ---------------------------------------------------------------------------
+-- 15. A shared payer must be linked to every child on the invoice
+-- ---------------------------------------------------------------------------
+select tests.claims(null); -- acts as the database itself while setting up
+insert into public.students (family_id, full_name, date_of_birth, state, year_level, school) values (:'fam2', 'Dee Two', current_date - interval '9 years', 'SA', 'Year 4', 'Test School') returning id as dee \gset
+-- (adds Cal's sister Dee, kept as dee)
+insert into public.parent_student_links (parent_id, student_id) values ('00000000-0000-0000-0000-000000000001', :'cal') on conflict do nothing; -- parent P1 is linked to Cal only
+select tests.claims('00000000-0000-0000-0000-0000000000a0', 'aal2'); -- signs in as the owner admin
+set role authenticated; -- with the access rules on
+select tests.fails_with(format($$select public.billing_set_split(%L, '00000000-0000-0000-0000-000000000001', 40)$$, :'fam2'), 'not linked to every child', 'a parent linked to only some of the children cannot share the invoice'); -- the finding: they saw Dee's sessions
+reset role; -- back to the test user
+insert into public.parent_student_links (parent_id, student_id) select '00000000-0000-0000-0000-000000000001', id from public.students where family_id = :'fam2' on conflict do nothing; -- now P1 is linked to every child in the family, Dee included
+select tests.claims('00000000-0000-0000-0000-0000000000a0', 'aal2'); -- signs in as the owner admin again
+set role authenticated; -- with the access rules on
+select public.billing_set_split(:'fam2', '00000000-0000-0000-0000-000000000001', 40); -- sharing now works
+reset role; -- back to the test user
+select tests.eq((select count(*) from public.billing_payers where family_id = :'fam2' and account_id = '00000000-0000-0000-0000-000000000001'), 1, 'a parent linked to every child can share the invoice'); -- allowed
+select tests.claims(null); -- signs out
 
 -- Undoes everything above.
 rollback;

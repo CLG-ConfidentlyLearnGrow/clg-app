@@ -249,3 +249,84 @@ select private.retarget_function( -- changes adding your own student profile:
   'if nullif(trim(p_school), '''') is null then', -- where a school was always needed,
   'if nullif(trim(p_school), '''') is null and p_year_level is distinct from ''Adult learner'' then' -- to leave it out for adult learners
 ); -- (a second run finds the old words gone and changes nothing)
+
+-- ---------------------------------------------------------------------------
+-- 12. Invoices and Student Success Program places work on Supabase again
+-- ---------------------------------------------------------------------------
+-- Supabase refuses a DELETE or UPDATE with no WHERE when the app calls the
+-- database (a safety setting called safeupdate). Building an invoice cleared
+-- its working list with "delete from ... ;", so Run billing, the daily
+-- billing job and Build an invoice by hand all failed with "DELETE requires a
+-- WHERE clause" (test finding, 2 Jan 2027). Saving the Student Success
+-- Program places had the same problem with its one settings row. Both now
+-- say "where true" (every row, as before), which the setting accepts.
+select private.retarget_function( -- changes building an invoice:
+  'public.billing_build_invoice', -- this function,
+  'delete from pg_temp.billing_new_lines;', -- where it cleared its working list (twice),
+  'delete from pg_temp.billing_new_lines where true;' -- to clear it in a way Supabase allows
+); -- (a second run finds the old words gone and changes nothing)
+select private.retarget_function( -- changes saving the program places:
+  'public.ssp_set_places', -- this function,
+  'updated_by = auth.uid(), updated_at = now(); -- saves them', -- where it saved the one settings row,
+  'updated_by = auth.uid(), updated_at = now() where true; -- saves them (on the one settings row)' -- in a way Supabase allows
+); -- (a second run finds the old words gone and changes nothing)
+
+-- ---------------------------------------------------------------------------
+-- 13. Finance sees each family's students and parents on the billing page
+-- ---------------------------------------------------------------------------
+-- Finance admins cannot read student records (only the owner and Operations
+-- can), so Family billing showed "Students: none" and an empty Bill payer
+-- list, and Save plan cleared the bill payer (test finding, 2 Jan 2027).
+-- This helper gives billing admins only what billing needs: each family's
+-- student names and their parents' names, nothing else about the child.
+create or replace function public.billing_family_people() -- each family's students and their parents, for billing:
+returns table (family_id uuid, student_id uuid, student_name text, parent_id uuid, parent_name text) -- family, student, student's name, parent, parent's name
+language sql -- a plain query
+stable -- reads only
+security definer -- reads past the student access rules, with the check below
+set search_path = '' -- uses full names only, for safety
+as $$ -- the query:
+  select s.family_id, s.id, s.full_name, l.parent_id, a.full_name -- the family, student, parent and names,
+  from public.students s -- from the students,
+  left join public.parent_student_links l on l.student_id = s.id -- with each of their parents (if any),
+  left join public.accounts a on a.id = l.parent_id -- and that parent's name,
+  where (select private.is_finance_admin()) -- only for the owner, Operations and Finance admins,
+    and s.family_id is not null; -- for students in a family.
+$$; -- (end of the query)
+revoke all on function public.billing_family_people() from public, anon; -- nobody else may call it,
+grant execute on function public.billing_family_people() to authenticated; -- signed-in people may (the check above decides what they get).
+
+-- ---------------------------------------------------------------------------
+-- 14. Late cancellations are billed even when the invoice is built afterwards
+-- ---------------------------------------------------------------------------
+-- A session cancelled late (under 24 hr, or under 2 hr) before its invoice
+-- was built was left off the invoice, so the family was not charged at all
+-- (test finding, 2 Jan 2027). Such a session now goes on the invoice like
+-- any other, and the usual cancellation credit (50% or none) then follows
+-- on the same billing run. Sessions that get full credit (cancelled more
+-- than 24 hr ahead, or by the tutor or CLG) are still left off.
+select private.retarget_function( -- changes building an invoice:
+  'public.billing_build_invoice', -- this function,
+  'and se.status::text in (''scheduled'', ''completed'', ''no_show'') -- that are booked, done or missed', -- where it picked the sessions,
+  'and (se.status::text in (''scheduled'', ''completed'', ''no_show'') -- that are booked, done or missed,
+         or (se.status::text = ''cancelled'' and private.billing_session_credit_percent(se.id) is distinct from 100)) -- or cancelled without full credit (charged, then credited by the usual rules)' -- to include late cancellations
+); -- (a second run finds the old words gone and changes nothing)
+
+-- ---------------------------------------------------------------------------
+-- 15. A shared payer must be linked to every child on the invoice
+-- ---------------------------------------------------------------------------
+-- A family invoice lists every child's sessions (day, time and subject). A
+-- parent linked to only some of the children could be added as a shared
+-- payer and then saw the other children's sessions (test finding, 2 Jan 2027,
+-- privacy). Sharing the payments is now refused unless the person is linked
+-- to every child in the family (or is the adult learner themselves).
+select private.retarget_function( -- changes sharing the payments:
+  'public.billing_set_split', -- this function,
+  '  if p_share is null or p_share < 1 or p_share > 99 then', -- just before the share check,
+  '  if exists (select 1 from public.students s where s.family_id = p_family and s.account_id is distinct from p_payer -- a child in the family
+               and not exists (select 1 from public.parent_student_links l where l.student_id = s.id and l.parent_id = p_payer)) then -- this person is not linked to:
+    raise exception ''This person is not linked to every child in the family, so they cannot share the invoice. The invoice lists every child''''s sessions.'' using errcode = ''22023''; -- plain message (children''s privacy)
+  end if; -- end of the privacy check
+  if p_share is null or p_share < 1 or p_share > 99 then' -- then the share check as before
+) -- (end of the change)
+where pg_catalog.pg_get_functiondef('public.billing_set_split'::regproc) not like '%not linked to every child%'; -- only once, so a second run changes nothing.
