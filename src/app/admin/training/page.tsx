@@ -33,8 +33,8 @@ export default async function AdminTrainingPage({ searchParams }: PageProps<"/ad
   const params = await searchParams; // The address's settings.
   const section = SECTIONS.find((s) => s.id === params.section)?.id ?? "modules"; // The section asked for (modules by default).
   const supabase = await createClient(); // Connects to the database.
-  const [mods, progress, people, pages, settings, attempts, readiness, tasks, shortRes, setWorkRes] = await Promise.all([ // Reads ten things at once:
-    supabase.from("training_modules").select("id, title, audience, stage, required, holds_matching, minutes, status, position, version, training_questions(count), training_lessons(count)").order("position").order("title"), // the modules (with lesson and question counts),
+  const [mods, progress, people, pages, settings, attempts, readiness, tasks, shortRes, setWorkRes, questionRows] = await Promise.all([ // Reads eleven things at once:
+    supabase.from("training_modules").select("id, title, audience, stage, required, holds_matching, minutes, status, position, version, training_lessons(count)").order("position").order("title"), // the modules (with lesson counts),
     supabase.rpc("training_progress"), // everyone's progress on compulsory modules,
     supabase.rpc("training_people"), // everyone's certification,
     supabase.from("handbook_pages").select("id, title, urgent, audience, status, position, updated_at").order("urgent", { ascending: false }).order("position").order("title"), // the handbook pages,
@@ -43,9 +43,12 @@ export default async function AdminTrainingPage({ searchParams }: PageProps<"/ad
     supabase.rpc("training_job_readiness"), // each tutor's readiness for drafting, term reviews and study plans,
     supabase.from("training_task_submissions").select("id, account_id, module_id, answer, updated_at").eq("status", "submitted").order("updated_at"), // practice tasks waiting to be checked (oldest first),
     supabase.rpc("set_work_shortage"), // tutors with less than 2 hr of set work ready,
-    supabase.from("tutor_set_work").select("id, account_id, title, details, minutes, due_on, set_at").eq("status", "set").order("set_at"), // and open set work (oldest first).
+    supabase.from("tutor_set_work").select("id, account_id, title, details, minutes, due_on, set_at").eq("status", "set").order("set_at"), // open set work (oldest first),
+    supabase.from("training_questions").select("module_id"), // and which module each quiz question is in (counted here: admins may not read the answer columns, so the database refuses a count of whole rows).
   ]); // End of the reads.
-  const modules = (mods.data ?? []) as unknown as { id: string; title: string; audience: Audience; stage: Stage; required: boolean; holds_matching: boolean; minutes: number; status: string; position: number; version: number; training_questions: { count: number }[]; training_lessons: { count: number }[] }[]; // The modules.
+  const modules = (mods.data ?? []) as unknown as { id: string; title: string; audience: Audience; stage: Stage; required: boolean; holds_matching: boolean; minutes: number; status: string; position: number; version: number; training_lessons: { count: number }[] }[]; // The modules.
+  const questionCount = new Map<string, number>(); // How many quiz questions each module has.
+  for (const q of (questionRows.data ?? []) as { module_id: string }[]) questionCount.set(q.module_id, (questionCount.get(q.module_id) ?? 0) + 1); // Adds one for each question.
   const rows = (progress.data ?? []) as ProgressRow[]; // The progress rows.
   const persons = (people.data ?? []) as PersonRow[]; // The people.
   const overdue = rows.filter((r) => r.state === "overdue"); // Overdue rows.
@@ -89,7 +92,7 @@ export default async function AdminTrainingPage({ searchParams }: PageProps<"/ad
                       <td><TextLink href={`/admin/training/${m.id}`}>{m.title}</TextLink><span className="block text-xs text-zinc-500">{STAGE_NAMES[m.stage]}{m.required ? " · Compulsory" : ""}{m.holds_matching ? " · Before new students" : ""}{m.version > 1 ? ` · Version ${m.version}` : ""}</span></td>{/* the name (linking to edit it) and its details, */}
                       <td>{AUDIENCE_NAMES[m.audience]}</td>{/* who it's for, */}
                       <td>{timeText(m.minutes)}</td>{/* its time, */}
-                      <td>{m.training_lessons[0]?.count ?? 0} / {m.training_questions[0]?.count ?? 0}</td>{/* how many lessons and questions, */}
+                      <td>{m.training_lessons[0]?.count ?? 0} / {questionCount.get(m.id) ?? 0}</td>{/* how many lessons and questions, */}
                       <td>{rate === null ? "-" : `${rate}%`}</td>{/* how often the quiz is passed first time (low means a lesson may need rewriting), */}
                       <td className="capitalize">{m.status}</td>{/* and its status. */}
                     </tr> // End of the row.

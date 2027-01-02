@@ -25,7 +25,7 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date."); // The ru
 // Turns a database error into a reply: its own plain message, or a general one.
 function plain(error: { code?: string; message: string } | null, fallback: string): FormState {
   if (!error) return {}; // No error: nothing to report.
-  const ours = ["42501", "22023", "23505", "23514"].includes(error.code ?? ""); // True for the database's own plain refusals.
+  const ours = ["42501", "22023", "23505", "23514"].includes(error.code ?? "") && !/^permission denied for /.test(error.message); // True for the database's own plain refusals.
   return { error: ours ? `${error.message}.` : fallback }; // Shows that message, or the general one.
 } // End of plain.
 

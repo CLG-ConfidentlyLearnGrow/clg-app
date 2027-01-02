@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/server"; // Connects to the databas
 // for people (codes 42501, 22023 and 54000) are shown as they are; anything
 // else gets the general message given.
 function plainError(error: { code?: string; message: string }, fallback: string): string { // Takes the database error and a general message.
-  return ["42501", "22023", "54000"].includes(error.code ?? "") ? error.message : fallback; // The database's own words, or the general message.
+  return ["42501", "22023", "54000"].includes(error.code ?? "") && !/^permission denied for /.test(error.message) ? error.message : fallback; // The database's own words, or the general message.
 } // End of plainError.
 
 // The rules for the feedback form:

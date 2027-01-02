@@ -24,7 +24,7 @@ const nameSchema = z.object({
 
 // Turns a database refusal into a plain message for the person.
 function plainError(error: { code?: string; message: string }, fallback: string): string {
-  const plain = ["42501", "22023"].includes(error.code ?? ""); // True for the database's own plain refusals (wrong person, or a name that isn't right).
+  const plain = ["42501", "22023"].includes(error.code ?? "") && !/^permission denied for /.test(error.message); // True for the database's own plain refusals (wrong person, or a name that isn't right).
   return plain ? `${error.message}.` : fallback; // Shows that message, or a general one.
 } // End of plainError.
 

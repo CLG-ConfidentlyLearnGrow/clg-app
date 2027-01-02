@@ -16,7 +16,7 @@ const uuid = z.uuid(); // The rule for a proper id.
 // Turns a database error into a reply: its own plain message, or a general one.
 function plain(error: { code?: string; message: string } | null, fallback: string): FormState { // Takes the error and a general message.
   if (!error) return {}; // No error: nothing to report.
-  const ours = ["42501", "22023", "23514"].includes(error.code ?? ""); // True for the database's own plain refusals.
+  const ours = ["42501", "22023", "23514"].includes(error.code ?? "") && !/^permission denied for /.test(error.message); // True for the database's own plain refusals.
   return { error: ours ? `${error.message}.` : fallback }; // Shows that message, or the general one.
 } // End of plain.
 

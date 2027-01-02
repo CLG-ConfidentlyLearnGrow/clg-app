@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/server"; // Connects to the databas
 // for people, so they are shown as they are; anything else gets a general
 // message.
 function plain(error: { code?: string; message: string }, fallback: string): FormState { // Takes the error and the general message.
-  const ours = ["42501", "22023"].includes(error.code ?? ""); // True for the shop's own plain refusals.
+  const ours = ["42501", "22023"].includes(error.code ?? "") && !/^permission denied for /.test(error.message); // True for the shop's own plain refusals.
   return { error: ours ? error.message : fallback }; // Shows that message, or the general one.
 } // End of plain.
 

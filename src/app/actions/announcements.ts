@@ -18,7 +18,7 @@ import { createClient } from "@/lib/supabase/server"; // Connects to the databas
 // for people (codes 42501 and 22023) are shown as they are; anything else
 // gets the general message.
 function plainError(error: { code?: string; message: string }): string { // Takes the database error.
-  return ["42501", "22023"].includes(error.code ?? "") ? error.message : "We could not do that. Please try again."; // The database's own words, or the general message.
+  return ["42501", "22023"].includes(error.code ?? "") && !/^permission denied for /.test(error.message) ? error.message : "We could not do that. Please try again."; // The database's own words, or the general message.
 } // End of plainError.
 
 // Refreshes the pages that show announcements.

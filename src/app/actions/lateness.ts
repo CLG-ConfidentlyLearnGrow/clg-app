@@ -21,7 +21,7 @@ export async function reviewLateness(_prev: FormState, formData: FormData): Prom
   if (!parsed.success) return { error: parsed.error.issues[0].message }; // Shows the first rule that failed.
   const supabase = await createClient(); // Connects to the database as the signed-in person.
   const { error } = await supabase.rpc("review_session_lateness", { p_id: parsed.data.id, p_note: parsed.data.note }); // Saves it.
-  if (error) return { error: ["42501", "22023"].includes(error.code ?? "") ? error.message : "We could not save that. Please try again." }; // Failed: the database's own words, or a general message.
+  if (error) return { error: ["42501", "22023"].includes(error.code ?? "") && !/^permission denied for /.test(error.message) ? error.message : "We could not save that. Please try again." }; // Failed: the database's own words, or a general message.
   revalidatePath("/admin/lateness"); // Refreshes the page.
   return { message: "Saved." }; // Confirms.
 } // End of reviewLateness.

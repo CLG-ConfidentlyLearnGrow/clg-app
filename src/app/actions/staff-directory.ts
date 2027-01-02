@@ -35,7 +35,7 @@ export async function setJobTitle(_prev: FormState, formData: FormData): Promise
   const supabase = await createClient(); // Connects to the database as the signed-in person.
   const { error } = await supabase.rpc("set_staff_job_title", { p_account: account_id, p_title: job_title }); // Asks the database to save it.
   if (error) { // It failed:
-    const plain = ["42501", "22023"].includes(error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ["42501", "22023"].includes(error.code ?? "") && !/^permission denied for /.test(error.message); // true for the database's own plain refusals,
     return { error: plain ? `${error.message}.` : "Could not save the job title. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   revalidatePath("/admin/staff"); // Refreshes the staff page.
@@ -67,7 +67,7 @@ export async function addRole(_prev: FormState, formData: FormData): Promise<For
   const supabase = await createClient(); // Connects to the database as the signed-in person.
   const { error } = await supabase.rpc("admin_add_role", { p_account: account_id, p_role: role, p_level: level }); // Asks the database to add the role.
   if (error) { // It failed:
-    const plain = ["42501", "22023", "23505"].includes(error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ["42501", "22023", "23505"].includes(error.code ?? "") && !/^permission denied for /.test(error.message); // true for the database's own plain refusals,
     return { error: plain ? `${error.message}.` : "Could not add the role. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   revalidatePath("/admin/staff"); // Refreshes the staff page.
@@ -105,7 +105,7 @@ export async function removeRole(_prev: FormState, formData: FormData): Promise<
     p_confirm_name: confirm_name, // with the typed name as a check.
   }); // End of the request.
   if (error) { // It failed:
-    const plain = ["42501", "22023", "23514"].includes(error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ["42501", "22023", "23514"].includes(error.code ?? "") && !/^permission denied for /.test(error.message); // true for the database's own plain refusals,
     return { error: plain ? `${error.message}.` : "Could not remove the role. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   revalidatePath("/admin/staff"); // Refreshes the staff page.
@@ -152,7 +152,7 @@ export async function removeFromTeam(_prev: FormState, formData: FormData): Prom
     p_confirm_name: confirm_name, // and the typed name as a check.
   }); // End of the request.
   if (error) { // It failed:
-    const plain = ["42501", "22023", "23514"].includes(error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ["42501", "22023", "23514"].includes(error.code ?? "") && !/^permission denied for /.test(error.message); // true for the database's own plain refusals,
     return { error: plain ? `${error.message}.` : "Could not remove them from the team. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   revalidatePath("/admin/staff"); // Refreshes the staff page.

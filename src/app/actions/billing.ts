@@ -26,7 +26,7 @@ const ADMIN_PAGE = "/admin/billing"; // The billing admin page, refreshed after 
 // Turns a database error into a reply.
 function plain(error: { code?: string; message: string } | null, fallback: string): FormState {
   if (!error) return {}; // No error: nothing to report.
-  const ours = ["42501", "22023", "23505", "23514"].includes(error.code ?? ""); // True for the database's own plain refusals.
+  const ours = ["42501", "22023", "23505", "23514"].includes(error.code ?? "") && !/^permission denied for /.test(error.message); // True for the database's own plain refusals.
   return { error: ours ? `${error.message}.` : fallback }; // Shows that message, or the general one.
 } // End of plain.
 

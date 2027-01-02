@@ -148,7 +148,7 @@ export async function saveSessionNote(_prev: FormState, formData: FormData): Pro
   }); // End of the request.
   if (error) { // It failed:
     // The database explains rule breaks in plain words.
-    const plain = ["23514", "22023", "42501"].includes(error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ["23514", "22023", "42501"].includes(error.code ?? "") && !/^permission denied for /.test(error.message); // true for the database's own plain refusals,
     return { error: plain ? error.message : "Could not save the note. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
 
@@ -483,7 +483,7 @@ export async function checkTermReview(_prev: FormState, formData: FormData): Pro
     p_reason: v.reason ?? "", // the reason (or blank).
   }); // End of the request.
   if (error) { // It failed:
-    const plain = ["23514", "22023", "42501"].includes(error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ["23514", "22023", "42501"].includes(error.code ?? "") && !/^permission denied for /.test(error.message); // true for the database's own plain refusals,
     return { error: plain ? error.message : "Could not save that. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   revalidatePath("/admin"); // Refreshes the admin pages.
@@ -528,7 +528,7 @@ export async function answerTermReviewOffer(_prev: FormState, formData: FormData
     p_no_charge: free, // and whether CLG gives it at no charge.
   }); // End of the request.
   if (error) { // It failed:
-    const plain = ["22023", "42501"].includes(error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ["22023", "42501"].includes(error.code ?? "") && !/^permission denied for /.test(error.message); // true for the database's own plain refusals,
     return { error: plain ? error.message : "Could not save your answer. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   revalidatePath(progressPath(v.student_id)); // Refreshes the student's progress page,

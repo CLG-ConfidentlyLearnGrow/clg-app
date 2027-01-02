@@ -17,7 +17,7 @@ import { createClient } from "@/lib/supabase/server"; // Connects to the databas
 // for people (codes 42501, 22023 and P0002) are shown as they are; anything
 // else gets the general message.
 function plainError(error: { code?: string; message: string }): string { // Takes the database error.
-  return ["42501", "22023", "P0002"].includes(error.code ?? "") ? error.message : "We could not save this. Please try again."; // The database's own words, or the general message.
+  return ["42501", "22023", "P0002"].includes(error.code ?? "") && !/^permission denied for /.test(error.message) ? error.message : "We could not save this. Please try again."; // The database's own words, or the general message.
 } // End of plainError.
 
 // Runs one database request and gives back the form reply.

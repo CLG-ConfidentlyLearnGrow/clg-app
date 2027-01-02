@@ -37,7 +37,7 @@ export async function sendStaffInvite(email: string, role: "tutor" | "admin", le
     return signInLinkReply(email, sent, `${email} already has a CLG account as ${roleNow}, so we have emailed them a fresh link to set a password and sign in.`); // Tells the admin what happened.
   } // End of that case.
   if (existing.error) { // It failed:
-    const plain = ["42501", "22023", "23505"].includes(existing.error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ["42501", "22023", "23505"].includes(existing.error.code ?? "") && !/^permission denied for /.test(existing.error.message); // true for the database's own plain refusals,
     return { error: plain ? `${existing.error.message}.` : "Could not add them. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   if (existing.data === true) { // They already had an account:
@@ -59,7 +59,7 @@ export async function sendStaffInvite(email: string, role: "tutor" | "admin", le
   // A new link replaces any earlier one for the same email.
   const made = await supabase.rpc("create_staff_invite_link", { p_email: email, p_role: role, p_level: level }); // Makes the invite link's secret code.
   if (made.error || typeof made.data !== "string") { // It failed:
-    const plain = ["42501", "22023", "23505"].includes(made.error?.code ?? ""); // true for the database's own plain refusals,
+    const plain = ["42501", "22023", "23505"].includes(made.error?.code ?? "") && !/^permission denied for /.test(made.error?.message ?? ""); // true for the database's own plain refusals,
     if (made.error) console.error("Invite link failed:", made.error.code, made.error.message); // notes the failure in the server log,
     return { error: plain && made.error ? `${made.error.message}.` : "Could not make the invitation. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.

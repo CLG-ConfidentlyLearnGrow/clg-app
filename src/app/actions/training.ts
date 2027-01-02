@@ -21,7 +21,8 @@ const ADMIN_PAGE = "/admin/training"; // The training admin page, refreshed afte
 // Turns a database error into a reply: its own plain message, or a general one.
 function plain(error: { code?: string; message: string } | null, fallback: string): FormState { // Takes the error and a general message.
   if (!error) return {}; // No error: nothing to report.
-  const ours = ["42501", "22023", "23505", "23514"].includes(error.code ?? ""); // True for the database's own plain refusals.
+  const ours = ["42501", "22023", "23505", "23514"].includes(error.code ?? "") // True for the database's own plain refusals,
+    && !/^permission denied for /.test(error.message); // but not the database's built-in "permission denied" wording (same code), which is not written for people.
   return { error: ours ? `${error.message}.` : fallback }; // Shows that message, or the general one.
 } // End of plain.
 
