@@ -35,6 +35,7 @@ select tests.eq((has_column_privilege('authenticated', 'public.training_question
 -- A casual tutor with no lesson today can train once they log tutoring work for today (not training itself).
 insert into public.billing_staff_pay (account_id, employment) values ('00000000-0000-0000-0000-000000000013', 'casual') on conflict (account_id) do update set employment = 'casual'; -- T3 is casual
 delete from public.sessions where tutor_id = '00000000-0000-0000-0000-000000000013' and (starts_at at time zone 'Australia/Adelaide')::date = private.training_today(); -- no lesson today
+delete from public.training_blocks where account_id = '00000000-0000-0000-0000-000000000013'; -- and no training block (a block today would also allow training)
 delete from public.billing_hour_logs where account_id = '00000000-0000-0000-0000-000000000013' and work_date = private.training_today(); -- no work logged today yet
 insert into public.billing_hour_logs (account_id, work_date, minutes, note, work_type, source, work_category) values ('00000000-0000-0000-0000-000000000013', private.training_today(), 30, 'Logged training', 'tutoring', 'staff', 'training'); -- only training logged
 select tests.claims('00000000-0000-0000-0000-000000000013', 'aal2'); -- acting as tutor T3
