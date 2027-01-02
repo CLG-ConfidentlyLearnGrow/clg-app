@@ -181,6 +181,9 @@ select tests.claims('00000000-0000-0000-0000-0000000000a0', 'aal2'); -- signs in
 set role authenticated; -- with the access rules on
 select tests.fails_with(format($$select public.billing_set_split(%L, '00000000-0000-0000-0000-000000000001', 40)$$, :'fam2'), 'not linked to every child', 'a parent linked to only some of the children cannot share the invoice'); -- the finding: they saw Dee's sessions
 reset role; -- back to the test user
+insert into public.billing_payers (family_id, account_id, share_percent) values (:'fam2', '00000000-0000-0000-0000-000000000001', 30) on conflict (family_id, account_id) do nothing; -- a share saved before the rule, for P1 (not linked to Dee)
+\ir ../migrations/20270102600100_adelaide_time_and_billing_plan_reads.sql
+select tests.eq((select count(*) from public.billing_payers where family_id = :'fam2' and account_id = '00000000-0000-0000-0000-000000000001'), 0, 'a share saved before the rule, for someone not linked to every child, is removed'); -- existing shares cleaned up
 insert into public.parent_student_links (parent_id, student_id) select '00000000-0000-0000-0000-000000000001', id from public.students where family_id = :'fam2' on conflict do nothing; -- now P1 is linked to every child in the family, Dee included
 select tests.claims('00000000-0000-0000-0000-0000000000a0', 'aal2'); -- signs in as the owner admin again
 set role authenticated; -- with the access rules on

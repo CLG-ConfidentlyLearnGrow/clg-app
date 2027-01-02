@@ -325,8 +325,56 @@ select private.retarget_function( -- changes sharing the payments:
   '  if p_share is null or p_share < 1 or p_share > 99 then', -- just before the share check,
   '  if exists (select 1 from public.students s where s.family_id = p_family and s.account_id is distinct from p_payer -- a child in the family
                and not exists (select 1 from public.parent_student_links l where l.student_id = s.id and l.parent_id = p_payer)) then -- this person is not linked to:
-    raise exception ''This person is not linked to every child in the family, so they cannot share the invoice. The invoice lists every child''''s sessions.'' using errcode = ''22023''; -- plain message (children''s privacy)
+    raise exception ''This person is not linked to every child in the family, so they cannot share the invoice. The invoice lists every child''''s sessions'' using errcode = ''22023''; -- plain message (children''s privacy)
   end if; -- end of the privacy check
   if p_share is null or p_share < 1 or p_share > 99 then' -- then the share check as before
 ) -- (end of the change)
 where pg_catalog.pg_get_functiondef('public.billing_set_split'::regproc) not like '%not linked to every child%'; -- only once, so a second run changes nothing.
+-- Any share already saved for someone not linked to every child is removed,
+-- so they stop seeing the other children's sessions (the main bill payer
+-- keeps paying the whole invoice).
+delete from public.billing_payers bp -- removes shared payers
+where exists ( -- when the family has a child
+  select 1 from public.students s -- (a student in that family)
+  where s.family_id = bp.family_id and s.account_id is distinct from bp.account_id -- who is not the payer themselves
+    and not exists (select 1 from public.parent_student_links l where l.student_id = s.id and l.parent_id = bp.account_id) -- and is not linked to the payer.
+);
+
+-- ---------------------------------------------------------------------------
+-- 16. Final check: every change above is really in place
+-- ---------------------------------------------------------------------------
+-- The changes above replace exact words in the live functions. If a live
+-- function was written slightly differently (for example with different
+-- line endings), a change could be skipped without any message. This check
+-- stops with a plain message naming what is missing, so it cannot go
+-- unnoticed (test thread suggestion, 2 Jan 2027).
+do $$ -- runs once:
+declare -- working values:
+  v_missing text := ''; -- the list of anything missing
+begin -- start
+  if pg_catalog.pg_get_functiondef('public.billing_build_invoice'::regproc) ~* 'delete from pg_temp\.billing_new_lines\s*;' then -- the invoice builder still clears its list with no WHERE:
+    v_missing := v_missing || ' billing_build_invoice (clearing its working list);'; -- notes it
+  end if; -- end of that check
+  if pg_catalog.pg_get_functiondef('public.billing_build_invoice'::regproc) not like '%billing_session_credit_percent(se.id) is distinct from 100%' then -- late cancellations are still left off:
+    v_missing := v_missing || ' billing_build_invoice (late cancellations);'; -- notes it
+  end if; -- end of that check
+  if pg_catalog.pg_get_functiondef('public.ssp_set_places'::regproc) not like '%where true%' then -- program places still saved with no WHERE:
+    v_missing := v_missing || ' ssp_set_places;'; -- notes it
+  end if; -- end of that check
+  if pg_catalog.pg_get_functiondef('public.billing_set_split'::regproc) not like '%not linked to every child%' then -- shared payers not checked:
+    v_missing := v_missing || ' billing_set_split;'; -- notes it
+  end if; -- end of that check
+  if pg_catalog.pg_get_functiondef('private.notice_on_cancel'::regproc) not like '%clg.own_cancel_notice%' then -- the double tutor-away notice:
+    v_missing := v_missing || ' notice_on_cancel;'; -- notes it
+  end if; -- end of that check
+  if pg_catalog.pg_get_functiondef('private.queue_renewals'::regproc) not like '%b.last_date > b.first_date%' then -- one-off sessions still asked Book again:
+    v_missing := v_missing || ' queue_renewals;'; -- notes it
+  end if; -- end of that check
+  if pg_catalog.pg_get_functiondef('private.book_makeup'::regproc) not like '%if v_new is null then%' then -- holiday make-ups:
+    v_missing := v_missing || ' book_makeup;'; -- notes it
+  end if; -- end of that check
+  if v_missing <> '' then -- anything missing:
+    raise exception 'Some changes in this file did not apply:% Please send this message to Claude.', v_missing; -- stops with a plain message listing them
+  end if; -- end of the check
+end; -- finish
+$$; -- (end of the final check)
