@@ -32,7 +32,7 @@ export async function makeCalendarLink(): Promise<CalendarLinkState> { // No inp
   const supabase = await createClient(); // Connects to the database as the signed-in person.
   const { data, error } = await supabase.rpc("reset_calendar_link"); // Asks the database for a new link (it checks again).
   if (error || typeof data !== "string") { // It didn't work:
-    return { error: (error?.code === "42501" && !/^permission denied for /.test(error.message)) ? error.message : "Could not make a calendar link. Please try again." }; // shows the database's plain refusal, or a general message.
+    return { error: error?.code === "42501" ? error.message : "Could not make a calendar link. Please try again." }; // shows the database's plain refusal, or a general message.
   } // End of the problem check.
   revalidatePath(PAGE); // Refreshes the calendar page (so it shows the new "made on" date).
   return { // Hands back:
@@ -71,7 +71,7 @@ export async function makeFamilyCalendarLink(): Promise<CalendarLinkState> { // 
   const supabase = await createClient(); // Connects to the database as the signed-in person.
   const { data, error } = await supabase.rpc("reset_family_calendar_link"); // Asks the database for a new link (it checks again).
   if (error || typeof data !== "string") { // It didn't work:
-    return { error: (error?.code === "42501" && !/^permission denied for /.test(error.message)) ? error.message : "Could not make a calendar link. Please try again." }; // shows the database's plain refusal, or a general message.
+    return { error: error?.code === "42501" ? error.message : "Could not make a calendar link. Please try again." }; // shows the database's plain refusal, or a general message.
   } // End of the problem check.
   revalidatePath(FAMILY_PAGE); // Refreshes the family calendar page (so it shows the new "made on" date).
   return { // Hands back:

@@ -23,7 +23,7 @@ const CATEGORIES = Object.keys(CATEGORY_LABELS) as [string, ...string[]]; // e.g
 function plainError(error: { code?: string; message: string }, fallback: string): string { // Takes the database error and a general message.
   if (error.code === "23505") return "That word or phrase is already on the list."; // The same phrase twice.
   if (error.code === "23514") return "Please use at least two letters, and only put a * at the end of a word."; // Failed a rule on the phrase.
-  return ["42501", "22023"].includes(error.code ?? "") && !/^permission denied for /.test(error.message) ? error.message : fallback; // The database's own words, or the fallback.
+  return ["42501", "22023"].includes(error.code ?? "") ? error.message : fallback; // The database's own words, or the fallback.
 } // End of plainError.
 
 // ---------------------------------------------------------------------------

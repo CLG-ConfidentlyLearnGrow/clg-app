@@ -71,7 +71,7 @@ export async function savePlan(supabase: Supabase, noteId: string, plan: PlanInp
     p_materials: plan.materials, // and the linked materials.
   }); // End of the request.
   if (!error) return null; // Saved: no problem.
-  const plain = ["23514", "22023", "42501", "P0002"].includes(error.code ?? "") && !/^permission denied for /.test(error.message); // True for the database's own plain refusals.
+  const plain = ["23514", "22023", "42501", "P0002"].includes(error.code ?? ""); // True for the database's own plain refusals.
   return plain ? error.message : "The plan could not be saved. Please try again."; // That message, or a general one.
 } // End of savePlan.
 

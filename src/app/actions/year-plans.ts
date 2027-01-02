@@ -44,7 +44,7 @@ export async function saveYearPlan(_prev: FormState, formData: FormData): Promis
     p_change_note: parsed.data.change_note ?? null, // and what changed.
   }); // End of the request.
   if (error) { // It failed:
-    const plain = ["22023", "42501"].includes(error.code ?? "") && !/^permission denied for /.test(error.message); // true for the database's own plain refusals,
+    const plain = ["22023", "42501"].includes(error.code ?? ""); // true for the database's own plain refusals,
     return { error: plain ? error.message : "The plan could not be saved. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   revalidatePath(`/students/${parsed.data.student_id}/progress`); // Refreshes the student's progress page.

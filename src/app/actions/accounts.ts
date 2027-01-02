@@ -42,7 +42,7 @@ export async function removeRoleOrAccount(_prev: FormState, formData: FormData):
       : await supabase.rpc("admin_remove_role", { p_account: found.account_id, p_role: what, p_confirm_name: confirm_name }); // otherwise removes just that role.
   if (result.error) { // It failed:
     console.error("Remove role or account failed:", result.error.code, result.error.message); // notes why in the server log,
-    const plain = ["22023", "23514", "42501"].includes(result.error.code ?? "") && !/^permission denied for /.test(result.error.message); // true for the database's own plain refusals,
+    const plain = ["22023", "23514", "42501"].includes(result.error.code ?? ""); // true for the database's own plain refusals,
     return { error: plain ? `${result.error.message}.` : "We could not do that. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
 

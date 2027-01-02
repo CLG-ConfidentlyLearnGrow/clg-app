@@ -17,7 +17,7 @@ import { newestOwnRequest, readWantedTimes, saveWantedTimes, wantedTimesText } f
 // Turns a database refusal into a plain message: the database's own words
 // when it wrote them for people, otherwise the general message given.
 function plainError(error: { code?: string; message: string }, fallback: string): string { // Takes the error and a general message.
-  return ["42501", "22023", "23514"].includes(error.code ?? "") && !/^permission denied for /.test(error.message) ? error.message : fallback; // Its words, or the general message.
+  return ["42501", "22023", "23514"].includes(error.code ?? "") ? error.message : fallback; // Its words, or the general message.
 } // End of plainError.
 
 // Refreshes the pages that show tutor changes.

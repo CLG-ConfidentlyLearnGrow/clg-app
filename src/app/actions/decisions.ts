@@ -18,7 +18,7 @@ async function run(name: string, args: Record<string, unknown>, done: string): P
   await requireViewer(); // Makes sure someone is signed in.
   const supabase = await createClient(); // Connects to the database as the signed-in person.
   const { error } = await supabase.rpc(name, args); // Asks the database.
-  if (error) return { error: ["42501", "22023", "P0002"].includes(error.code ?? "") && !/^permission denied for /.test(error.message) ? error.message : "We could not save this. Please try again." }; // Failed: plain message.
+  if (error) return { error: ["42501", "22023", "P0002"].includes(error.code ?? "") ? error.message : "We could not save this. Please try again." }; // Failed: plain message.
   revalidatePath("/decisions"); // Refreshes the page.
   return { message: done }; // Confirms.
 } // End of run.

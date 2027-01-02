@@ -56,5 +56,5 @@ const READABLE_CODES = new Set(["22023", "23514", "42501", "02000", "54000"]); /
 // words when they are written for people, otherwise a general message.
 export function readableError(error: { code?: string; message: string } | null, fallback: string): string | null {
   if (!error) return null; // no error: nothing to show
-  return error.code && READABLE_CODES.has(error.code) && !/^permission denied for /.test(error.message) ? error.message : fallback; // the database's words, or the general message
+  return error.code && READABLE_CODES.has(error.code) ? error.message : fallback; // the database's words, or the general message
 } // End of readableError.

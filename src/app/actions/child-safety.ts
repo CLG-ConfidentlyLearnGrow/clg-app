@@ -22,7 +22,7 @@ const STATES = REPORTING_LINES.map((l) => l.state) as [string, ...string[]]; // 
 // wrote for people (refusal codes 42501, 22023 and 54000) are shown as they
 // are; anything else gets a general message with the safe fallback.
 function plainError(error: { code?: string; message: string }, fallback: string): string { // Takes the database error and a general message.
-  return ["42501", "22023", "54000"].includes(error.code ?? "") && !/^permission denied for /.test(error.message) ? error.message : fallback; // The database's own words, or the fallback.
+  return ["42501", "22023", "54000"].includes(error.code ?? "") ? error.message : fallback; // The database's own words, or the fallback.
 } // End of plainError.
 
 // ---------------------------------------------------------------------------
