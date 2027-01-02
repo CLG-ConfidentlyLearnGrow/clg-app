@@ -9,8 +9,9 @@ import { SUBJECT_SUGGESTIONS, YEAR_LEVELS, YEAR_LEVEL_NAMES, subjectsFor } from 
 
 export type ChosenSubject = { subject: string; level: string | null; course_code?: string | null; course_url?: string | null }; // One chosen subject: name, level (or none), and for university units a code and link.
 
-// University or TAFE students (and adult learners) name their units instead.
-const TERTIARY = new Set(["University or TAFE", "Adult learner"]); // Year levels that name units instead of ticking subjects.
+// University or TAFE students name their units instead. Adult learners who
+// are not studying tick subjects like everyone else (test finding, 2 Jan 2027).
+const TERTIARY = new Set(["University or TAFE"]); // Year levels that name units instead of ticking subjects.
 type Unit = { subject: string; code: string; url: string }; // One university or TAFE unit as typed: name, code and link.
 
 const inputClass = // The look of the text boxes:
@@ -26,10 +27,12 @@ export function SubjectPicker({
   chosen = [], // Subjects already chosen (none by default).
   yearLevel = null, // The year level, if known (none by default).
   program = "", // The degree name, if known (blank by default).
+  own = false, // Whether the person is filling this in for themselves (no by default).
 }: { // The settings' types:
   chosen?: ChosenSubject[]; // chosen is a list,
   yearLevel?: string | null; // year level is text or nothing,
-  program?: string; // degree is text.
+  program?: string; // degree is text,
+  own?: boolean; // own is true or false.
 }) { // End of the settings.
   const box = useRef<HTMLFieldSetElement>(null); // Points at this chooser's box, so the form around it can be found.
   const [year, setYear] = useState<string | null>(yearLevel); // The year level the list follows (starts as the given one).
@@ -62,7 +65,7 @@ export function SubjectPicker({
     const rows = chosen.map((c) => ({ subject: c.subject, code: c.course_code ?? "", url: c.course_url ?? "" })); // every chosen subject as a unit, with its code and link.
     return rows.length > 0 ? rows : [{ subject: "", code: "", url: "" }]; // Those, or one empty row.
   }); // End of the starting value.
-  const tertiary = year !== null && TERTIARY.has(year); // True for university, TAFE and adult learners.
+  const tertiary = year !== null && TERTIARY.has(year); // True for university and TAFE students.
 
   const value = JSON.stringify( // The hidden field's value, as JSON text:
     tertiary // for university students:
@@ -75,7 +78,7 @@ export function SubjectPicker({
         ], // End of the list.
   ); // End of the value.
 
-  if (tertiary) { // University, TAFE and adult learners see the units form:
+  if (tertiary) { // University and TAFE students see the units form:
     const setUnit = (i: number, change: Partial<Unit>) => // Helper to change one unit's details:
       setUnits((prev) => prev.map((u, j) => (j === i ? { ...u, ...change } : u))); // replaces just that unit with the changes.
     return ( // Shows:
@@ -154,8 +157,8 @@ export function SubjectPicker({
       <legend className="text-sm font-medium">Subjects to get help with</legend>{/* titled "Subjects to get help with", */}
       {/* A note explaining levels. */}
       <p className="text-xs text-zinc-500">{/* (small grey text) */}
-        Tick each subject, then choose the level your child is working at in it. This can be different from their
-        school year. If you are not sure, leave it as &quot;Not sure&quot;; the tutor will check in the first
+        {own ? "Tick each subject, then choose the level you are working at in it. This can be different from your year level." : "Tick each subject, then choose the level your child is working at in it. This can be different from their school year."}{/* for the person themselves, or for a child, */}
+        {" "}If you are not sure, leave it as &quot;Not sure&quot;; the tutor will check in the first
         sessions.{/* (end of the note's words) */}
       </p>{/* End of the note. */}
       <input type="hidden" name="subjects_json" value={value} />{/* The hidden field sent to the server. */}
@@ -218,7 +221,7 @@ function LevelSelect({ label, value, onChange }: { label: string; value: string;
       <option value="">Not sure</option>{/* a "Not sure" choice, */}
       {YEAR_LEVELS.map((y) => ( // then for each year level:
         <option key={y} value={y}>{/* a choice: */}
-          Working at {YEAR_LEVEL_NAMES[y]}{/* e.g. "Working at Year 5". */}
+          {y === "Adult learner" ? "Working at adult level" : `Working at ${YEAR_LEVEL_NAMES[y]}`}{/* e.g. "Working at Year 5" (and "adult level" for adults, not "Adult learner (not currently studying)"). */}
         </option> // End of the choice.
       ))}{/* End of the loop. */}
     </select> // End of the drop-down.

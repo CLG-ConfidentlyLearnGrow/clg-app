@@ -10,7 +10,6 @@ import { listXeroEarningsRates, listXeroEmployees } from "@/lib/billing/payroll"
 import { xeroConnection } from "@/lib/billing/xero"; // Reads the saved Xero connection.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { AdminTimeForm, AwardRatesForm, DeclineHoursForm, LinkXeroByEmailForm, PayPeriodForm, SendTimesheetsForm, StaffPayForm, WorkOutPayForm, XeroTaskDoneForm, type StaffPay } from "./pay-forms"; // The pay forms, and the pay details type.
-import { adelaideDay } from "@/lib/adelaide-day"; // Turns a database time into the day it was in Adelaide.
 import { plural } from "@/lib/plural"; // A count with the right word ("1 session", "2 sessions").
 
 // A pay line as the database gives it.
@@ -58,11 +57,13 @@ export async function PaySection({
   periodParam, // the pay period asked for (any day in it),
   isOwner, // whether this person is the owner,
   canEdit = true, // whether they can change pay (yes by default),
+  viewerId, // who is looking,
   today, // and today's date.
 }: { // (their types:)
   periodParam: string | null; // a date or nothing,
   isOwner: boolean; // true or false,
   canEdit?: boolean; // true or false (optional),
+  viewerId: string; // an id,
   today: string; // a date.
 }) { // (end of the settings)
   const supabase = await createClient(); // Connects to the database.
@@ -188,7 +189,9 @@ export async function PaySection({
                 </p>{/* End of the line. */}
                 {h.achieved && <p className="mb-3 text-zinc-700">Finished or achieved: {h.achieved}</p>}{/* what they say they achieved (Carla, 18 Nov 2026), */}
                 {h.work_category === "no_show_time" && <p className="mb-3 text-xs text-zinc-600">This time is already paid with the session. Approving marks the work checked and adds no pay.</p>}{/* a note that no-show time is not paid again. */}
-                {canEdit ? ( // If this person can change pay:
+                {canEdit && h.account_id === viewerId ? ( // If these are their own hours (test finding, 2 Jan 2027):
+                  <p className="text-zinc-600">These are your own hours, so someone else with pay access approves them.</p> // says someone else approves them.
+                ) : canEdit ? ( // If this person can change pay:
                   <div className="grid gap-4 sm:grid-cols-2">{/* two columns on wider screens: */}
                     <form action={approveHours}>{/* a form that approves it: */}
                       <input type="hidden" name="id" value={h.id} />{/* which log (hidden), */}
@@ -293,7 +296,7 @@ export async function PaySection({
                     {nameOf.get(t.account_id) ?? "Former staff member"} · {t.kind === "left" ? "Left CLG" : t.kind === "penalty_pay" ? "Penalty rate top-up to pay" : "Pay details changed"}{/* who, and what kind of change, */}
                   </p>{/* End of the first line. */}
                   <p className="mt-1 text-sm text-zinc-700">{t.details}</p>{/* what to change, */}
-                  <p className="mt-1 text-xs text-zinc-500">Changed in the app {adelaideDay(t.created_at)}</p>{/* when it changed, */}
+                  <p className="mt-1 text-xs text-zinc-500">Changed in the app {plainDate(t.created_at)}</p>{/* when it changed, */}
                   <div className="mt-2"><XeroTaskDoneForm id={t.id} /></div>{/* and the "Done in Xero" button. */}
                 </li> // End of the box.
               ))}{/* End of the loop. */}

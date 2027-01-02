@@ -101,5 +101,10 @@ select tests.eq((select count(*) from pg_proc p join pg_namespace n on n.oid = p
 select tests.eq((select count(*) from pg_proc where proname = 'notice_on_cancel' and prosrc like '%rtrim(new.cancel_reason%'), 1, 'a cancel reason in brackets does not end with ".).'); -- no double full stop
 select tests.eq((select count(*) from pg_proc where proname = 'block_match' and prosrc like '%'' has blocked ''%'), 1, 'an adult learner who blocks a tutor is named, not "their family"'); -- adult learner wording
 
+-- ---------------------------------------------------------------------------
+-- 11. Adult learners do not need a school
+-- ---------------------------------------------------------------------------
+select tests.eq((select count(*) from pg_proc where proname = 'add_me_as_learner' and prosrc like '%is distinct from ''Adult learner''%'), 1, 'an adult learner can add their own profile without a school'); -- the change is in place
+
 -- Undoes everything above.
 rollback;

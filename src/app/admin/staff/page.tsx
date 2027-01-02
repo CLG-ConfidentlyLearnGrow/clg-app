@@ -5,6 +5,7 @@ import { BackButton, PageTitle } from "@/components/ui"; // The back button and 
 import { ANY_ADMIN, FULL_ADMIN, requireAdminLevel } from "@/lib/auth"; // The admin level groups, and the admin level check.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { StaffDirectory, type Invitation, type StaffMember } from "./staff-directory"; // The directory itself, and the types of its rows.
+import { listedSubjectName } from "@/lib/students"; // The subject list's own name for a subject typed another way.
 
 // Staff directory: every tutor and admin with their job title, searchable
 // and filterable. Any admin level can look; the owner and operations admins
@@ -27,6 +28,7 @@ export default async function StaffDirectoryPage() {
   ); // End of the lookup.
   const staff = listed.map((p) => ({ // Each person, with their names added:
     ...p, // everything the directory gave,
+    subjects: [...new Set((p.subjects ?? []).map(listedSubjectName))], // the subjects they teach, each under the list's name once ("Mathematics: Essential" and "Essential Mathematics" are one subject; test finding, 2 Jan 2027),
     first_name: partsById.get(p.account_id)?.first_name ?? null, // their first name (blank if not given),
     last_name: partsById.get(p.account_id)?.last_name ?? null, // their last name (blank if not given),
     names_known: !parts.error, // and whether the names could be read at all.

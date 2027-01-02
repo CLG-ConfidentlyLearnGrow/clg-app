@@ -58,6 +58,17 @@ type Reader = { concern_id: string; account_id: string; reason: string }; // the
 // Shows the concerns sent to this person.
 export default async function ConcernsPage() { // The page itself.
   const viewer = await requireViewer(); // Makes sure someone is signed in, and gets who they are.
+  const isStaff = viewer.roles.includes("admin") || viewer.roles.includes("tutor"); // Only staff are ever sent concerns (test finding, 2 Jan 2027: families were told to set up two-step sign-in).
+  if (!isStaff) { // A family or student:
+    return ( // Shows:
+      <Page title="Concerns sent to you">{/* a page */}
+        <Card>{/* with a card: */}
+          <p className="text-sm">Only the Child Safety Officer, the deputy and staff a concern is shared with can open this page. To raise a concern, go to Child safety.</p>{/* who can, and where to raise one, */}
+          <p className="mt-2 text-sm"><Link href="/safety" className="text-teal-800 underline underline-offset-4">Back to Child safety</Link></p>{/* and a link back. */}
+        </Card>{/* End of the card. */}
+      </Page> // End of the page.
+    ); // End of what's shown.
+  } // End of the check.
   if (viewer.aal !== "aal2") { // Without two-step sign-in the database shows nothing, so explain why:
     return ( // Shows:
       <Page title="Concerns sent to you">{/* a page */}

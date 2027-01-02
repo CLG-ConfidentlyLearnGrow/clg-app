@@ -17,8 +17,8 @@ export function LearnerForm() {
       <Field label="Your date of birth" name="date_of_birth" type="date" required hint={DOB_HINT} />{/* date of birth (must be filled in), */}
       <StateSelect label="State you live in" />{/* the state, */}
       <YearLevelSelect label="Year level or stage of study" />{/* the year level or stage, */}
-      <Field label="School, university or TAFE" name="school" required maxLength={200} />{/* the school, university or TAFE (must be filled in), */}
-      <SubjectPicker />{/* the subjects, */}
+      <Field label="School, university or TAFE" name="school" maxLength={200} hint="Leave blank if you are an adult learner not currently studying." />{/* the school, university or TAFE (needed unless an adult learner), */}
+      <SubjectPicker own />{/* the subjects, worded for the person themselves, */}
       <TextArea // a text box:
         label="What would you like CLG's support to achieve? (optional)" // asking what they'd like to achieve,
         name="goals" // its field name,

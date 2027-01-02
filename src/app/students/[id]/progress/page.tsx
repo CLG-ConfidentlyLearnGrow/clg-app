@@ -27,7 +27,6 @@ import { BusyButton } from "@/components/busy-button"; // A button that shows it
 import { LearnerNotes } from "@/components/learner-notes"; // The list of learner notes (Carla, 30 Dec 2026).
 import { LearnerNoteForm } from "@/components/learner-notes-form"; // The form for adding a learner note.
 import type { LearnerNote } from "@/lib/tutoring-enquiries"; // The shape of a learner note.
-import { adelaideDay } from "@/lib/adelaide-day"; // Turns a database time into the day it was in Adelaide.
 
 // A student as the database gives it.
 type StudentRow = { // (the shape)
@@ -716,7 +715,7 @@ export default async function ProgressPage({ params, searchParams }: PageProps<"
             {(familyNotes.data as unknown as FamilyNote[]).map((n) => ( // for each note:
               <li key={n.id} className="border-t border-zinc-200 pt-3 first:border-0 first:pt-0">{/* a list item: */}
                 <p className="text-xs text-zinc-500">{/* a small grey line: */}
-                  {FAMILY_NOTE_NAMES[n.kind]}, {adelaideDay(n.written_at)}{/* the kind and date, */}
+                  {FAMILY_NOTE_NAMES[n.kind]}, {shortDate(n.written_at)}{/* the kind and date, in words, */}
                   {n.writer?.full_name && `, from ${n.writer.full_name}`}{/* and who wrote it. */}
                 </p>{/* End of the paragraph. */}
                 <p className="whitespace-pre-line">{n.body}</p>{/* The note, keeping its line breaks. */}

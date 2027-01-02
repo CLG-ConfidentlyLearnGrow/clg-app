@@ -504,6 +504,7 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
             periodParam={typeof params.period === "string" ? params.period : null} // the pay period from the address (if any),
             isOwner={isOwner} // whether they're the owner,
             canEdit={canEditPay} // whether they can change pay,
+            viewerId={viewer.id} // who is looking (nobody approves their own hours),
             today={adelaideToday()} // and today's date.
           /> // (end of the pay section)
         )}{/* End of the staff pay section. */}

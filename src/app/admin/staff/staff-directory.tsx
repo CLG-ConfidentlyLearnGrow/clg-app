@@ -659,7 +659,7 @@ function AddRoleForm({ person: p, isOwner, staffOnly = false }: { person: StaffM
         </BusyButton>{/* End of the button. */}
       </div>{/* End of the row. */}
       <p className="text-xs text-zinc-500">{/* A small grey note: */}
-        A student role comes from &quot;Become a learner&quot; on their own dashboard, because it needs a student record.{/* why the student role is added elsewhere. */}
+        A student role comes from &quot;Add a student profile&quot; on their own dashboard, because it needs a student record.{/* why the student role is added elsewhere. */}
       </p>{/* End of the note. */}
       <Result state={state} />{/* The reply. */}
     </form> // End of the form.

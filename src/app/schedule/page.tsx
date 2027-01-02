@@ -80,6 +80,7 @@ import { BusyButton } from "@/components/busy-button"; // A button that shows it
 import { TutorChangeAnswerBox } from "@/components/tutor-change-answer-box"; // The "Please confirm a change" box for tutor changes.
 import { AwayOnlineOfferBox, type AwayOnlineOffer } from "@/components/away-online-offer-box"; // The "Your tutor is away: online instead?" box for families (Carla, 30 Dec 2026).
 import { tightTime } from "@/lib/adelaide-day"; // Writes times as "3:01am" (no space), like the rest of the app.
+import { requireFamilyAgreement } from "@/lib/consent"; // Sends a family to agree to the terms first if they have not.
 
 // The scheduling module's one page. Each person sees the sections that fit
 // their roles; the database decides which bookings and sessions they see.
@@ -217,6 +218,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
   const isDesk = role === "admin" && deskLevel; // Whether this is the admin dashboard of a front-desk admin.
   const isTutor = role === "tutor"; // Whether this is the tutor dashboard.
   const isFamily = role === "parent" || role === "student"; // Whether this is a family dashboard (parent or student).
+  if (isFamily) await requireFamilyAgreement(viewer); // A family dashboard needs the terms agreed first, as on Home (test finding, 2 Jan 2027).
   const canBook = isDesk || isFamily; // Whether they can book here (front desk and families).
   // Booking, searching for times and the waitlist are CLG staff jobs for now.
   // Families see their sessions and approve the times CLG offers.

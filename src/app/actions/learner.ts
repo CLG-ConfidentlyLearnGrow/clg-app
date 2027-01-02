@@ -22,10 +22,10 @@ const learnerSchema = z.object({
   date_of_birth: z.iso.date("Enter your date of birth."), // date of birth (a real date),
   state: z.enum(STATES, "Choose the state you live in."), // state (one of the list),
   year_level: z.enum(YEAR_LEVELS, "Choose your year level or stage of study."), // year level or stage of study (one of the list),
-  school: z.string().trim().min(1, "Enter your school, university or TAFE.").max(200), // school, university or TAFE (required, up to 200 letters),
+  school: z.string().trim().max(200, "Please keep the school name under 200 characters."), // school, university or TAFE (up to 200 letters; checked below),
   goals: z.string().trim().max(4000, "Please keep the end goal under 4,000 characters.").optional(), // end goal (optional, up to 4,000 letters),
   program: z.string().trim().max(300, "Please keep the degree or course name under 300 characters.").optional(), // degree or course name (optional, up to 300 letters).
-}); // End of the rules.
+}).refine((v) => v.year_level === "Adult learner" || v.school.length > 0, "Enter your school, university or TAFE."); // A school is needed unless they are an adult learner not currently studying (test finding, 2 Jan 2027).
 
 // Adds a student profile to the signed-in person's account.
 export async function addMeAsLearner(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -41,7 +41,7 @@ export async function addMeAsLearner(_prev: FormState, formData: FormData): Prom
     p_date_of_birth: parsed.data.date_of_birth, // date of birth,
     p_state: parsed.data.state, // state,
     p_year_level: parsed.data.year_level, // year level,
-    p_school: parsed.data.school, // school,
+    p_school: parsed.data.school || null, // school (none for an adult learner who left it blank),
     p_subjects: picked, // subjects,
     p_goals: parsed.data.goals || null, // and end goal (or none).
   }); // End of the request.

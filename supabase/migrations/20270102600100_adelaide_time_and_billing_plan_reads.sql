@@ -238,3 +238,14 @@ select private.retarget_function( -- changes the block notice:
   'else coalesce(v_student, ''A student'') || ''''''s family has blocked ''', -- where a family block always said "family",
   'else coalesce(v_student, ''A student'') || case when exists (select 1 from public.students s0 where s0.id = p_student and s0.account_id = (select auth.uid())) then '' has blocked '' else ''''''s family has blocked '' end' -- to say the learner did it when they did
 ); -- (a second run finds the old words gone and changes nothing)
+
+-- ---------------------------------------------------------------------------
+-- 11. Adult learners do not need a school
+-- ---------------------------------------------------------------------------
+-- An adult learner not currently studying was asked for a school, university
+-- or TAFE (test finding, 2 Jan 2027). Everyone else still needs one.
+select private.retarget_function( -- changes adding your own student profile:
+  'public.add_me_as_learner', -- this function,
+  'if nullif(trim(p_school), '''') is null then', -- where a school was always needed,
+  'if nullif(trim(p_school), '''') is null and p_year_level is distinct from ''Adult learner'' then' -- to leave it out for adult learners
+); -- (a second run finds the old words gone and changes nothing)
