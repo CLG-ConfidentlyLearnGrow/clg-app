@@ -120,7 +120,7 @@ export async function unlockAccount(_prev: FormState, formData: FormData): Promi
   if (error) return { error: "Could not unlock the account." }; // Failed: plain message.
   // Unlocking sends no email, so the admin is told to let the person know
   // themselves, and where to send a password link if they've forgotten it.
-  return { message: "Account unlocked. No email is sent for this: let them know they can sign in now with their usual password. If they have forgotten it, use \"Send a password link\" on the Staff page, or they can use \"Forgot your password?\" on the sign-in page." }; // Confirms it and explains what happens next.
+  return { message: "Account unlocked. No email is sent for this: let them know they can sign in now with their usual password. If they have forgotten it, use \"Send a password link\" in the Staff directory, or they can use \"Forgot your password?\" on the sign-in page." }; // Confirms it and explains what happens next.
 } // End of unlockAccount.
 
 // The rules for a tutor's work state:

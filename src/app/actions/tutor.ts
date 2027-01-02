@@ -11,7 +11,7 @@ import { checkDates } from "@/lib/check-dates"; // Works out a check's expiry da
 import { CHECK_KINDS } from "@/lib/checks"; // The list of check types.
 import { MAX_DOCUMENT_BYTES, documentType } from "@/lib/documents"; // The biggest file allowed, and a reader for the file's real type.
 import { ADDRESS_NOT_FOUND, findMapPoint } from "@/lib/geocode"; // Finds an address's map point, and the message when it cannot.
-import { YEAR_LEVELS, mathsProblem } from "@/lib/students"; // Year levels, and the maths subject-name rule.
+import { YEAR_LEVELS, listedSubjectName, mathsProblem } from "@/lib/students"; // Year levels, the app's own subject names, and the maths subject-name rule.
 import type { FormState } from "@/lib/forms"; // The type for a form's result.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
@@ -224,7 +224,8 @@ export async function addTeaching(_prev: FormState, formData: FormData): Promise
   if (!parsed.success) return { error: parsed.error.issues[0].message }; // Not right: says why.
 
   const supabase = await createClient(); // Connects to the database.
-  const { error } = await supabase.from("tutor_teaching").insert({ tutor_id: viewer.id, ...parsed.data }); // Saves the subject for this tutor.
+  const subject = listedSubjectName(parsed.data.subject); // Uses the app's own name for the subject when it is on the list, so matching finds the tutor.
+  const { error } = await supabase.from("tutor_teaching").insert({ tutor_id: viewer.id, ...parsed.data, subject }); // Saves the subject for this tutor.
   if (error) { // If it didn't work:
     return { // gives back:
       error: // a message:
@@ -234,7 +235,7 @@ export async function addTeaching(_prev: FormState, formData: FormData): Promise
     }; // (end of the message)
   } // End of the error part.
   revalidatePath("/dashboard", "layout"); // Refreshes the dashboards.
-  return { message: `${parsed.data.subject} added.` }; // Says it's added.
+  return { message: `${subject} added.` }; // Says it is added (with the name it was saved as).
 } // End of addTeaching.
 
 export async function removeTeaching(formData: FormData) { // Removes a subject the tutor teaches.

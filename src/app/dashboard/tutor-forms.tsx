@@ -181,7 +181,7 @@ export function TeachingForm() { // The "add a subject I teach" form.
         list="subject-suggestions" // offers the suggestion list,
         required // must be filled in,
         maxLength={100} // up to 100 letters,
-        hint="Pick from the list or type your own." // a help hint.
+        hint="Pick from the list where you can, so families and matching find you. Type your own only if it is not there." // a help hint.
       />{/* End of the box. */}
       <datalist id="subject-suggestions">{/* the suggestion list: */}
         {SUBJECT_SUGGESTIONS.map((s) => ( // for each suggested subject:

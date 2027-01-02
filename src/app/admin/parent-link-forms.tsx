@@ -4,7 +4,9 @@
 
 import { dismissDuplicate, linkParent, mergeStudents, unlinkParent } from "@/app/actions/parent-links"; // The server actions for these forms.
 import { ActionForm } from "@/components/action-form"; // The form that sends to a server action and shows its reply.
-import { Empty, Field, Select } from "@/components/ui"; // The "nothing yet" note, input box and drop-down list.
+import { Button, Empty, Field, FormMessage, Select } from "@/components/ui"; // The button, the "nothing yet" note, input box, message box and drop-down list.
+import { initialFormState, type FormState } from "@/lib/forms"; // The empty starting reply, and the reply's shape.
+import { useState, useTransition, type FormEvent, type ReactNode } from "react"; // Remembering the last reply, sending in the background, and the type for "anything that can be shown".
 
 type StudentOption = { id: string; name: string; born: string | null }; // A student to choose: id, name and date of birth.
 
@@ -35,8 +37,47 @@ export type DuplicateRow = {
 
 // Writes a date of birth in words, or says there isn't one.
 function born(date: string | null) {
-  return date ? `born ${new Date(date).toLocaleDateString("en-AU")}` : "no date of birth yet"; // e.g. "born 3/5/2014".
+  return date ? `born ${new Date(date).toLocaleDateString("en-AU", { timeZone: "Australia/Adelaide" })}` : "no date of birth yet"; // e.g. "born 3/5/2014" (the day in Adelaide).
 } // End of born.
+
+// When a row was added, as the day in Adelaide (CLG is based there), e.g. "3/1/2027".
+function addedOn(iso: string) {
+  return new Date(iso).toLocaleDateString("en-AU", { timeZone: "Australia/Adelaide" }); // The Adelaide day, whatever the viewer's own time zone.
+} // End of addedOn.
+
+// A button for one row of a list. Its reply is handed up to the list, which
+// shows it above the rows: after a merge or a removed link the row itself
+// disappears, so a message inside it would never be seen (test finding,
+// 2 Jan 2027).
+function RowAction({ action, label, onResult, children }: { // Takes:
+  action: (prev: FormState, data: FormData) => Promise<FormState>; // the server action,
+  label: string; // the button's words,
+  onResult: (reply: FormState) => void; // where to hand the reply,
+  children: ReactNode; // and the hidden fields and notes.
+}) { // (end of the settings)
+  const [pending, startTransition] = useTransition(); // Whether it is sending, and the way to send in the background.
+  // Sends the row's fields to the action and hands back its reply.
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); // stops the browser's own send,
+    const data = new FormData(event.currentTarget); // reads the fields,
+    startTransition(async () => onResult(await replyFrom(action, data))); // sends them, and hands the reply to the list.
+  } // End of onSubmit.
+  return ( // Shows:
+    <form onSubmit={onSubmit} className="space-y-2">{/* the form: */}
+      {children}{/* the hidden fields and notes, */}
+      <Button type="submit" busy={pending}>{pending ? "Please wait…" : label}</Button>{/* and the button (busy while sending). */}
+    </form> // End of the form.
+  ); // End of what's shown.
+} // End of RowAction.
+
+// Runs an action and always gives back a reply, even if the connection fails.
+async function replyFrom(action: (prev: FormState, data: FormData) => Promise<FormState>, data: FormData): Promise<FormState> {
+  try { // Tries:
+    return await action(initialFormState, data); // the action's own reply,
+  } catch { // and if it could not be reached:
+    return { error: "We could not do that. Please try again." }; // a plain message.
+  } // End of the try.
+} // End of replyFrom.
 
 // Link another parent or guardian to a student already in the app.
 export function LinkParentForm({ students }: { students: StudentOption[] }) {
@@ -85,10 +126,13 @@ export function LinkParentForm({ students }: { students: StudentOption[] }) {
 
 // Every student's parents, with a way to remove a link made by mistake.
 export function ParentLinkList({ rows }: { rows: ParentLinkRow[] }) {
-  if (rows.length === 0) return <Empty>No parent links yet.</Empty>; // None: says so.
+  const [reply, setReply] = useState<FormState>(initialFormState); // The last reply (shown above the list).
+  if (rows.length === 0) return <><FormMessage state={reply} /><Empty>No parent links yet.</Empty></>; // None: the last reply, and says so.
   const byStudent = new Map<string, ParentLinkRow[]>(); // The links grouped by student.
   for (const r of rows) byStudent.set(r.student_id, [...(byStudent.get(r.student_id) ?? []), r]); // Adds each link to its student's group.
   return ( // Shows:
+    <>{/* (a group:) */}
+    <FormMessage state={reply} />{/* the last reply (for example "Link removed."), */}
     <ul className="divide-y divide-zinc-100 text-sm">{/* a list: */}
       {[...byStudent.values()].map((links) => ( // for each student:
         <li key={links[0].student_id} className="py-3 first:pt-0 last:pb-0">{/* a list item: */}
@@ -104,13 +148,13 @@ export function ParentLinkList({ rows }: { rows: ParentLinkRow[] }) {
                 <details className="mt-1">{/* A section that opens when clicked: */}
                   <summary className="cursor-pointer text-xs text-teal-800 underline">Remove this link</summary>{/* its heading "Remove this link", */}
                   <div className="mt-2">{/* a block: */}
-                    <ActionForm action={unlinkParent} submitLabel="Remove link">{/* a form that removes it: */}
+                    <RowAction action={unlinkParent} label="Remove link" onResult={setReply}>{/* a form that removes it (its reply shows above the list): */}
                       <input type="hidden" name="parent_id" value={l.parent_id} />{/* which parent (hidden), */}
                       <input type="hidden" name="student_id" value={l.student_id} />{/* which student (hidden), */}
                       <p className="text-xs text-zinc-600">{/* a small note: */}
                         {l.parent_name} will stop seeing {l.student_name}. Their account stays.{/* what removing does. */}
                       </p>{/* End of the note. */}
-                    </ActionForm>{/* End of the form. */}
+                    </RowAction>{/* End of the form. */}
                   </div>{/* End of the block. */}
                 </details>{/* End of the section. */}
               </li> // End of the box.
@@ -118,14 +162,18 @@ export function ParentLinkList({ rows }: { rows: ParentLinkRow[] }) {
           </ul>{/* End of the list. */}
         </li> // End of the list item.
       ))}{/* End of the students loop. */}
-    </ul> // End of the list.
+    </ul>{/* End of the list. */}
+    </> // End of the group.
   ); // End of what's shown.
 } // End of ParentLinkList.
 
 // Students that look like the same child added twice.
 export function DuplicateList({ rows }: { rows: DuplicateRow[] }) {
-  if (rows.length === 0) return <Empty>No possible double-ups.</Empty>; // None: says so.
+  const [reply, setReply] = useState<FormState>(initialFormState); // The last reply (shown above the list).
+  if (rows.length === 0) return <><FormMessage state={reply} /><Empty>No possible double-ups.</Empty></>; // None: the last reply, and says so.
   return ( // Shows:
+    <>{/* (a group:) */}
+    <FormMessage state={reply} />{/* the last reply (for example "Merged."), */}
     <ul className="space-y-4 text-sm">{/* a list: */}
       {rows.map((d) => { // for each pair:
         const older = d.added_at <= d.other_added_at; // true if the first was added first.
@@ -140,11 +188,11 @@ export function DuplicateList({ rows }: { rows: DuplicateRow[] }) {
             <ol className="list-decimal space-y-1 pl-5">{/* a numbered list: */}
               <li>{/* the first student: */}
                 <strong>{d.full_name}</strong>, {born(d.date_of_birth)}. Parents: {d.parents ?? "none"}. Added{" "}{/* name, date of birth, parents, and */}
-                {new Date(d.added_at).toLocaleDateString("en-AU")}.{/* when added. */}
+                {addedOn(d.added_at)}.{/* when added (the day in Adelaide). */}
               </li>{/* (end of the first) */}
               <li>{/* The second student: */}
                 <strong>{d.other_full_name}</strong>, {born(d.other_date_of_birth)}. Parents: {d.other_parents ?? "none"}.
-                Added {new Date(d.other_added_at).toLocaleDateString("en-AU")}.{/* when added. */}
+                Added {addedOn(d.other_added_at)}.{/* when added (the day in Adelaide). */}
               </li>{/* (end of the second) */}
             </ol>{/* End of the list. */}
             <p className="mt-2 text-zinc-700">{/* A line: */}
@@ -154,22 +202,23 @@ export function DuplicateList({ rows }: { rows: DuplicateRow[] }) {
               child.{/* what merging does, and when to keep the newer one. */}
             </p>{/* End of the line. */}
             <div className="mt-3 flex flex-wrap gap-4">{/* A row of buttons: */}
-              <ActionForm action={mergeStudents} submitLabel="Same child: merge">{/* a form that merges, keeping the older: */}
+              <RowAction action={mergeStudents} label="Same child: merge" onResult={setReply}>{/* a form that merges, keeping the older (its reply shows above the list): */}
                 <input type="hidden" name="keep" value={keep.id} />{/* (the one to keep) */}
                 <input type="hidden" name="remove" value={remove.id} />{/* (the one to remove) */}
-              </ActionForm>{/* End of the form. */}
-              <ActionForm action={mergeStudents} submitLabel="Same child: keep the newer one">{/* A form that merges, keeping the newer: */}
+              </RowAction>{/* End of the form. */}
+              <RowAction action={mergeStudents} label="Same child: keep the newer one" onResult={setReply}>{/* A form that merges, keeping the newer: */}
                 <input type="hidden" name="keep" value={remove.id} />{/* (the one to keep) */}
                 <input type="hidden" name="remove" value={keep.id} />{/* (the one to remove) */}
-              </ActionForm>{/* End of the form. */}
-              <ActionForm action={dismissDuplicate} submitLabel="Different children">{/* A form that marks them as different children: */}
+              </RowAction>{/* End of the form. */}
+              <RowAction action={dismissDuplicate} label="Different children" onResult={setReply}>{/* A form that marks them as different children: */}
                 <input type="hidden" name="student_id" value={d.student_id} />{/* (the first) */}
                 <input type="hidden" name="other_id" value={d.other_student_id} />{/* (the second) */}
-              </ActionForm>{/* End of the form. */}
+              </RowAction>{/* End of the form. */}
             </div>{/* End of the row. */}
           </li> // End of the box.
         ); // End of what's shown for this pair.
       })}{/* End of the pairs loop. */}
-    </ul> // End of the list.
+    </ul>{/* End of the list. */}
+    </> // End of the group.
   ); // End of what's shown.
 } // End of DuplicateList.

@@ -192,6 +192,9 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
     source: (f.source as string | null) ?? null, // and where it came from (if known).
   })); // End of the curricula.
   const frameworkOptions = frameworks.map(({ id, name }) => ({ id, name })); // The curricula as choices.
+  const { data: studentFrameworkRows } = await supabase // Reads which curriculum each student follows (test finding, 2 Jan 2027: nothing showed who has which):
+    .from("student_frameworks") // from the student curriculums table,
+    .select("student_id, framework_id"); // each student and curriculum pair.
   const confirmedOptions = frameworks // Only the confirmed ones as choices:
     .filter((f) => f.confirmed) // confirmed,
     .map(({ id, name }) => ({ id, name })); // as choices.
@@ -709,6 +712,24 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                 }))} // (end of the students)
                 frameworks={confirmedOptions} // the confirmed curricula.
               />{/* End of the form. */}
+              <SubHeading>Who follows which curriculum</SubHeading>{/* a small heading, */}
+              {(studentFrameworkRows ?? []).length === 0 ? ( // if no student has one yet:
+                <Empty>No student has a curriculum yet.</Empty> // says so.
+              ) : ( // otherwise:
+                <ul className="space-y-1 text-sm">{/* a list: */}
+                  {studentRows // for each student
+                    .filter((s) => (studentFrameworkRows ?? []).some((r) => r.student_id === s.id)) // who has at least one curriculum:
+                    .map((s) => ( // shows:
+                      <li key={s.id}>{/* a row: */}
+                        <span className="font-medium">{s.full_name}</span>:{" "}{/* their name, */}
+                        {(studentFrameworkRows ?? []) // then their curricula:
+                          .filter((r) => r.student_id === s.id) // this student's,
+                          .map((r) => frameworks.find((f) => f.id === r.framework_id)?.name ?? "A curriculum no longer in use") // by name,
+                          .join(", ")}{/* joined with commas. */}
+                      </li> // End of the row.
+                    ))}{/* End of the loop. */}
+                </ul> // End of the list.
+              )}{/* End of this part. */}
             </Card>{/* End of the card. */}
 
             <Card // the "link skills" card:

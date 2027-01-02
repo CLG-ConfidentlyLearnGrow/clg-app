@@ -541,7 +541,7 @@ Open **Curriculum** in the side menu.
 2. It arrives as a draft. Open it under **Curricula to check and confirm**, check how many skills it has for each year, then confirm it.
 
 ### Set a student's curriculum
-Under **Set a student's curriculum**, choose the student and the confirmed curriculum they follow. Tutors then choose skills from it for goals.
+Under **Set a student's curriculum**, choose the student and the confirmed curriculum they follow. Tutors then choose skills from it for goals. **Who follows which curriculum**, under the form, lists every student's curricula.
 
 ## Staff, leaving and records
 

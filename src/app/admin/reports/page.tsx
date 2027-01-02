@@ -132,14 +132,14 @@ function RightNowCard({ r }: { r: RightNow | null }) { // Takes the numbers (non
       <Stats>{/* big numbers: */}
         <Stat label="Students with sessions" value={num(r.students_with_sessions)} note="In the next 4 weeks" />{/* students, */}
         {r.ssp && <Stat label="Student Success places left" value={num(Math.max(r.ssp.spaces - r.ssp.used, 0))} note={`${r.ssp.used} of ${r.ssp.spaces} used, ${r.ssp.waiting} asking`} />}{/* places left, */}
-        <Stat label="Tutor hours booked" value={`${r.booked_hours} h`} note={`Of ${r.limit_hours} h a week`} />{/* tutor capacity, */}
+        <Stat label="Tutor hours booked" value={`${r.booked_hours} hr`} note={`Of ${r.limit_hours} hr a week`} />{/* tutor capacity, */}
         {r.overdue && <Stat label="Overdue payments" value={money(r.overdue.cents)} note={`${r.overdue.invoices} invoices, ${r.overdue.families_on_hold} families on hold`} />}{/* overdue payments (owner only). */}
       </Stats>{/* End of the numbers. */}
       {r.tutors.length > 0 && ( // If there are tutors:
         <div className="mt-4">{/* a block with space above: */}
           <Table headings={["Tutor", "Booked", "Limit", "Hours free"]}>{/* a table (fullest first): */}
             {r.tutors.map((t) => ( // for each tutor:
-              <tr key={t.name}><td>{t.name}</td><td className="tabular-nums">{t.booked_hours} h</td><td className="tabular-nums">{num(t.limit_hours, " h")}</td><td className="tabular-nums">{t.room_hours} h</td></tr> // their name and hours.
+              <tr key={t.name}><td>{t.name}</td><td className="tabular-nums">{t.booked_hours} hr</td><td className="tabular-nums">{num(t.limit_hours, " hr")}</td><td className="tabular-nums">{t.room_hours} hr</td></tr> // their name and hours.
             ))}{/* End of the loop. */}
           </Table>{/* End of the table. */}
         </div> // End of the block.
@@ -229,11 +229,11 @@ function ReportView({ report, goals, isOwner }: { report: ViewReport; goals: Rep
               <tr key={t.name}>{/* a row: */}
                 <td>{t.name}</td>{/* their name, */}
                 <td className="tabular-nums">{/* hours booked now, out of their limit: */}
-                  {t.booked_now} h{t.max_hours !== null ? ` of ${t.max_hours} h` : t.available_hours > 0 ? ` of ${t.available_hours} h available` : ""}{/* (e.g. "6 h of 10 h") */}
+                  {t.booked_now} hr{t.max_hours !== null ? ` of ${t.max_hours} hr` : t.available_hours > 0 ? ` of ${t.available_hours} hr available` : ""}{/* (e.g. "6 h of 10 h") */}
                 </td>{/* (end of the cell) */}
                 <td className="tabular-nums">{num(t.full_now_percent, "%")}</td>{/* how full now, */}
-                <td className="tabular-nums">{num(t.room_hours, " h")}</td>{/* hours still free, */}
-                <td className="tabular-nums">{t.period_weekly} h a week</td>{/* average in the period, */}
+                <td className="tabular-nums">{num(t.room_hours, " hr")}</td>{/* hours still free, */}
+                <td className="tabular-nums">{t.period_weekly} hr a week</td>{/* average in the period, */}
                 <td className="tabular-nums">{num(t.full_period_percent, "%")}</td>{/* how full in the period. */}
               </tr> // End of the row.
             ))}{/* End of the tutors loop. */}
@@ -381,7 +381,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
           description="The app makes a monthly report on the 1st, a quarterly report after each quarter, and a financial year report each July. You will see a number on Reports when a new one is ready." // explaining when reports are made.
         >{/* (end of the card's settings) */}
           {list.length === 0 ? ( // No reports yet:
-            <Empty>No reports yet. The first monthly report (November 2026) arrives on 1 December. You can make one for any dates now under &ldquo;Report for your dates&rdquo;.</Empty> // says when the first arrives.
+            <Empty>No reports yet. A monthly report arrives on the 1st of each month for the month before. You can make one for any dates now under &ldquo;Report for your dates&rdquo;.</Empty> // says when reports arrive.
           ) : ( // Otherwise:
             <Table headings={["Report", "Covers", "Made", ""]}>{/* a table: */}
               {list.map((r) => ( // for each report:
