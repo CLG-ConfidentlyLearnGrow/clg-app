@@ -67,7 +67,7 @@ export default async function LearningsPage({ searchParams }: PageProps<"/learni
               <ul className="divide-y divide-zinc-100">{/* the list: */}
                 {suggestions.map((l) => ( // Each suggestion:
                   <li key={l.id} className="space-y-3 py-4 first:pt-0">{/* a row: */}
-                    <p className="text-xs text-zinc-500">From {names.get(l.author_id ?? "") ?? "a staff member"} · {plainDate(l.updated_at.slice(0, 10))}</p>{/* who and when, */}
+                    <p className="text-xs text-zinc-500">From {names.get(l.author_id ?? "") ?? "a staff member"} · {plainDate(l.updated_at)}</p>{/* who and when, */}
                     <LearningForm mode="adopt" id={l.id} title={l.title} body={l.body} submitLabel="Add to team learnings" />{/* the adapt form (starts with their words), */}
                     <DeclineLearningForm id={l.id} />{/* and the decline form. */}
                   </li> // End of the row.

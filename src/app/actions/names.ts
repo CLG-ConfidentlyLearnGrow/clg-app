@@ -11,6 +11,7 @@ import { z } from "zod"; // The form-checking library.
 import { requireAdmin, requireViewer } from "@/lib/auth"; // Makes sure someone is signed in, or is a full admin.
 import { safeNextPath, type FormState } from "@/lib/forms"; // The safe "go to" check, and the shape of a form's reply.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // The rule for one name box: trimmed, 1 to 100 characters.
 const namePart = (what: string) => // Makes the rule for a box called "what":
@@ -24,7 +25,7 @@ const nameSchema = z.object({
 
 // Turns a database refusal into a plain message for the person.
 function plainError(error: { code?: string; message: string }, fallback: string): string {
-  const plain = ["42501", "22023"].includes(error.code ?? ""); // True for the database's own plain refusals (wrong person, or a name that isn't right).
+  const plain = ownWords(error, ["42501", "22023"]); // True for the database's own plain refusals (wrong person, or a name that isn't right).
   return plain ? `${error.message}.` : fallback; // Shows that message, or a general one.
 } // End of plainError.
 

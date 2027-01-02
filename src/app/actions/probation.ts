@@ -11,12 +11,13 @@ import { z } from "zod"; // The form-checking library.
 import { requireAdminLevel } from "@/lib/auth"; // Makes sure the person is an admin at the right level.
 import type { FormState } from "@/lib/forms"; // The form reply shape.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // Turns a database refusal into a plain message. Messages the database wrote
 // for people (codes 42501 and 22023) are shown as they are; anything else
 // gets the general message given.
 function plainError(error: { code?: string; message: string }, fallback: string): string { // Takes the database error and a general message.
-  return ["42501", "22023"].includes(error.code ?? "") ? error.message : fallback; // The database's own words, or the general message.
+  return ownWords(error, ["42501", "22023"]) ? error.message : fallback; // The database's own words, or the general message.
 } // End of plainError.
 
 // A date box's value: a real date, or empty.

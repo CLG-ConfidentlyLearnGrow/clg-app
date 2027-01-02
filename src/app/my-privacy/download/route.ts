@@ -8,6 +8,7 @@ import { z } from "zod"; // The form-checking library (used to check the ticks).
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { EXPORT_PART_IDS, FILE_SOURCES, exportPage, type ChosenExport, type ExportRow } from "@/lib/data-export"; // The parts, where files are kept, and the easy-to-read page.
 import { zipStream, type ZipEntry } from "@/lib/zip-stream"; // Makes the .zip piece by piece.
+import { adelaideDay } from "@/lib/adelaide-day"; // Turns a database time into the day it was in Adelaide.
 
 // A plain reply that the browser never saves.
 function plainReply(text: string, status: number): Response {
@@ -61,7 +62,7 @@ export async function GET(request: NextRequest) {
     for (const row of (result.parts[source.part]?.[source.table] ?? []) as ExportRow[]) { // each record there:
       if (typeof row.id !== "string" || typeof row.file_path !== "string") continue; // (skips any without a file)
       const learner = safeName(names.get(String(row.student_id)) ?? "Learner"); // The learner's name, for the folder.
-      const day = String(row.dated_on ?? row.uploaded_at ?? "").slice(0, 10); // The date, for the start of the name.
+      const day = adelaideDay(String(row.dated_on ?? row.uploaded_at ?? "")); // The date, for the start of the name.
       const ending = ENDINGS[String(row.file_type)] ?? "bin"; // The file ending.
       let path = `files/${source.folder}/${learner}/${safeName(`${day} ${String(row.title ?? "File")}`)}.${ending}`; // Its path in the download.
       for (let n = 2; used.has(path); n += 1) path = path.replace(/( \(\d+\))?\.(\w+)$/, ` (${n}).$2`); // Adds (2), (3) and so on if the name is taken.

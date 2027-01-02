@@ -5,6 +5,7 @@
 import { LEAVING_REASONS } from "@/app/admin/leaving-reasons"; // The plain words for each leaving reason.
 import { dollars } from "@/lib/billing/money"; // Shows cents as dollars, e.g. "$95.50".
 import { shortDate } from "@/lib/scheduling"; // Shows a date as e.g. "1 Mar 2025".
+import { adelaideDay } from "@/lib/adelaide-day"; // Turns a database time into the day it was in Adelaide.
 
 // The kinds of report: three made automatically, and one for any dates.
 export type ReportKind = "monthly" | "quarterly" | "yearly" | "custom"; // (the four kinds)
@@ -145,7 +146,7 @@ export function reportCsv(r: SavedReport): string { // Takes the report.
   add("CLG report", REPORT_KIND_LABELS[r.kind]); // Title and kind.
   add("From", f.from); // First day.
   add("To", f.to); // Last day.
-  add("Made", r.made_at.slice(0, 10)); // The day it was made.
+  add("Made", adelaideDay(r.made_at)); // The day it was made.
   add(); // A blank line.
   add("Matching", "Figure", "Value"); // Matching heading.
   add("Matching", "Students matched with a tutor", f.matching.matched); // How many matched.

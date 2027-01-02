@@ -12,6 +12,7 @@ import { requireViewer } from "@/lib/auth"; // Makes sure someone is signed in.
 import type { FormState } from "@/lib/forms"; // The form reply shape.
 import { CATEGORY_LABELS } from "@/lib/watch-words"; // The kinds of risk, for checking the one chosen.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // The kinds of risk the database accepts, for checking the form.
 const CATEGORIES = Object.keys(CATEGORY_LABELS) as [string, ...string[]]; // e.g. self_harm, abuse ...
@@ -23,7 +24,7 @@ const CATEGORIES = Object.keys(CATEGORY_LABELS) as [string, ...string[]]; // e.g
 function plainError(error: { code?: string; message: string }, fallback: string): string { // Takes the database error and a general message.
   if (error.code === "23505") return "That word or phrase is already on the list."; // The same phrase twice.
   if (error.code === "23514") return "Please use at least two letters, and only put a * at the end of a word."; // Failed a rule on the phrase.
-  return ["42501", "22023"].includes(error.code ?? "") ? error.message : fallback; // The database's own words, or the fallback.
+  return ownWords(error, ["42501", "22023"]) ? error.message : fallback; // The database's own words, or the fallback.
 } // End of plainError.
 
 // ---------------------------------------------------------------------------

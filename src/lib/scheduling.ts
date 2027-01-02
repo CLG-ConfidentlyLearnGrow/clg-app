@@ -1,6 +1,7 @@
 // Summary: shared helpers for the scheduling module: session lengths, the
 // local time zone, and turning dates, times, places and statuses into plain
 // words for the scheduling pages.
+import { adelaideDay } from "@/lib/adelaide-day"; // Turns a database time into the day it was in Adelaide.
 
 // The session lengths families can book, in minutes (1 hr to 3 hr in half-hour steps).
 export const SESSION_LENGTHS = [60, 90, 120, 150, 180] as const;
@@ -45,9 +46,9 @@ export function sessionWhen(iso: string): string {
   return `${date}, ${time}`; // Joins date and time.
 } // End of sessionWhen.
 
-// A date as "3 Nov 2026".
+// A date as "3 Nov 2026". A full database time is shown as its Adelaide day.
 export function shortDate(iso: string): string {
-  return new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }); // Uses just the date part.
+  return new Date(`${adelaideDay(iso)}T00:00:00`).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }); // Uses the day in Adelaide (a plain date stays as it is).
 } // End of shortDate.
 
 // Where a session happens, in plain words.

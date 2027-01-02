@@ -240,7 +240,7 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
                 <ul className="space-y-1 text-sm">{/* a list: */}
                   {paused.map((f) => ( // for each paused family:
                     <li key={f.id}>{/* a row: */}
-                      <strong>{f.name}</strong>, paused since {plainDate(accountOf.get(f.id)?.paused_since?.slice(0, 10))}{/* its name and since when. */}
+                      <strong>{f.name}</strong>, paused since {plainDate(accountOf.get(f.id)?.paused_since)}{/* its name and since when. */}
                     </li> // End of the row.
                   ))}{/* End of the loop. */}
                 </ul>{/* End of the list. */}
@@ -404,7 +404,7 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
                     <li key={o.id}>{/* a row: */}
                       <p>{/* the words: */}
                         <strong>{o.item?.name ?? "Add-on"}</strong>{o.subject ? ` (${o.subject})` : ""} for {o.student?.full_name ?? "Student"} ({o.family?.name ?? "family"}), {EVERY_NAMES[o.pay_every] ?? o.pay_every}: {ORDER_STATUS_NAMES[o.status] ?? o.status}{/* what, who, how often and where it is up to, */}
-                        {o.paid_until && o.pay_every !== "once" ? `, paid until ${plainDate(o.paid_until)}` : ""}{o.end_note ? ` (${o.end_note})` : ""}{o.delivery_note ? ` (${o.delivery_note})` : ""}, bought {plainDate(o.created_at.slice(0, 10))}{/* how long it is paid for, why it ended or a delivery note, and when it was bought. */}
+                        {o.paid_until && o.pay_every !== "once" ? `, paid until ${plainDate(o.paid_until)}` : ""}{o.end_note ? ` (${o.end_note})` : ""}{o.delivery_note ? ` (${o.delivery_note})` : ""}, bought {plainDate(o.created_at)}{/* how long it is paid for, why it ended or a delivery note, and when it was bought. */}
                       </p>{/* End of the words. */}
                       {o.status === "to_deliver" && ( // If it needs to be delivered:
                         <details className="mt-1">{/* a section that opens when clicked: */}
@@ -466,7 +466,7 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
                         {STATUS_LABELS[i.status]}{/* the status, */}
                         {i.amended_at && ( // if it was re-priced after a rate change:
                           <span className="block text-xs text-zinc-500">{/* a small note: */}
-                            Amended {plainDate(i.amended_at.slice(0, 10))}{/* when, */}
+                            Amended {plainDate(i.amended_at)}{/* when, */}
                             {i.xero_invoice_id && (!i.xero_amended_at || i.xero_amended_at < i.amended_at) ? ", Xero update waiting" : ""}{/* and whether Xero still needs updating. */}
                           </span> // End of the note.
                         )}{/* End of this part. */}
@@ -554,7 +554,7 @@ export default async function AdminBillingPage({ searchParams }: PageProps<"/adm
                 <ul className="space-y-1 text-sm">{/* a list: */}
                   {((deposits.data ?? []) as unknown as { id: string; status: string; amount_cents: number; created_at: string; note: string | null; student: { full_name: string } | null }[]).map((d) => ( // for each deposit:
                     <li key={d.id}>{/* a row: */}
-                      {d.student?.full_name ?? "Student"}: {dollars(d.amount_cents)}, {DEPOSIT_STATUS_NAMES[d.status] ?? d.status}{d.note ? ` (${d.note})` : ""}, {plainDate(d.created_at.slice(0, 10))}{/* the student, amount, where it is up to, why, and when it was made. */}
+                      {d.student?.full_name ?? "Student"}: {dollars(d.amount_cents)}, {DEPOSIT_STATUS_NAMES[d.status] ?? d.status}{d.note ? ` (${d.note})` : ""}, {plainDate(d.created_at)}{/* the student, amount, where it is up to, why, and when it was made. */}
                     </li> // End of the row.
                   ))}{/* End of the loop. */}
                 </ul> // End of the list.

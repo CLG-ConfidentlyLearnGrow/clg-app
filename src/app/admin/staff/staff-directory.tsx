@@ -13,6 +13,7 @@ import { Empty } from "@/components/ui"; // The "nothing yet" note.
 import { initialFormState, type FormState } from "@/lib/forms"; // The starting (empty) form reply, and the reply type.
 import { SetLevelForm } from "../level-forms"; // The drop-down for changing an admin's level.
 import { BusyButton } from "@/components/busy-button"; // A button that shows it's busy while sending.
+import { useKeepTyped } from "@/components/use-keep-typed"; // Keeps what was typed when an action refuses.
 
 // A staff member as the database gives it.
 export type StaffMember = {
@@ -462,9 +463,10 @@ function needsName(p: StaffMember) {
 // boxes start empty (the current name may be the start of their email).
 function StaffNameForm({ person }: { person: StaffMember }) {
   const [state, formAction, pending] = useActionState(setStaffName, initialFormState); // The reply, the action to send, and whether it's sending.
+  const keepTyped = useKeepTyped(state, formAction); // The form's send step, so a refusal keeps what was typed.
   if (person.names_known === false) return null; // Names can't be read yet (update not run): shows nothing.
   return ( // Shows:
-    <form action={formAction} className="space-y-2">{/* a form: */}
+    <form onSubmit={keepTyped} action={formAction} className="space-y-2">{/* a form: */}
       <input type="hidden" name="account_id" value={person.account_id} />{/* who (hidden), */}
       <span className="block text-sm font-medium text-zinc-800">Name</span>{/* "Name", */}
       <span className="flex flex-wrap gap-2">{/* a row: */}
@@ -483,8 +485,9 @@ function StaffNameForm({ person }: { person: StaffMember }) {
 // The form for changing a person's job title.
 function JobTitleForm({ person }: { person: StaffMember }) {
   const [state, formAction, pending] = useActionState(setJobTitle, initialFormState); // The reply, the action to send, and whether it's sending.
+  const keepTyped = useKeepTyped(state, formAction); // The form's send step, so a refusal keeps what was typed.
   return ( // Shows:
-    <form action={formAction} className="space-y-2">{/* a form: */}
+    <form onSubmit={keepTyped} action={formAction} className="space-y-2">{/* a form: */}
       <input type="hidden" name="account_id" value={person.account_id} />{/* who (hidden), */}
       <label className="block space-y-1">{/* a label: */}
         <span className="text-sm font-medium text-zinc-800">Job title</span>{/* "Job title", */}
@@ -616,6 +619,7 @@ function HeldRole({
 // The form for adding a role a person doesn't have yet.
 function AddRoleForm({ person: p, isOwner, staffOnly = false }: { person: StaffMember; isOwner: boolean; staffOnly?: boolean }) {
   const [state, formAction, pending] = useActionState(addRole, initialFormState); // The reply, the action to send, and whether it's sending.
+  const keepTyped = useKeepTyped(state, formAction); // The form's send step, so a refusal keeps what was typed.
   const [role, setRole] = useState(""); // The chosen role (blank to start).
   const options: { value: string; label: string }[] = []; // The roles that can be added.
   if (!p.is_tutor) options.push({ value: "tutor", label: "Tutor" }); // Tutor, if they aren't one.
@@ -624,7 +628,7 @@ function AddRoleForm({ person: p, isOwner, staffOnly = false }: { person: StaffM
   const choices = options; // The choices.
   if (choices.length === 0) return null; // Nothing to add: shows nothing.
   return ( // Shows:
-    <form action={formAction} className="space-y-2">{/* a form: */}
+    <form onSubmit={keepTyped} action={formAction} className="space-y-2">{/* a form: */}
       <input type="hidden" name="account_id" value={p.account_id} />{/* who (hidden), */}
       <div className="flex flex-wrap items-end gap-2">{/* a row: */}
         <label className="block min-w-40 flex-1 space-y-1">{/* a label: */}
@@ -668,6 +672,7 @@ function AddRoleForm({ person: p, isOwner, staffOnly = false }: { person: StaffM
 function LeaveTeamPanel({ person: p }: { person: StaffMember }) {
   const [open, setOpen] = useState(false); // Whether the form is showing.
   const [state, formAction, pending] = useActionState(removeFromTeam, initialFormState); // The reply, the action to send, and whether it's sending.
+  const keepTyped = useKeepTyped(state, formAction); // The form's send step, so a refusal keeps what was typed.
   const today = todayInAdelaide(); // Today's date in Adelaide (the latest last day allowed).
   const blocked = p.is_tutor && p.upcoming_bookings > 0; // True if they still have bookings coming up (the database refuses until they're moved).
   const [reason, setReason] = useState(""); // Why they left, as chosen (used to suggest the reason for Xero).
@@ -696,7 +701,7 @@ function LeaveTeamPanel({ person: p }: { person: StaffMember }) {
           </ul>{/* End of the list. */}
         </div> // End of the block.
       ) : ( // While the form is open:
-        <form action={formAction} className="space-y-3">{/* a form: */}
+        <form onSubmit={keepTyped} action={formAction} className="space-y-3">{/* a form: */}
           <input type="hidden" name="account_id" value={p.account_id} />{/* who (hidden), */}
           <ul className="list-disc space-y-1 pl-5 text-xs text-zinc-600">{/* what will happen: */}
             <li>Their {[p.is_tutor && "tutor", p.is_admin && "admin"].filter(Boolean).join(" and ")} access ends straight away, and they are signed out everywhere.</li>{/* access ends, */}

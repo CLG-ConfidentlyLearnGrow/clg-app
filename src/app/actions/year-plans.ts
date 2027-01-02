@@ -11,6 +11,7 @@ import { z } from "zod"; // The form-checking library.
 import { requireViewer } from "@/lib/auth"; // Makes sure someone is signed in.
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 const TERMS = [1, 2, 3, 4] as const; // The four terms of the school year.
 
@@ -44,7 +45,7 @@ export async function saveYearPlan(_prev: FormState, formData: FormData): Promis
     p_change_note: parsed.data.change_note ?? null, // and what changed.
   }); // End of the request.
   if (error) { // It failed:
-    const plain = ["22023", "42501"].includes(error.code ?? ""); // true for the database's own plain refusals,
+    const plain = ownWords(error, ["22023", "42501"]); // true for the database's own plain refusals,
     return { error: plain ? error.message : "The plan could not be saved. Please try again." }; // shows that message, or a general one.
   } // End of the failure case.
   revalidatePath(`/students/${parsed.data.student_id}/progress`); // Refreshes the student's progress page.

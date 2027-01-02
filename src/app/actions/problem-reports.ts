@@ -16,6 +16,7 @@ import { documentType } from "@/lib/documents"; // Works out a file's real type 
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
 import { MAX_SCREENSHOT_BYTES, MAX_SCREENSHOTS, PROBLEM_PRIORITIES, PROBLEM_STATUSES, pageWithoutIds } from "@/lib/problem-reports"; // Limits, statuses, priorities and the id remover.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { adelaideDay } from "@/lib/adelaide-day"; // Turns a database time into the day it was in Adelaide.
 
 const BUCKET = "problem-screenshots"; // The private file store for screenshots.
 
@@ -190,7 +191,7 @@ export async function sendProblemToGitHub(_prev: FormState, formData: FormData):
     report.fix_summary, // the reviewer's fix summary,
     "", // a blank line,
     `**Page:** ${pageWithoutIds(report.page)}`, // the page, with ids taken out,
-    `**Reported:** ${report.created_at.slice(0, 10)}`, // the date it was reported,
+    `**Reported:** ${adelaideDay(report.created_at)}`, // the date it was reported,
     `**CLG reference:** ${report.id.slice(0, 8)}`, // a short reference (only meaningful inside the app),
     "", // a blank line,
     "_Made from an approved problem report in the CLG app. No personal details or screenshots are included; ask the owner if more detail is needed._", // a note on what's left out.

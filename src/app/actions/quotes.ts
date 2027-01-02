@@ -10,6 +10,7 @@ import { z } from "zod"; // The form-checking library.
 import { requireAdminLevel } from "@/lib/auth"; // Makes sure the person is the owner.
 import type { FormState } from "@/lib/forms"; // The form reply shape.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // Runs one database request and gives back the form reply. Messages the
 // database wrote for people (codes 42501, 22023 and P0002) are shown as they are.
@@ -17,7 +18,7 @@ async function run(name: string, args: Record<string, unknown>, done: string): P
   await requireAdminLevel(["owner"]); // Owner only.
   const supabase = await createClient(); // Connects to the database as the signed-in person.
   const { error } = await supabase.rpc(name, args); // Asks the database.
-  if (error) return { error: ["42501", "22023", "P0002"].includes(error.code ?? "") ? error.message : "We could not save this. Please try again." }; // Failed: plain message.
+  if (error) return { error: ownWords(error, ["42501", "22023", "P0002"]) ? error.message : "We could not save this. Please try again." }; // Failed: plain message.
   revalidatePath("/", "layout"); // Refreshes every page (the quotes show on the Overview and loading screen).
   return { message: done }; // Confirms.
 } // End of run.

@@ -12,6 +12,7 @@ import { saveStudyDetails } from "@/lib/study-details"; // Saves a university or
 import { YEAR_LEVELS } from "@/lib/students"; // The list of year levels.
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // "Become a learner too": someone already signed in (a tutor, admin or
 // parent) adds a student profile to their own account. The database checks
@@ -46,7 +47,7 @@ export async function addMeAsLearner(_prev: FormState, formData: FormData): Prom
   }); // End of the request.
   if (error) { // It failed:
     console.error("Add me as learner failed:", error.code, error.message); // notes why in the server log,
-    return { error: error.code === "22023" ? `${error.message}.` : "We could not add your student profile. Please try again." }; // shows the database's plain message if it gave one, otherwise a general one.
+    return { error: ownWords(error, ["22023"]) ? `${error.message}.` : "We could not add your student profile. Please try again." }; // shows the database's plain message if it gave one, otherwise a general one.
   } // End of the failure case.
   if (typeof studentId === "string") await saveStudyDetails(supabase, studentId, parsed.data.program, picked); // Saves degree and unit details once the profile exists.
   redirect("/dashboard/student"); // Goes to the new student dashboard.

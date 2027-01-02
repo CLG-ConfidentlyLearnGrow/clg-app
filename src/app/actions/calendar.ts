@@ -8,6 +8,7 @@ import { revalidatePath } from "next/cache"; // Lets the code refresh pages afte
 import { needsTwoStep, requireViewer } from "@/lib/auth"; // Whether two-step sign-in is still needed, and the signed-in person.
 import { siteUrl } from "@/lib/env"; // The app's own web address.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 const PAGE = "/dashboard/tutor/calendar"; // The tutor weekly calendar page, refreshed after changes.
 const FAMILY_PAGE = "/dashboard/calendar"; // The parents' and students' weekly calendar page.
@@ -32,7 +33,7 @@ export async function makeCalendarLink(): Promise<CalendarLinkState> { // No inp
   const supabase = await createClient(); // Connects to the database as the signed-in person.
   const { data, error } = await supabase.rpc("reset_calendar_link"); // Asks the database for a new link (it checks again).
   if (error || typeof data !== "string") { // It didn't work:
-    return { error: error?.code === "42501" ? error.message : "Could not make a calendar link. Please try again." }; // shows the database's plain refusal, or a general message.
+    return { error: ownWords(error, ["42501"]) ? error.message : "Could not make a calendar link. Please try again." }; // shows the database's plain refusal, or a general message.
   } // End of the problem check.
   revalidatePath(PAGE); // Refreshes the calendar page (so it shows the new "made on" date).
   return { // Hands back:
@@ -71,7 +72,7 @@ export async function makeFamilyCalendarLink(): Promise<CalendarLinkState> { // 
   const supabase = await createClient(); // Connects to the database as the signed-in person.
   const { data, error } = await supabase.rpc("reset_family_calendar_link"); // Asks the database for a new link (it checks again).
   if (error || typeof data !== "string") { // It didn't work:
-    return { error: error?.code === "42501" ? error.message : "Could not make a calendar link. Please try again." }; // shows the database's plain refusal, or a general message.
+    return { error: ownWords(error, ["42501"]) ? error.message : "Could not make a calendar link. Please try again." }; // shows the database's plain refusal, or a general message.
   } // End of the problem check.
   revalidatePath(FAMILY_PAGE); // Refreshes the family calendar page (so it shows the new "made on" date).
   return { // Hands back:

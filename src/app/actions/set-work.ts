@@ -10,13 +10,14 @@ import { z } from "zod"; // The form-checking library.
 import { requireAdmin, requireViewer } from "@/lib/auth"; // Checks for a full admin, and for anyone signed in.
 import type { FormState } from "@/lib/forms"; // The shape of a form's reply (error or message), for type checking.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 const uuid = z.uuid(); // The rule for a proper id.
 
 // Turns a database error into a reply: its own plain message, or a general one.
 function plain(error: { code?: string; message: string } | null, fallback: string): FormState { // Takes the error and a general message.
   if (!error) return {}; // No error: nothing to report.
-  const ours = ["42501", "22023", "23514"].includes(error.code ?? ""); // True for the database's own plain refusals.
+  const ours = ownWords(error, ["42501", "22023", "23514"]); // True for the database's own plain refusals.
   return { error: ours ? `${error.message}.` : fallback }; // Shows that message, or the general one.
 } // End of plain.
 

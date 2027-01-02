@@ -16,6 +16,7 @@ import { runBilling } from "@/lib/billing/run"; // The daily billing run.
 import { createCustomer, createPayNowPage, createSetupPage } from "@/lib/billing/stripe"; // Stripe helpers: make a customer, a pay-now page, a setup page.
 import { createAdminClient } from "@/lib/supabase/admin"; // The all-powerful database helper (secret key).
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
 
 // Every action re-checks who is asking here, and the database checks again.
 
@@ -26,7 +27,7 @@ const ADMIN_PAGE = "/admin/billing"; // The billing admin page, refreshed after 
 // Turns a database error into a reply.
 function plain(error: { code?: string; message: string } | null, fallback: string): FormState {
   if (!error) return {}; // No error: nothing to report.
-  const ours = ["42501", "22023", "23505", "23514"].includes(error.code ?? ""); // True for the database's own plain refusals.
+  const ours = ownWords(error, ["42501", "22023", "23505", "23514"]); // True for the database's own plain refusals.
   return { error: ours ? `${error.message}.` : fallback }; // Shows that message, or the general one.
 } // End of plain.
 
