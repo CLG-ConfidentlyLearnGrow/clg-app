@@ -59,7 +59,7 @@ function ModuleFields({ m, suggested }: { m?: ModuleRow; suggested?: number | nu
           {STAGES.map((s) => <option key={s} value={s}>{STAGE_NAMES[s]}</option>)}{/* each choice. */}
         </Select>{/* End of the choice. */}
         <Field label="Guide time (minutes)" name="minutes" type="number" min={5} max={480} required defaultValue={m?.minutes ?? 30} hint={`About how long it takes, shown to staff. It counts towards the training hours each quarter. Pay is for the time each person really spends.${suggested ? ` Worked out from the lessons, quiz and task: ${suggested} minutes.` : ""}`} />{/* the guide time, with the worked-out time when there is one, */}
-        <Field label="Redo every (months)" name="renew_months" type="number" min={1} max={60} defaultValue={m?.renew_months ?? ""} hint="Leave blank if it never needs redoing. Child safety and privacy: 12." />{/* the redo period, */}
+        <Field label="Redo every (months)" name="renew_months" type="number" min={1} max={60} defaultValue={m?.renew_months ?? ""} hint="Leave blank if it never needs redoing. The child safety and privacy modules are done once, and the Yearly refresher (set to 12) covers them again each year." />{/* the redo period, */}
         <Field label="Order" name="position" type="number" min={0} max={9999} defaultValue={m?.position ?? 100} hint="Smaller numbers show first." />{/* the order. */}
       </div>{/* End of the columns. */}
       <Tick name="required" label="Compulsory" hint="Everyone it is for must finish it. It is paid for the time each person really spends." defaultChecked={m?.required} />{/* compulsory, */}
