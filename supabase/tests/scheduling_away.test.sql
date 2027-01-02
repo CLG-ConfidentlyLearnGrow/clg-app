@@ -84,6 +84,7 @@ select tests.eq((select count(*) from public.sessions where booking_id = :'booki
 select tests.eq((select count(*) from public.sessions x join public.away_dates a on a.tutor_id = x.tutor_id where x.booking_id = :'booking' and x.status = 'cancelled' and x.cancelled_at = a.created_at), 1, 'cancelled from when the dates were entered (full credit)'); -- Checks: credit counts from when the dates were entered.
 select tests.eq((select count(*) from public.session_notices where account_id = '00000000-0000-0000-0000-000000000003' -- Checks the family is told, with the tutor's other times:
   and kind = 'tutor_away' and body like '%Thursday 4pm that week%' and body like '%Requests%' and body not like '%''t %'), 1, 'family told, with the tutor''s other times'); -- (one notice mentioning Thursday 4pm and Requests, with no contractions).
+select tests.eq((select count(*) from public.session_notices n join public.sessions x on x.id = n.session_id where n.account_id = '00000000-0000-0000-0000-000000000003' and x.booking_id = :'booking' and n.kind = 'session_cancelled'), 0, 'family gets only the "Your tutor is away" notice, not a second one'); -- Checks: one notice, not two (test finding, 2 Jan 2027).
 select tests.eq(private.apply_due_away_dates(), 0, 'applied once'); -- Checks: applied once.
 
 select tests.claims('00000000-0000-0000-0000-000000000014', 'aal2'); -- Signs in as test account ...14 with two-step sign-in.

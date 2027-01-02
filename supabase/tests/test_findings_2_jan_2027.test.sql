@@ -94,5 +94,12 @@ select tests.eq((select count(*) from pg_proc where proname = 'makeup_time_probl
 select tests.eq((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public', 'private') and p.prosrc like '%FMHH12:MI am%'), 0, 'no database message writes a time with a space before am or pm'); -- all changed
 select tests.eq((to_char(timestamptz '2027-01-02 16:31:00+00' at time zone 'Australia/Adelaide', 'FMHH12:MIam') = '3:01am')::int, 1, 'the format writes 3:01am'); -- the new format gives the app's usual wording
 
+-- ---------------------------------------------------------------------------
+-- 8 to 10. Notices: menu names, reasons and adult learners' blocks
+-- ---------------------------------------------------------------------------
+select tests.eq((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public', 'private') and p.prosrc like '%Schedule >%'), 0, 'no notice points to a Schedule menu (it is called Sessions)'); -- menu names
+select tests.eq((select count(*) from pg_proc where proname = 'notice_on_cancel' and prosrc like '%rtrim(new.cancel_reason%'), 1, 'a cancel reason in brackets does not end with ".).'); -- no double full stop
+select tests.eq((select count(*) from pg_proc where proname = 'block_match' and prosrc like '%'' has blocked ''%'), 1, 'an adult learner who blocks a tutor is named, not "their family"'); -- adult learner wording
+
 -- Undoes everything above.
 rollback;

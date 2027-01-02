@@ -47,6 +47,7 @@ import { // Scheduling helpers:
 } from "@/lib/scheduling"; // End of the helpers.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { schedulingCounts } from "@/lib/scheduling-counts"; // The to-do numbers for the scheduling tabs.
+import { getToDoCounts } from "@/lib/to-do-counts"; // The app-wide to-do numbers (Away dates and Waitlist come from here).
 import { runTeamsSyncQuietly } from "@/lib/teams/sync"; // Keeps Teams links up to date, quietly.
 import { // The scheduling forms:
   AnswerForm, // answer a booking request,
@@ -350,6 +351,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
 
   // Numbers on tabs that need action ("How long to book", Libraries).
   const counts = await schedulingCounts(supabase); // The scheduling to-do numbers.
+  const toDo = await getToDoCounts(viewer.roles); // The app-wide to-do numbers (read once per page and shared with the menu), for Away dates and Waitlist.
 
   const now = currentTime(); // The time now.
   const upcoming = sessions.filter((s) => new Date(s.ends_at).getTime() >= now); // Sessions not yet over.
@@ -388,7 +390,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
               ? unread // that number,
               : s.id === "next-term" && renewalsToAnswer // for book again, questions to answer,
                 ? renewalsToAnswer // that number,
-                : counts[s.id] || undefined, // otherwise the to-do number (if any).
+                : counts[s.id] || toDo.sessionTab(role, s.id), // otherwise the to-do number (if any), including Away dates and Waitlist (test finding, 2 Jan 2027).
       }))} // (end of the sections)
     >{/* (end of the frame's settings) */}
       {section === "sessions" && ( // The sessions section:
@@ -789,7 +791,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
                     <div className="flex flex-wrap items-baseline justify-between gap-2">{/* the top line: */}
                       <span>{/* (a group) */}
                         <span className="font-medium">{/* in bold: */}
-                          {WEEKDAY_NAMES[b.weekday - 1]}s, {clockTime(b.start_time)} ({lengthLabel(b.minutes)}){/* the weekday, time and length. */}
+                          {b.first_date === b.last_date ? `One session, ${WEEKDAY_NAMES[b.weekday - 1]}` : `${WEEKDAY_NAMES[b.weekday - 1]}s`}, {clockTime(b.start_time)} ({lengthLabel(b.minutes)}){/* the weekday ("One session" for a one-off), time and length. */}
                         </span>{/* End of the bold part. */}
                         <span className="text-zinc-600">{/* in grey: */}
                           {" "}{/* a space, */}
@@ -807,7 +809,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
                       </span>{/* End of the tag. */}
                     </div>{/* End of the top line. */}
                     <p className="text-zinc-600">{/* a grey line: */}
-                      {shortDate(b.first_date)} to {shortDate(b.last_date)}{/* the first and last dates, */}
+                      {b.first_date === b.last_date ? shortDate(b.first_date) : `${shortDate(b.first_date)} to ${shortDate(b.last_date)}`}{/* the date (one-off) or the first and last dates, */}
                       {b.status === "confirmed" && ` · ${b.sessions_left} session${b.sessions_left === 1 ? "" : "s"} to come`}{/* sessions to come (if confirmed), */}
                       {b.status === "requested" && // if waiting,
                         !b.expired && // and not expired,
@@ -1752,7 +1754,7 @@ async function NextTermSection({ isAdmin }: { isAdmin: boolean }) { // The book 
                 <p>{/* a line: */}
                   <span className="font-medium">{bookingLine(r)}</span>{/* the booking, */}
                   <span className="block text-zinc-600">{/* in grey: */}
-                    Last session {shortDate(r.last_date)}{r.book_until ? ` · Booked until ${shortDate(r.book_until)}` : ""}{/* the last session and the date the sessions stop (if known). */}
+                    Last session {shortDate(r.last_date)}{r.book_until && r.book_until < r.last_date ? ` · Book-till date ${shortDate(r.book_until)} (sessions already booked after it still go ahead)` : r.book_until ? ` · Booked until ${shortDate(r.book_until)}` : ""}{/* the last session and the date the sessions stop (if known), saying clearly when the book-till date is earlier than sessions already booked. */}
                   </span>{/* End of the grey part. */}
                 </p>{/* End of the line. */}
                 <RenewalForm // the answer form:

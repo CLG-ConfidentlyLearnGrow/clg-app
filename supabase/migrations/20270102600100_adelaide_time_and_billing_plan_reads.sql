@@ -181,3 +181,60 @@ join pg_catalog.pg_namespace n on n.oid = p.pronamespace -- with its schema,
 where n.nspname in ('public', 'private') -- in CLG's own schemas,
   and p.prokind = 'f' -- that is a plain function,
   and pg_catalog.pg_get_functiondef(p.oid) like '%FMHH12:MI am%'; -- and still uses the spaced format.
+
+-- ---------------------------------------------------------------------------
+-- 8. One notice when CLG cancels a session for the tutor's away dates
+-- ---------------------------------------------------------------------------
+-- The family got two notices for the same session: the general "Session
+-- cancelled" and CLG's own "Your tutor is away" (test finding, 2 Jan 2027).
+-- The away cancel now marks the session for this step only, and the general
+-- notice skips the family for that session (the tutor still gets it).
+select private.retarget_function( -- changes the away cancel:
+  'public.cancel_for_tutor_away', -- this function,
+  '  update public.sessions -- cancels the session:', -- just before it cancels the session,
+  '  perform pg_catalog.set_config(''clg.own_cancel_notice'', p_session::text, true); -- notes that this step sends the family its own notice (for this step only)
+  update public.sessions -- cancels the session:' -- then cancels it as before
+) -- (end of the change)
+where pg_catalog.pg_get_functiondef('public.cancel_for_tutor_away'::regproc) not like '%clg.own_cancel_notice%'; -- only once, so a second run changes nothing.
+-- The general cancel notice: skips the family when the cancel step sends its own.
+select private.retarget_function( -- changes the general notice:
+  'private.notice_on_cancel', -- this function,
+  'where account_id is distinct from new.cancelled_by -- except whoever cancelled', -- where it picks who to tell,
+  'where account_id is distinct from new.cancelled_by -- except whoever cancelled,
+      and (is_tutor or coalesce(pg_catalog.current_setting(''clg.own_cancel_notice'', true), '''') <> new.id::text) -- and the family when the cancel step sends its own notice' -- skips the family then
+) -- (end of the change)
+where pg_catalog.pg_get_functiondef('private.notice_on_cancel'::regproc) not like '%clg.own_cancel_notice%'; -- only once, so a second run changes nothing.
+-- The reason in brackets no longer ends with ".)." when it already has a full stop.
+select private.retarget_function( -- changes the general notice:
+  'private.notice_on_cancel', -- this function,
+  'coalesce('' ('' || new.cancel_reason || '')'', '''')', -- where the reason sat in brackets as written,
+  'coalesce('' ('' || pg_catalog.rtrim(new.cancel_reason, ''.'') || '')'', '''')' -- without its last full stop
+); -- (a second run finds the old words gone and changes nothing)
+
+-- ---------------------------------------------------------------------------
+-- 9. No "Book again?" for a one-off session
+-- ---------------------------------------------------------------------------
+-- A single extra session (a booking whose first and last dates are the same)
+-- got its own "Book again?" notice and card (test finding, 2 Jan 2027).
+-- Only weekly bookings with more than one date are asked about now.
+select private.retarget_function( -- changes the renewal questions:
+  'private.queue_renewals', -- this function,
+  'where b.status = ''confirmed'' -- Only confirmed bookings,', -- where it picks the bookings,
+  'where b.status = ''confirmed'' -- Only confirmed bookings,
+      and b.last_date > b.first_date -- that are weekly, not a single one-off session,' -- leaving out one-off sessions
+) -- (end of the change)
+where pg_catalog.pg_get_functiondef('private.queue_renewals'::regproc) not like '%b.last_date > b.first_date%'; -- only once, so a second run changes nothing.
+
+-- ---------------------------------------------------------------------------
+-- 10. Menu names in notices, and blocks by adult learners
+-- ---------------------------------------------------------------------------
+-- The menu is called Sessions, not Schedule (test finding, 2 Jan 2027).
+select private.retarget_function('public.block_match', 'Schedule > Blocks', 'Sessions > Blocks'); -- the block notice to CLG,
+select private.retarget_function('public.make_session_request', 'Schedule > Requests', 'Sessions > Requests'); -- the session request notice,
+select private.retarget_function('public.suggest_library', 'Schedule > Libraries', 'Sessions > Libraries'); -- and the library suggestion notice.
+-- An adult learner who blocks a tutor is named as doing it, not "their family".
+select private.retarget_function( -- changes the block notice:
+  'public.block_match', -- this function,
+  'else coalesce(v_student, ''A student'') || ''''''s family has blocked ''', -- where a family block always said "family",
+  'else coalesce(v_student, ''A student'') || case when exists (select 1 from public.students s0 where s0.id = p_student and s0.account_id = (select auth.uid())) then '' has blocked '' else ''''''s family has blocked '' end' -- to say the learner did it when they did
+); -- (a second run finds the old words gone and changes nothing)
