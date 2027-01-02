@@ -1,7 +1,9 @@
 -- Summary: checks that the columns the app saves can be saved by signed-in
 -- people (the access rules then decide who). Added 2 Jan 2027 after two
 -- saves were refused: Training setup (children_only) and a new family's
--- billing account (pending_plan columns). Everything is rolled back.
+-- billing account (pending_plan columns). Also checks that any work a
+-- tutor logs for today makes it a working day for training. Everything is
+-- rolled back.
 
 -- Keeps psql quiet so only problems are printed.
 \set QUIET on
@@ -30,7 +32,21 @@ select tests.eq((select children_only::int from public.training_modules where id
 -- Quiz answers stay hidden: signed-in people still cannot read them.
 select tests.eq((has_column_privilege('authenticated', 'public.training_questions', 'correct_option', 'SELECT'))::int, 0, 'quiz answers stay hidden'); -- checks the answers
 
+-- A casual tutor with no lesson today can train once they log tutoring work for today (not training itself).
+insert into public.billing_staff_pay (account_id, employment) values ('00000000-0000-0000-0000-000000000013', 'casual') on conflict (account_id) do update set employment = 'casual'; -- T3 is casual
+delete from public.sessions where tutor_id = '00000000-0000-0000-0000-000000000013' and (starts_at at time zone 'Australia/Adelaide')::date = private.training_today(); -- no lesson today
+delete from public.billing_hour_logs where account_id = '00000000-0000-0000-0000-000000000013' and work_date = private.training_today(); -- no work logged today yet
+insert into public.billing_hour_logs (account_id, work_date, minutes, note, work_type, source, work_category) values ('00000000-0000-0000-0000-000000000013', private.training_today(), 30, 'Logged training', 'tutoring', 'staff', 'training'); -- only training logged
+select tests.claims('00000000-0000-0000-0000-000000000013', 'aal2'); -- acting as tutor T3
+set role authenticated; -- as a signed-in person
+select tests.eq(public.training_allowed_today()::int, 0, 'logging training alone does not make a working day'); -- not allowed
+reset role; -- back to the database itself
+insert into public.billing_hour_logs (account_id, work_date, minutes, note, work_type, source, work_category) values ('00000000-0000-0000-0000-000000000013', private.training_today(), 30, 'Made resources', 'tutoring', 'staff', 'materials'); -- tutoring work logged
+set role authenticated; -- as a signed-in person
+select tests.eq(public.training_allowed_today()::int, 1, 'tutoring work logged makes a working day'); -- allowed
+reset role; -- back to the database itself
+
 -- Throws away everything this test did.
 rollback;
 -- Says this file passed.
-\echo '  column save permissions: all checks passed'
+\echo '  training setup save permissions: all checks passed'
