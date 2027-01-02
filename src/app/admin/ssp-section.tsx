@@ -11,6 +11,7 @@
 import { Card, Empty, TextLink } from "@/components/ui"; // Shared page parts: card, empty line and text link.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { SspPlacesForm } from "./ssp-form"; // The form for the number of places.
+import { tightTime } from "@/lib/adelaide-day"; // Writes times as "3:01am" (no space), like the rest of the app.
 
 // One student on the program list, as read from the database.
 type Row = { // A row:
@@ -41,9 +42,9 @@ function money(cents: number): string { // Takes an amount in cents.
   return new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(cents / 100); // Formats it as Australian dollars.
 } // End of money.
 
-// A date and time as "3:15 pm, 25 Nov" in Adelaide.
+// A date and time as "3:15pm, 25 Nov" in Adelaide.
 function shortTime(iso: string): string { // Takes a time.
-  return new Intl.DateTimeFormat("en-AU", { hour: "numeric", minute: "2-digit", day: "numeric", month: "short", timeZone: "Australia/Adelaide" }).format(new Date(iso)); // Formats it.
+  return tightTime(new Intl.DateTimeFormat("en-AU", { hour: "numeric", minute: "2-digit", day: "numeric", month: "short", timeZone: "Australia/Adelaide" }).format(new Date(iso))); // Formats it (as "3:15pm").
 } // End of shortTime.
 
 // A date as "22 Nov 2026" in Adelaide.

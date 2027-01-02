@@ -4,6 +4,7 @@
 // The database decides which tables belong to each part and which rows the
 // person may see (see my_chosen_data_export). This file only gives each
 // part its words, and turns the result into a page anyone can read or print.
+import { tightTime } from "@/lib/adelaide-day"; // Writes times as "3:01am" (no space), like the rest of the app.
 
 // The parts, in the order they are shown. The ids match the database.
 export const EXPORT_PARTS = [ // Each part: its id, its name, and a short hint.
@@ -124,7 +125,7 @@ function plainValue(value: unknown): string {
       return new Date(`${value}T12:00:00+10:30`).toLocaleDateString("en-AU", { timeZone: "Australia/Adelaide", day: "numeric", month: "long", year: "numeric" }); // as "3 November 2026".
     } // (end of that)
     if (/^\d{4}-\d{2}-\d{2}T/.test(value)) { // a date and time:
-      return new Date(value).toLocaleString("en-AU", { timeZone: "Australia/Adelaide", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" }); // as "3 November 2026, 4:30 pm".
+      return tightTime(new Date(value).toLocaleString("en-AU", { timeZone: "Australia/Adelaide", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" })); // as "3 November 2026, 4:30pm".
     } // (end of that)
     return value; // Any other text as it is.
   } // (end of text)

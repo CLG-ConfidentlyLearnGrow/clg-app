@@ -13,7 +13,7 @@ import { CourseOverviewForm } from "@/app/admin/course-overview-form"; // The ad
 import { ATTENDANCE_NAMES, CONFIDENCE_NAMES, NOTE_DUE_WORDS, SKILL_LEVELS, levelName, type Attendance, type SkillLevel } from "@/lib/progress"; // Progress helpers: attendance and confidence names, when notes are due (in words), the skill levels, a level's name, and their types.
 import { YEAR_LEVELS, levelFits, subjectFits } from "@/lib/students"; // Student helpers: the year levels, and checks for whether a level or subject fits.
 import { bandCoversYear } from "@/lib/materials"; // Checks whether a material's year band covers a year.
-import { currentTime, localDate, localToday, sessionWhen } from "@/lib/scheduling"; // Scheduling helpers: the time now, a local date, today's date, and a session's day and time in words.
+import { currentTime, localDate, localToday, sessionWhen, shortDate } from "@/lib/scheduling"; // Scheduling helpers: the time now, a local date, today's date, a session's day and time in words, and short dates in words ("3 Jan 2027").
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { Roadmap } from "./roadmap"; // The roadmap card.
 import { EvidenceCard } from "./evidence"; // The uploads (evidence) card.
@@ -122,6 +122,7 @@ export default async function ProgressPage({ params, searchParams }: PageProps<"
   const viewer = await requireViewer(); // The signed-in person (sends them to sign in if not).
   if (needsTwoStep(viewer)) redirect("/mfa"); // Needs two-step sign-in set up: sends them there.
   const { id } = await params; // The student's id from the web address.
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound(); // Not a real student id (for example a made-up example one): "page not found", without asking the database.
   const { subject, view, session, year } = await searchParams; // Choices from the web address: subject, view, session and year.
   const supabase = await createClient(); // Connects to the database.
 
@@ -392,11 +393,11 @@ export default async function ProgressPage({ params, searchParams }: PageProps<"
             {latest.homework && ( // If there's homework:
               <p>{/* a line: */}
                 <strong>Practice:</strong> {latest.homework}{/* "Practice:" and the homework, */}
-                {latest.homework_due && ` (by ${latest.homework_due})`}{/* with its due date, if any. */}
+                {latest.homework_due && ` (by ${shortDate(latest.homework_due)})`}{/* with its due date, if any. */}
               </p> // End of the paragraph.
             )}{/* End of this part. */}
             <p className="text-zinc-600">{/* A grey line: */}
-              <strong>Went well on {latest.session_date}:</strong> {latest.went_well}{/* what went well, and when. */}
+              <strong>Went well on {shortDate(latest.session_date)}:</strong> {latest.went_well}{/* what went well, and when. */}
             </p>{/* End of the paragraph. */}
           </div> // End of the block.
         ) : ( // Otherwise:
@@ -510,7 +511,7 @@ export default async function ProgressPage({ params, searchParams }: PageProps<"
                     <p className="font-medium">{g.title}</p>{/* the goal's title, */}
                     <p className="text-xs text-zinc-500">{/* a small grey line: */}
                       {g.subject}{/* the subject, */}
-                      {g.target_date && `, aiming for ${g.target_date}`}{/* and the date aiming for, if any. */}
+                      {g.target_date && `, aiming for ${shortDate(g.target_date)}`}{/* and the date aiming for, if any. */}
                     </p>{/* End of the paragraph. */}
                   </div>{/* End of the block. */}
                   {isStaff && ( // For staff:
@@ -594,7 +595,7 @@ export default async function ProgressPage({ params, searchParams }: PageProps<"
           {latestNote && canChange(latestNote) && ( // If the viewer can still change the newest summary's plan:
             <details className="mt-4 rounded-lg border border-zinc-200 p-3" open={!planByNote.get(latestNote.id)}>{/* a fold-out (open when there is no plan yet): */}
               <summary className="cursor-pointer text-sm font-medium">{/* its heading: */}
-                {planByNote.get(latestNote.id) ? "Change this plan" : `Add the plan for the session on ${latestNote.session_date}`}{/* change, or add for that session. */}
+                {planByNote.get(latestNote.id) ? "Change this plan" : `Add the plan for the session on ${shortDate(latestNote.session_date)}`}{/* change, or add for that session. */}
               </summary>{/* End of the heading. */}
               <div className="mt-3">{/* the form, with space above: */}
                 <PlanForm key={latestNote.id} studentId={id} noteId={latestNote.id} materials={noteMaterials} values={planValues(planByNote.get(latestNote.id))} />{/* the plan form for the newest summary. */}
@@ -736,7 +737,7 @@ export default async function ProgressPage({ params, searchParams }: PageProps<"
               return ( // shows:
                 <li key={n.id} className="border-t border-zinc-200 pt-3 first:border-0 first:pt-0">{/* a list item: */}
                   <p className="font-medium">{/* a line: */}
-                    {n.session_date}: {n.no_show ? "No-show" : ATTENDANCE_NAMES[n.attendance]}{/* the date and attendance ("No-show" for a recorded no-show), */}
+                    {shortDate(n.session_date)}: {n.no_show ? "No-show" : ATTENDANCE_NAMES[n.attendance]}{/* the date and attendance ("No-show" for a recorded no-show), */}
                     {n.minutes ? `, ${n.minutes} min` : ""}{/* the minutes, */}
                     {n.tutor?.account?.full_name && ` with ${n.tutor.account.full_name}`}{/* and the tutor's name. */}
                   </p>{/* End of the paragraph. */}

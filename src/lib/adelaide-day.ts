@@ -16,3 +16,10 @@ export function adelaideDay(value: string): string {
   if (Number.isNaN(when.getTime())) return value.slice(0, 10); // Not a time the app can read: keeps the date part, as before.
   return ADELAIDE_DAY.format(when); // The day it was in Adelaide at that moment.
 } // End of adelaideDay.
+
+// Writes times the app's usual way, "3:01am" rather than "3:01 am" (test
+// finding, 2 Jan 2027): the Australian date format puts a space before am and
+// pm, so this takes it out, wherever the time sits in the text.
+export function tightTime(text: string): string { // Takes the written date and time.
+  return text.replace(/\s+(am|pm)\b/gi, (_, half: string) => half.toLowerCase()); // Joins "am" or "pm" to the time, in lower case.
+} // End of tightTime.

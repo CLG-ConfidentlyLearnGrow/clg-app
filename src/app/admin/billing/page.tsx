@@ -29,6 +29,7 @@ import { // The billing forms:
 } from "./forms"; // End of the forms.
 import { PaySection } from "./pay-section"; // The staff pay section.
 import { BILLING_TABS } from "@/lib/menu-sub-tabs"; // This page's sub-tabs (shared with the side menu, Carla 20 Nov 2026).
+import { tightTime } from "@/lib/adelaide-day"; // Writes times as "3:01am" (no space), like the rest of the app.
 
 const SECTIONS = BILLING_TABS; // This page's sub-tabs, from the shared list the side menu also uses (so the menu can show them from any page).
 
@@ -84,7 +85,7 @@ type WaiverRow = { // A family cancel or no-show that could be waived:
 
 // Writes a time as "Mon 5 Oct, 4:00pm" in Adelaide time.
 function whenText(value: string): string { // Takes the time.
-  return new Date(value).toLocaleString("en-AU", { timeZone: "Australia/Adelaide", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); // Formats it for Adelaide.
+  return tightTime(new Date(value).toLocaleString("en-AU", { timeZone: "Australia/Adelaide", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })); // Formats it for Adelaide, as "4:00pm".
 } // End of whenText.
 
 // Writes the notice given for a cancel, such as "1 hr 30 min notice".

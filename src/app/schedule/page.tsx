@@ -78,6 +78,7 @@ import { // The scheduling forms:
 import { BusyButton } from "@/components/busy-button"; // A button that shows it's busy while sending.
 import { TutorChangeAnswerBox } from "@/components/tutor-change-answer-box"; // The "Please confirm a change" box for tutor changes.
 import { AwayOnlineOfferBox, type AwayOnlineOffer } from "@/components/away-online-offer-box"; // The "Your tutor is away: online instead?" box for families (Carla, 30 Dec 2026).
+import { tightTime } from "@/lib/adelaide-day"; // Writes times as "3:01am" (no space), like the rest of the app.
 
 // The scheduling module's one page. Each person sees the sections that fit
 // their roles; the database decides which bookings and sessions they see.
@@ -810,12 +811,12 @@ export default async function SchedulePage({ searchParams }: PageProps<"/schedul
                       {b.status === "confirmed" && ` · ${b.sessions_left} session${b.sessions_left === 1 ? "" : "s"} to come`}{/* sessions to come (if confirmed), */}
                       {b.status === "requested" && // if waiting,
                         !b.expired && // and not expired,
-                        ` · ${waiting ? "to approve" : "tutor to answer"} by ${new Date(b.tutor_reply_by).toLocaleString("en-AU", {
-                          weekday: "short",
-                          hour: "numeric",
-                          minute: "2-digit",
-                          timeZone: "Australia/Adelaide",
-                        })}`}{/* who must answer and by when. */}
+                        ` · ${waiting ? "to approve" : "tutor to answer"} by ${tightTime(new Date(b.tutor_reply_by).toLocaleString("en-AU", { // the answer-by time, as "Mon 4:30pm":
+                          weekday: "short", // short day name,
+                          hour: "numeric", // hour,
+                          minute: "2-digit", // minutes,
+                          timeZone: "Australia/Adelaide", // in Adelaide time.
+                        }))}`}{/* who must answer and by when. */}
                     </p>{/* End of the line. */}
                     {forMe && goalOf.get(b.id) && <p className="text-zinc-600">Goal: {goalOf.get(b.id)}</p>}{/* the goal (for the tutor to answer). */}
                     {b.family_note && <p className="text-zinc-600">Family note: {b.family_note}</p>}{/* the family's note (if any). */}

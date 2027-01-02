@@ -10,6 +10,7 @@
 import { Card, TextLink } from "@/components/ui"; // A card and a text link.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { SspAskForm, SspCancelForm } from "./ssp-family-forms"; // The family's forms.
+import { tightTime } from "@/lib/adelaide-day"; // Writes times as "3:01am" (no space), like the rest of the app.
 
 // What the database gives back about the student's place.
 type Status = { // The row:
@@ -32,10 +33,10 @@ function longDate(iso: string): string { // Takes a date or time.
   return new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "Australia/Adelaide" }).format(new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso)); // Formats it (a plain date is read as midday, so it never slips a day).
 } // End of longDate.
 
-// A time as "3:15 pm on 25 November" in Adelaide.
+// A time as "3:15pm on 25 November" in Adelaide.
 function longTime(iso: string): string { // Takes a time.
   const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-AU", { ...o, timeZone: "Australia/Adelaide" }).format(new Date(iso)); // Formats one part in Adelaide time.
-  return `${f({ hour: "numeric", minute: "2-digit" })} on ${f({ day: "numeric", month: "long" })}`; // The time, then the day.
+  return `${tightTime(f({ hour: "numeric", minute: "2-digit" }))} on ${f({ day: "numeric", month: "long" })}`; // The time, then the day.
 } // End of longTime.
 
 // Cents as "$1,234.00".

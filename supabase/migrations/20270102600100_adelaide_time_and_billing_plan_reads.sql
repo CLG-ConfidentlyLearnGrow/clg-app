@@ -162,3 +162,22 @@ select private.retarget_function( -- changes the move answer:
   'raise exception ''Please say why neither time works.'' using', -- where the reason request always said "neither time",
   'raise exception ''%'', case when v_o.option_2 is null then ''Please say why that time does not work.'' else ''Please say why neither time works.'' end using' -- to fit one time or two
 ); -- (end of the change)
+
+-- ---------------------------------------------------------------------------
+-- 7. Times written "3:01am", the same as the rest of the app
+-- ---------------------------------------------------------------------------
+-- Some messages the database writes (the child safety concern email, flagged
+-- words, training block, take a break and others) wrote times as "3:01 am",
+-- while the app writes "3:01am" (test finding, 2 Jan 2027). This finds every
+-- function that still uses the spaced format and removes the space. A second
+-- run finds none left and changes nothing.
+select private.retarget_function( -- changes each function found:
+  n.nspname || '.' || p.proname, -- by its full name,
+  'FMHH12:MI am', -- the spaced time format,
+  'FMHH12:MIam' -- to the app's usual one
+) -- (end of the change)
+from pg_catalog.pg_proc p -- looking through every function
+join pg_catalog.pg_namespace n on n.oid = p.pronamespace -- with its schema,
+where n.nspname in ('public', 'private') -- in CLG's own schemas,
+  and p.prokind = 'f' -- that is a plain function,
+  and pg_catalog.pg_get_functiondef(p.oid) like '%FMHH12:MI am%'; -- and still uses the spaced format.

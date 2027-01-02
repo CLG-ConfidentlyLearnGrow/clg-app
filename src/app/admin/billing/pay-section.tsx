@@ -11,6 +11,7 @@ import { xeroConnection } from "@/lib/billing/xero"; // Reads the saved Xero con
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { AdminTimeForm, AwardRatesForm, DeclineHoursForm, LinkXeroByEmailForm, PayPeriodForm, SendTimesheetsForm, StaffPayForm, WorkOutPayForm, XeroTaskDoneForm, type StaffPay } from "./pay-forms"; // The pay forms, and the pay details type.
 import { adelaideDay } from "@/lib/adelaide-day"; // Turns a database time into the day it was in Adelaide.
+import { plural } from "@/lib/plural"; // A count with the right word ("1 session", "2 sessions").
 
 // A pay line as the database gives it.
 type Line = {
@@ -210,7 +211,7 @@ export async function PaySection({
         </p>{/* End of the line. */}
         {underAward.length > 0 && ( // If any lines are under the award:
           <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{/* a red note: */}
-            {underAward.length} line(s) pay under the award minimum for that person&apos;s employment type. Check their
+            {plural(underAward.length, "line")} {underAward.length === 1 ? "pays" : "pay"} under the award minimum for that person&apos;s employment type. Check their
             rate before sending.{/* how many, and to check the rate. */}
           </p> // End of the note.
         )}{/* End of that part. */}

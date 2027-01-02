@@ -88,5 +88,11 @@ select tests.eq((select count(*) from public.sessions where makeup_for = :'gone'
 select tests.eq((select count(*) from pg_proc where proname = 'book_makeup' and (length(prosrc) - length(replace(prosrc, 'if v_new is null then', ''))) = length('if v_new is null then')), 1, 'booking a make-up checks the session was made (once, even after two runs)'); -- no silent "booked"
 select tests.eq((select count(*) from pg_proc where proname = 'makeup_time_problem' and (length(prosrc) - length(replace(prosrc, 'The library is closed on', ''))) = length('The library is closed on')), 1, 'offering a make-up checks the library is open (once, even after two runs)'); -- closed libraries refused when offered
 
+-- ---------------------------------------------------------------------------
+-- 7. Times in database messages are written "3:01am", like the rest of the app
+-- ---------------------------------------------------------------------------
+select tests.eq((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public', 'private') and p.prosrc like '%FMHH12:MI am%'), 0, 'no database message writes a time with a space before am or pm'); -- all changed
+select tests.eq((to_char(timestamptz '2027-01-02 16:31:00+00' at time zone 'Australia/Adelaide', 'FMHH12:MIam') = '3:01am')::int, 1, 'the format writes 3:01am'); -- the new format gives the app's usual wording
+
 -- Undoes everything above.
 rollback;

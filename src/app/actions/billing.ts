@@ -17,6 +17,7 @@ import { createCustomer, createPayNowPage, createSetupPage } from "@/lib/billing
 import { createAdminClient } from "@/lib/supabase/admin"; // The all-powerful database helper (secret key).
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
+import { plural } from "@/lib/plural"; // A count with the right word ("1 session", "2 sessions").
 
 // Every action re-checks who is asking here, and the database checks again.
 
@@ -175,7 +176,7 @@ export async function runBillingNow(): Promise<FormState> {
   await requireAdminLevel(PAY); // Owner and Finance admins only: Operations admins see billing but do not change money matters (Carla, 20 Nov 2026).
   const s = await runBilling(); // Runs it.
   revalidatePath(ADMIN_PAGE); // Refreshes the admin page so it shows the change.
-  const done = `Built ${s.invoicesBuilt} invoice(s), ${s.payLines} pay line(s) waiting to send, gave ${s.creditsGiven} cancellation credit(s), sent ${s.sentToXero} to Xero, charged ${s.charged}, ${s.pausesChanged} pause change(s).`; // What was done.
+  const done = `Built ${plural(s.invoicesBuilt, "invoice")}, ${plural(s.payLines, "pay line")} waiting to send, gave ${plural(s.creditsGiven, "cancellation credit")}, sent ${s.sentToXero} to Xero, charged ${s.charged}, ${plural(s.pausesChanged, "pause change")}.`; // What was done.
   return s.problems.length ? { error: `${done} Problems: ${s.problems.join(" ")}` } : { message: done }; // Shows that with any problems, or just what was done.
 } // End of runBillingNow.
 

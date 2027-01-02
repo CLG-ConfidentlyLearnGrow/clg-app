@@ -79,6 +79,15 @@ async function BillingCard({ supabase, viewerId, setUp }: { supabase: Client; vi
   return <BillingSummary dueDates={open.map((i) => i.due_on)} setUp={setUp} />; // Shows the card with what was read.
 } // End of BillingCard.
 
+// Where a child's Progress link goes. The example Family and Student pages use
+// made-up ids ("example-mia"), which are not database ids, so their links stay
+// on the example pages instead of asking the database (test finding, 2 Jan 2027).
+function progressHref(studentId: string, asStudent: boolean): string { // Takes the child's id and whether this is the Student view.
+  if (!studentId.startsWith("example-")) return `/students/${studentId}/progress?view=family`; // A real child: their progress page.
+  return asStudent ? "/example/student/learning" : `/example/parent/learning?child=${studentId}`; // An example child: the matching example learning page.
+} // End of progressHref.
+
+
 // What the Billing card shows, given the due dates of the invoices to pay
 // (soonest first) and how many things are still to set up. Kept apart from
 // the reading, so the example profiles show the same card with example
@@ -137,7 +146,7 @@ export function ParentOverviewView({ data }: { data: ParentOverviewData }) { // 
                 <li key={k.id} className="py-3 first:pt-0 last:pb-0">{/* a row: */}
                   <p className="flex flex-wrap items-baseline justify-between gap-2">{/* the top line: */}
                     <span><span className="font-medium">{k.full_name}</span>{k.year_level && <span className="text-zinc-600"> · {k.year_level}</span>}</span>{/* the name and year level, */}
-                    {data.checked.includes(k.id) ? <TextLink href={`/students/${k.id}/progress?view=family`}>Progress</TextLink> : <span className="rounded-full bg-zinc-100 px-3 py-0.5 text-xs text-zinc-600">CLG is checking the details</span>}{/* a Progress link, or a note that CLG is checking. */}
+                    {data.checked.includes(k.id) ? <TextLink href={progressHref(k.id, false)}>Progress</TextLink> : <span className="rounded-full bg-zinc-100 px-3 py-0.5 text-xs text-zinc-600">CLG is checking the details</span>}{/* a Progress link, or a note that CLG is checking. */}
                   </p>{/* End of the top line. */}
                   <p className="mt-1 text-zinc-600">{theirs.length ? tutorWords(theirs) : "No tutor yet."}</p>{/* their tutors, or none yet, */}
                   <p className="mt-0.5 text-zinc-600">{soonest ? `Next session: ${sessionWhen(soonest.starts_at)}` : "No session in the coming week."}</p>{/* and their next session. */}
@@ -233,7 +242,7 @@ export function StudentOverviewView({ data, canTick }: { data: StudentOverviewDa
       <ComingUpCard sessions={next} show="tutor" sessionsHref={sessionsHref("student")} empty="No sessions in the coming week." />{/* their next sessions, */}
       <Card title="Your tutors">{/* their tutors: */}
         <p className="text-sm text-zinc-700">{data.tutors.length ? tutorWords(data.tutors) : "No tutor yet."}</p>{/* their tutors, or none yet, */}
-        {studentId && <p className="mt-4 text-sm"><TextLink href={`/students/${studentId}/progress?view=family`}>Open your progress page</TextLink></p>}{/* and a link to their progress page. */}
+        {studentId && <p className="mt-4 text-sm"><TextLink href={progressHref(studentId, true)}>Open your progress page</TextLink></p>}{/* and a link to their progress page. */}
       </Card>{/* End of the tutors card. */}
       {data.billing}{/* and Billing, only for a student who pays for themselves. */}
     </> // End of the group.

@@ -49,7 +49,8 @@ import { BusyButton } from "@/components/busy-button"; // A button that shows it
 import { loadBirthDates } from "@/lib/birth-dates"; // Reads students' birth dates through the database's check.
 import { StudentDetailsCard } from "./student-details-section"; // The "change a student's details" card.
 import { SspSection } from "./ssp-section"; // The Student Success Program card (requests, places and deposits).
-import { adelaideDay } from "@/lib/adelaide-day"; // Turns a database time into the day it was in Adelaide.
+import { tightTime } from "@/lib/adelaide-day"; // Writes times as "3:01am" (no space), like the rest of the app.
+import { shortDate } from "@/lib/scheduling"; // Dates in words ("3 Jan 2027"), on Adelaide's day.
 
 type PendingLink = { // A parent's link to a child waiting for CLG:
   parent_id: string; // the parent,
@@ -894,7 +895,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                         <tr key={`${d.kind}-${d.record_id}`}>{/* a row: */}
                           <td className="font-medium">{d.full_name}</td>{/* the name, */}
                           <td>{DUE_LABELS[d.kind]}</td>{/* the kind, */}
-                          <td>{d.due_on}</td>{/* when it's deleted. */}
+                          <td>{shortDate(d.due_on)}</td>{/* when it is deleted, in words. */}
                         </tr> // End of the row.
                       ))}{/* End of the loop. */}
                     </Table>{/* End of the table. */}
@@ -923,7 +924,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                         {h.student?.full_name ?? // the student's name,
                           h.account?.full_name ?? // or the account's,
                           "Deleted record"}{/* or "Deleted record", */}
-                        : {h.reason} (since {adelaideDay(h.placed_at)}){/* then why and since when. */}
+                        : {h.reason} (since {shortDate(h.placed_at)}){/* then why and since when. */}
                       </span>{/* End of the group. */}
                       <form action={releaseHold}>{/* the release form: */}
                         <input type="hidden" name="hold_id" value={h.id} />{/* the hold (hidden), */}
@@ -1003,14 +1004,14 @@ function EmergencyStatus({ // Takes:
   running: boolean; // yes or no.
 }) { // End of the types.
   const when = (iso: string) => // Shows a time in Adelaide:
-    new Date(iso).toLocaleString("en-AU", { // in Australian style:
+    tightTime(new Date(iso).toLocaleString("en-AU", { // in Australian style (then as "4:30pm"):
       timeZone: "Australia/Adelaide", // Adelaide time,
       weekday: "short", // short weekday,
       day: "numeric", // day number,
       month: "short", // short month,
       hour: "numeric", // hour,
       minute: "2-digit", // minutes.
-    }); // (end of the format)
+    })); // (end of the format)
   const hoursLeft = Math.max(0, Math.ceil((new Date(running ? emergency.ends_at : emergency.starts_at).getTime() - new Date().getTime()) / 3600000)); // Hours left until it ends (if running) or starts (if not).
   return ( // Shows:
     <div className="mb-4 space-y-1 text-sm">{/* a box: */}

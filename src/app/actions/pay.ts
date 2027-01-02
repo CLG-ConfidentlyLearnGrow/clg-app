@@ -15,6 +15,7 @@ import { listXeroEmployees, sendTimesheets } from "@/lib/billing/payroll"; // Re
 import { xeroConnection } from "@/lib/billing/xero"; // Reads the stored Xero connection.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
+import { plural } from "@/lib/plural"; // A count with the right word ("1 session", "2 sessions").
 
 // Tutor and staff pay. Every action re-checks admin access here, and the
 // database checks again.
@@ -191,7 +192,7 @@ export async function workOutPay(_prev: FormState, formData: FormData): Promise<
   revalidatePath(PAGE); // Refreshes the page so it shows the change.
   const added = topUps.data ?? 0; // How many top-ups were added.
   return { // Tells the admin:
-    message: `Pay worked out: ${data ?? 0} line(s) waiting to go to Xero.${added > 0 ? ` ${added} guaranteed hours top-up(s) are waiting for approval above.` : ""}`, // how many lines are waiting, and any top-ups to approve.
+    message: `Pay worked out: ${plural(data ?? 0, "line")} waiting to go to Xero.${added > 0 ? ` ${plural(added, "guaranteed hours top-up")} ${added === 1 ? "is" : "are"} waiting for approval above.` : ""}`, // how many lines are waiting, and any top-ups to approve.
   }; // End of the message.
 } // End of workOutPay.
 
@@ -212,7 +213,7 @@ export async function sendTimesheetsNow(_prev: FormState, formData: FormData): P
   if (period) await supabase.rpc("billing_build_term_review_pay", { p_from: period.period_start, p_to: period.period_end }); // And term reviews approved in that period.
   const result = await sendTimesheets(start.data); // Sends the timesheets.
   revalidatePath(PAGE); // Refreshes the page so it shows the change.
-  const done = `Sent ${result.sent} draft timesheet(s) to Xero Payroll. Check and approve them in Xero before the pay run.`; // What was done.
+  const done = `Sent ${plural(result.sent, "draft timesheet")} to Xero Payroll. Check and approve them in Xero before the pay run.`; // What was done.
   return result.problems.length ? { error: `${done} Not sent: ${result.problems.join(" ")}` } : { message: done }; // Shows that with any problems, or just what was done.
 } // End of sendTimesheetsNow.
 
@@ -353,5 +354,5 @@ export async function uploadAwardRates(_prev: FormState, formData: FormData): Pr
   if (error) return plain(error, "Could not save the award rates."); // Failed: plain message.
   revalidatePath(PAGE); // Refreshes the page so it shows the change.
   const raised = data ?? 0; // How many staff rates went up now.
-  return { message: `${rows.length} award rate(s) saved from ${effective.data}.${raised > 0 ? ` ${raised} staff rate(s) raised to the new minimum.` : " Staff below the new minimum are raised on that date."}` }; // Tells the admin what happened.
+  return { message: `${plural(rows.length, "award rate")} saved from ${effective.data}.${raised > 0 ? ` ${plural(raised, "staff rate")} raised to the new minimum.` : " Staff below the new minimum are raised on that date."}` }; // Tells the admin what happened.
 } // End of uploadAwardRates.

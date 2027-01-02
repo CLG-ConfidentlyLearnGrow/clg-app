@@ -11,6 +11,7 @@ import { graphConfig } from "@/lib/teams/graph"; // Checks whether the Microsoft
 import { runTeamsSync } from "@/lib/teams/sync"; // The Teams links job.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
+import { plural } from "@/lib/plural"; // A count with the right word ("1 session", "2 sessions").
 
 // Teams links: admin actions. Each re-checks the admin here, and the
 // database checks again.
@@ -61,7 +62,7 @@ export async function runTeamsNow(): Promise<FormState> {
   if (!s.ran && !s.problems.length) { // Nothing ran and no problems:
     return { error: "Nothing ran. Check Teams links are switched on with an organiser email and Object ID, or wait 10 seconds and try again." }; // explains why that might be.
   } // End of that case.
-  const done = `Made ${s.made} link(s), deleted ${s.removed} finished or cancelled meeting(s).`; // What was done.
+  const done = `Made ${plural(s.made, "link")}, deleted ${plural(s.removed, "finished or cancelled meeting")}.`; // What was done.
   return s.problems.length ? { error: `${done} Problems: ${[...new Set(s.problems)].join(" ")}` } : { message: done }; // Shows that with any problems (no repeats), or just what was done.
 } // End of runTeamsNow.
 

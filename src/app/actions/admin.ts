@@ -14,6 +14,7 @@ import type { FormState } from "@/lib/forms"; // The shape of a form's reply (er
 import { sendStaffInvite } from "@/lib/staff-invite"; // Adds a staff role, or makes and emails a staff invite link.
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { ownWords } from "@/lib/db-words"; // Tells the database's own plain refusals apart from its built-in technical messages.
+import { tightTime } from "@/lib/adelaide-day"; // Writes times as "3:01am" (no space), like the rest of the app.
 
 // Every action re-checks admin access here, and the database checks again.
 
@@ -328,14 +329,14 @@ async function nameAndEmail(accountId: string) {
 
 // Writes a time as Adelaide time, e.g. "Monday 3 November, 9:00 am".
 function adelaideTime(iso: string) {
-  return new Date(iso).toLocaleString("en-AU", { // Turns the time into words:
+  return tightTime(new Date(iso).toLocaleString("en-AU", { // Turns the time into words (then as "4:30pm"):
     timeZone: "Australia/Adelaide", // in Adelaide's time zone,
     weekday: "long", // the full day name,
     day: "numeric", // the day number,
     month: "long", // the full month name,
     hour: "numeric", // the hour,
     minute: "2-digit", // and minutes with two digits.
-  }); // End of the settings.
+  })); // End of the settings.
 } // End of adelaideTime.
 
 // The rules for an emergency access request:

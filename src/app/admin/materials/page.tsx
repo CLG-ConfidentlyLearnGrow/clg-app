@@ -8,6 +8,7 @@ import { LOCAL_TIME_ZONE } from "@/lib/scheduling"; // CLG's local time zone (Ad
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
 import { UploadMaterialsForm } from "./upload-form"; // The upload form.
 import { MATERIALS_TABS } from "@/lib/menu-sub-tabs"; // This page's sub-tabs (shared with the side menu, Carla 20 Nov 2026).
+import { tightTime } from "@/lib/adelaide-day"; // Writes times as "3:01am" (no space), like the rest of the app.
 
 // Materials library (admin): add materials, tag and publish them, and see
 // who has opened what.
@@ -38,14 +39,14 @@ type Row = {
   material_skills: { count: number }[]; // and how many skills are tagged.
 }; // End of the shape.
 
-const when = (iso: string) => // Writes a time like "3 Nov, 4:30 pm":
-  new Intl.DateTimeFormat("en-AU", { // (the format:)
+const when = (iso: string) => // Writes a time like "3 Nov, 4:30pm":
+  tightTime(new Intl.DateTimeFormat("en-AU", { // (the format, then without the space before pm:)
     timeZone: LOCAL_TIME_ZONE, // in local time,
     day: "numeric", // day number,
     month: "short", // short month,
     hour: "numeric", // hour,
     minute: "2-digit", // minutes with two digits.
-  }).format(new Date(iso)); // (applied to the time)
+  }).format(new Date(iso))); // (applied to the time)
 
 // Shows the admin materials page.
 export default async function AdminMaterialsPage({ searchParams }: PageProps<"/admin/materials">) {

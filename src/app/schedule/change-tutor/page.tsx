@@ -17,6 +17,7 @@ import { FRONT_DESK, requireAdminLevel } from "@/lib/auth"; // The matching admi
 import { sessionsHref } from "@/lib/dashboard-menu"; // The address of the admin Sessions tab.
 import { WEEKDAY_NAMES, localToday, sessionWhen, shortDate } from "@/lib/scheduling"; // Weekday names and date helpers (today, session times and short dates).
 import { createClient } from "@/lib/supabase/server"; // Connects to the database as the signed-in person.
+import { plural } from "@/lib/plural"; // A count with the right word ("1 session", "2 sessions").
 
 // One student, tutor and subject with upcoming sessions.
 type Pair = { student_id: string; student_name: string; tutor_id: string; tutor_name: string; subject: string; upcoming_sessions: number; paid_sessions: number; first_session: string; last_session: string; weekly_bookings: number }; // as the database gives it.
@@ -143,7 +144,7 @@ export default async function ChangeTutorPage({ searchParams }: PageProps<"/sche
         </Card>{/* End of the first step. */}
 
         {chosen && ( // Once a row is chosen:
-          <Card title="Choose the new tutor" description={pair ? `${pair.student_name}, ${pair.subject}: ${pair.upcoming_sessions} session(s) booked with ${pair.tutor_name}, ${pair.paid_sessions} already paid for.` : "There are no upcoming sessions left for this choice."}>{/* the second step: */}
+          <Card title="Choose the new tutor" description={pair ? `${pair.student_name}, ${pair.subject}: ${plural(pair.upcoming_sessions, "session")} booked with ${pair.tutor_name}, ${pair.paid_sessions} already paid for.` : "There are no upcoming sessions left for this choice."}>{/* the second step: */}
             <form method="get" className="mb-5 flex flex-wrap items-end gap-3">{/* the change date form: */}
               <input type="hidden" name="student" value={studentId} />{/* (the student) */}
               <input type="hidden" name="tutor" value={tutorId} />{/* (the current tutor) */}

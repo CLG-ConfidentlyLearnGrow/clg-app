@@ -41,7 +41,7 @@ export function sessionWhen(iso: string): string {
   const date = d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short", timeZone: LOCAL_TIME_ZONE }); // "Mon 3 Nov" in Adelaide time.
   const time = d // The time part:
     .toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: LOCAL_TIME_ZONE }) // "4:00 PM" in Adelaide time,
-    .replace(" ", "") // without the space,
+    .replace(/\s/g, "") // without any space (some systems use a special narrow space),
     .toLowerCase(); // in lower case ("4:00pm").
   return `${date}, ${time}`; // Joins date and time.
 } // End of sessionWhen.
