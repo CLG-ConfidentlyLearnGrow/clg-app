@@ -12,7 +12,7 @@
 -- Starts a transaction so nothing here is kept.
 begin;
 -- Runs the change again (checks it can run twice).
-\ir ../migrations/20270102600100_training_block_after_first_session.sql
+\ir ../migrations/20270102700100_training_block_after_first_session.sql
 
 -- Acts as the database itself, to set up.
 select tests.claims(null);
@@ -51,7 +51,7 @@ select tests.eq(private.training_block_clash('00000000-0000-0000-0000-0000000000
 -- ---------------------------------------------------------------------------
 update public.training_blocks set starts_at = (:'d10'::date + time '12:00') at time zone 'Australia/Adelaide', ends_at = (:'d10'::date + time '14:00') at time zone 'Australia/Adelaide', checked_at = null -- puts the block back in the future, as the old code left it
 where account_id = '00000000-0000-0000-0000-000000000013'; -- (T3's block)
-\ir ../migrations/20270102600100_training_block_after_first_session.sql
+\ir ../migrations/20270102700100_training_block_after_first_session.sql
 select tests.eq((select (ends_at <= now())::int from public.training_blocks where account_id = '00000000-0000-0000-0000-000000000013'), 1, 'left-behind block put right'); -- moved into the past
 
 -- ---------------------------------------------------------------------------
